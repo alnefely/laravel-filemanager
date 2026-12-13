@@ -35,7 +35,7 @@ Fixes from a second full review. Update with `composer update alnefely/laravel-f
 - The `callback` address parameter only calls a function on the page that opened the file manager.
 
 ### Project
-- Tests run on GitHub Actions (PHP 8.1 to 8.4), and the package download no longer includes tests, docs images or the old demo files.
+- Tests run on GitHub Actions (PHP 8.2 to 8.4), and the package download no longer includes tests, docs images or the old demo files.
 - Documentation updated: address parameters, the promise helper, colors, events and config notes.
 
 ## v3.0.1

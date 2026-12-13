@@ -513,7 +513,7 @@ composer install
 vendor/bin/phpunit
 ```
 
-لتشغيل ملف واحد: `vendor/bin/phpunit tests/LfmPathSecurityTest.php`. الاختبارات بتشتغل تلقائيًا على GitHub Actions بإصدارات PHP من 8.1 لـ 8.4 مع كل رفع وكل طلب دمج.
+لتشغيل ملف واحد: `vendor/bin/phpunit tests/LfmPathSecurityTest.php`. الاختبارات بتشتغل تلقائيًا على GitHub Actions بإصدارات PHP من 8.2 لـ 8.4 مع كل رفع وكل طلب دمج.
 
 تنسيق الكود PSR-2: ‏`vendor/bin/phpcs --standard=PSR2 src`.
 

@@ -511,7 +511,7 @@ composer install
 vendor/bin/phpunit
 ```
 
-Run one file with `vendor/bin/phpunit tests/LfmPathSecurityTest.php`. The tests run on GitHub Actions for PHP 8.1 to 8.4 on every push and pull request.
+Run one file with `vendor/bin/phpunit tests/LfmPathSecurityTest.php`. The tests run on GitHub Actions for PHP 8.2 to 8.4 on every push and pull request.
 
 Code style is PSR-2: `vendor/bin/phpcs --standard=PSR2 src`.
 
