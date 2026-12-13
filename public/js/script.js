@@ -5,6 +5,17 @@ var multi_selection_enabled = false;
 var selected = [];
 var items = [];
 var is_deleting = false
+var items_request = null;
+var search_timer = null;
+
+// Escape text before it is inserted as HTML (server messages can contain file names).
+function escapeHtml(text) {
+  return $('<div>').text(text == null ? '' : String(text)).html();
+}
+
+function messagesToHtml(messages) {
+  return (Array.isArray(messages) ? messages : [messages]).map(escapeHtml).join('<br>');
+}
 
 $.fn.fab = function (options) {
   var menu = this;
@@ -79,7 +90,7 @@ $(document).ready(function () {
         $('#alerts').append(
           $('<div>').addClass('alert alert-warning')
             .append($('<i>').addClass('fas fa-exclamation-circle'))
-            .append(' ' + message)
+            .append(document.createTextNode(' ' + message))
         );
       });
     });
@@ -89,7 +100,7 @@ $(document).ready(function () {
   });
 
   if (usingWysiwygEditor()) {
-    $('#multi_selection_toggle').hide();
+    $('.multiple-selection-toggle-label').hide();
   }
 });
 
@@ -151,12 +162,37 @@ $(document).on('click', '#keyword-reset-button', function() {
 $(document).on('keydown', '#keyword', function(e) {
   if (e.key === 'Enter') {
     e.preventDefault();
+    clearTimeout(search_timer);
     loadItems();
   }
 
   if (e.key === 'Escape') {
+    e.stopPropagation();
+    clearTimeout(search_timer);
     $(this).val('');
     loadItems();
+  }
+});
+
+// Search while typing, but wait until the user pauses to avoid a request per key.
+$(document).on('input', '#keyword', function() {
+  clearTimeout(search_timer);
+  search_timer = setTimeout(function () {
+    loadItems();
+  }, 350);
+});
+
+// Keyboard shortcuts outside of text fields and dialogs.
+$(document).on('keydown', function (e) {
+  if ($(e.target).is('input, textarea, select') || $('.modal.show').length) {
+    return;
+  }
+
+  if (e.key === 'Escape' && selected.length) {
+    clearSelected();
+  } else if (e.key === 'Delete' && selected.length) {
+    e.preventDefault();
+    trash(getSelectedItems());
   }
 });
 
@@ -228,7 +264,7 @@ function toggleActions() {
   $('[data-action=resize]').toggleClass('d-none', !(one_selected && only_image));
   $('[data-action=crop]').toggleClass('d-none', !(one_selected && only_image));
   $('[data-action=trash]').toggleClass('d-none', !many_selected);
-  $('[data-action=open]').toggleClass('d-none', !one_selected || only_file);
+  $('[data-action=openfolder]').toggleClass('d-none', !one_selected || only_file);
   $('#cancel_selection').toggleClass('d-none', selected.length === 0);
   $('#actions').toggleClass('d-none', selected.length === 0);
   $('#fab').toggleClass('shifted-up', selected.length !== 0);
@@ -239,7 +275,8 @@ function toggleActions() {
 // ======================
 
 $(document).on('click', '#tree a', function (e) {
-  goTo($(e.target).closest('a').data('path'));
+  e.preventDefault();
+  goTo($(e.target).closest('a').attr('data-path'));
   toggleMobileTree(false);
 });
 
@@ -262,8 +299,11 @@ function setOpenFolders() {
       .toggleClass('fa-folder', !should_open);
   });
 
+  var working_dir = $('#working_dir').val();
   $('#tree .nav-item').removeClass('active');
-  $('#tree [data-path="' + $('#working_dir').val() + '"]').parent('.nav-item').addClass('active');
+  $('#tree [data-path]').filter(function () {
+    return $(this).attr('data-path') === working_dir;
+  }).parent('.nav-item').addClass('active');
 }
 
 // ====================
@@ -292,27 +332,30 @@ function performLfmRequest(url, parameter, type) {
     data: data,
     cache: false
   }).fail(function (jqXHR, textStatus, errorThrown) {
+    if (textStatus === 'abort') {
+      return;
+    }
     displayErrorResponse(jqXHR);
   });
 }
 
 function displayErrorResponse(jqXHR) {
+  var message;
   try {
-    var message = JSON.parse(jqXHR.responseText)
-    if (Array.isArray(message)) {
-      message = message.join('<br>')
-    }
+    message = JSON.parse(jqXHR.responseText);
   } catch (e) {
-    var message = jqXHR.responseText;
+    message = jqXHR.responseText || jqXHR.statusText;
   }
-  notify('<div style="max-height:50vh;overflow: auto;">' + message + '</div>');
+  if (typeof message === 'object' && !Array.isArray(message) && message !== null) {
+    message = message.message || JSON.stringify(message);
+  }
+  notify('<div style="max-height:50vh;overflow: auto;">' + messagesToHtml(message) + '</div>');
 }
 
 var refreshFoldersAndItems = function (data) {
   loadFolders();
   if (data != 'OK') {
-    data = Array.isArray(data) ? data.join('<br/>') : data;
-    notify(data);
+    notify(messagesToHtml(data));
   }
 };
 
@@ -442,7 +485,21 @@ function createPagination(paginationSetting) {
 function loadItems(page) {
   loading(true);
   var keyword = $('#keyword').val();
-  performLfmRequest('jsonitems', { show_list: show_list, sort_type: sort_type, page: page || 1, keyword: keyword }, 'html')
+
+  // Only the latest request matters: cancel the previous one so an old,
+  // slower response cannot overwrite the newer result.
+  if (items_request) {
+    items_request.abort();
+  }
+
+  items_request = performLfmRequest('jsonitems', { show_list: show_list, sort_type: sort_type, page: page || 1, keyword: keyword }, 'html');
+  items_request
+    .always(function (data, textStatus) {
+      if (textStatus !== 'abort') {
+        items_request = null;
+        loading(false);
+      }
+    })
     .done(function (data) {
       selected = [];
       var response = JSON.parse(data);
@@ -462,12 +519,23 @@ function loadItems(page) {
           var template = $('#item-template').clone()
             .removeAttr('id class')
             .attr('data-id', index)
+            .attr('tabindex', 0)
+            .attr('role', 'button')
+            .attr('aria-label', item.name)
             .click(toggleSelected)
             .dblclick(function (e) {
-              if (item.is_file) {
-                use(getSelectedItems());
-              } else {
-                goTo(item.url);
+              openItem(item);
+            })
+            .keydown(function (e) {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (selected.indexOf(index) === -1) {
+                  toggleSelected(e);
+                }
+                openItem(item);
+              } else if (e.key === ' ') {
+                e.preventDefault();
+                toggleSelected(e);
               }
             });
 
@@ -501,13 +569,14 @@ function loadItems(page) {
       $('#nav-buttons > ul').removeClass('d-none');
 
       $('#working_dir').val(working_dir);
-      console.log('Current working_dir : ' + working_dir);
       var breadcrumbs = [];
       var validSegments = working_dir.split('/').filter(function (e) { return e; });
       validSegments.forEach(function (segment, index) {
         if (index === 0) {
           // set root folder name as the first breadcrumb
-          breadcrumbs.push($("[data-path='/" + segment + "']").text());
+          breadcrumbs.push($('#tree [data-path]').filter(function () {
+            return $(this).attr('data-path') === '/' + segment;
+          }).first().text().trim() || segment);
         } else {
           breadcrumbs.push(segment);
         }
@@ -534,9 +603,16 @@ function loadItems(page) {
       $('#to-previous').toggleClass('d-none invisible-lg', atRootFolder);
       $('#show_tree').toggleClass('d-none', !atRootFolder).toggleClass('d-block', atRootFolder);
       setOpenFolders();
-      loading(false);
       toggleActions();
     });
+}
+
+function openItem(item) {
+  if (item.is_file) {
+    use(getSelectedItems());
+  } else {
+    goTo(item.url);
+  }
 }
 
 function loading(show_loading) {
@@ -671,14 +747,24 @@ function preview(items) {
 }
 
 function move(items) {
+  // The server answers with the folder picker (HTML built by Blade).
   performLfmRequest('move', { items: items.map(function (item) { return item.name; }) })
-    .done(refreshFoldersAndItems);
+    .done(function (html) {
+      notify(html);
+    });
 }
 
 function getUrlParam(paramName) {
   var reParam = new RegExp('(?:[\?&]|&)' + paramName + '=([^&]+)', 'i');
   var match = window.location.search.match(reParam);
-  return ( match && match.length > 1 ) ? match[1] : null;
+  if (!match || match.length < 2) {
+    return null;
+  }
+  try {
+    return decodeURIComponent(match[1].replace(/\+/g, ' '));
+  } catch (e) {
+    return match[1];
+  }
 }
 
 function use(items) {
@@ -832,17 +918,27 @@ function notify(body) {
 
 function confirm(body, callback) {
   $('#confirm').find('.btn-primary').toggle(callback !== undefined);
-  $('#confirm').find('.btn-primary').unbind().click(callback);
+  $('#confirm').find('.btn-primary').off('click').on('click', callback);
   $('#confirm').modal('show').find('.modal-body').html(body);
 }
 
 function dialog(title, value, callback) {
-  $('#dialog').find('input').val(value);
-  $('#dialog').on('shown.bs.modal', function () {
-    $('#dialog').find('input').focus();
+  var input = $('#dialog').find('input');
+  var submit = function () {
+    $('#dialog').modal('hide');
+    callback(input.val());
+  };
+
+  input.val(value);
+  $('#dialog').off('shown.bs.modal').on('shown.bs.modal', function () {
+    input.trigger('focus').trigger('select');
   });
-  $('#dialog').find('.btn-primary').unbind().click(function (e) {
-    callback($('#dialog').find('input').val());
+  $('#dialog').find('.btn-primary').off('click').on('click', submit);
+  input.off('keydown').on('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submit();
+    }
   });
   $('#dialog').modal('show').find('.modal-title').text(title);
 }

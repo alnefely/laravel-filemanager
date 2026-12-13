@@ -76,23 +76,51 @@ class LfmUploadValidator
 
     public function extensionIsNotExcutable()
     {
-        $extension = strtolower($this->file->getClientOriginalExtension());
-
-        $excutable_extensions = ['php', 'html'];
-
-        if (in_array($extension, $excutable_extensions)) {
-            throw new ExcutableFileException();
-        }
-
-        if (strpos($extension, 'php') === 0) {
-            throw new ExcutableFileException();
-        }
-
-        if (preg_match('/[a-z]html/', $extension) > 0) {
+        if (static::isExecutableExtension($this->file->getClientOriginalExtension())) {
             throw new ExcutableFileException();
         }
 
         return $this;
+    }
+
+    /**
+     * Extensions that a web server may run as code or serve as a web page.
+     */
+    public static function isExecutableExtension($extension)
+    {
+        $extension = strtolower((string) $extension);
+
+        // phar/pht are run by PHP on common Apache setups, htm is served as
+        // text/html, and .htaccess / .user.ini can change server behaviour.
+        $excutable_extensions = ['php', 'html', 'htm', 'phar', 'pht', 'htaccess', 'ini'];
+
+        if (in_array($extension, $excutable_extensions)) {
+            return true;
+        }
+
+        if (strpos($extension, 'php') === 0) {
+            return true;
+        }
+
+        if (preg_match('/[a-z]html?/', $extension) > 0) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Same rules as an upload: not empty, letters and digits only,
+     * not executable and not in the disallowed list.
+     */
+    public static function isAllowedExtension($extension, $disallowed_extensions = [])
+    {
+        $extension = strtolower((string) $extension);
+
+        return $extension !== ''
+            && preg_match('/[^a-z0-9]/', $extension) === 0
+            && !static::isExecutableExtension($extension)
+            && !in_array($extension, (array) $disallowed_extensions);
     }
 
     public function mimeTypeIsValid($available_mime_types)
@@ -110,7 +138,7 @@ class LfmUploadValidator
     {
         $extension = strtolower($this->file->getClientOriginalExtension());
 
-        if (empty($extension)) {
+        if ($extension === '') {
             throw new InvalidExtensionException();
         }
 

@@ -25,7 +25,7 @@ class ItemsController extends LfmController
         $keyword = trim((string) request()->input('keyword', ''));
         if ($keyword !== '') {
             $items = array_filter($items, function ($item) use ($keyword) {
-                return stripos($item->name, $keyword) !== false;
+                return mb_stripos($item->name, $keyword) !== false;
             });
         }
 
@@ -68,7 +68,11 @@ class ItemsController extends LfmController
     public function doMove()
     {
         $target = $this->helper->input('goToFolder');
-        $items = $this->helper->input('items');
+        $items = (array) $this->helper->input('items');
+
+        if (!is_string($target) || !$this->helper->isWorkingDirAllowed($target)) {
+            abort(403);
+        }
 
         foreach ($items as $item) {
             $old_file = $this->lfm->pretty($item);

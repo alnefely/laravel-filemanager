@@ -10,6 +10,7 @@ use UniSharp\LaravelFilemanager\Events\FileIsUploading;
 use UniSharp\LaravelFilemanager\Events\FileWasUploaded;
 use UniSharp\LaravelFilemanager\Events\ImageIsUploading;
 use UniSharp\LaravelFilemanager\Events\ImageWasUploaded;
+use UniSharp\LaravelFilemanager\Exceptions\InvalidPathException;
 use UniSharp\LaravelFilemanager\LfmUploadValidator;
 
 class LfmPath
@@ -56,6 +57,10 @@ class LfmPath
 
     public function setName($item_name)
     {
+        if ($item_name !== null && $item_name !== '' && !$this->helper->isValidItemName($item_name)) {
+            throw new InvalidPathException();
+        }
+
         $this->item_name = $item_name;
 
         return $this;
@@ -181,6 +186,10 @@ class LfmPath
         $path = $this->working_dir
             ?: $this->helper->input('working_dir')
             ?: $this->helper->getRootFolder();
+
+        if (!$this->helper->isValidWorkingDir($path)) {
+            throw new InvalidPathException();
+        }
 
         if ($this->is_thumb) {
             // Prevent if working dir is "/" normalizeWorkingDir will add double "//" that breaks S3 functionality
