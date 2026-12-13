@@ -133,7 +133,7 @@ APP_URL=http://localhost:8000
 
 ### 4. Open it
 
-Sign in to your app and open `/filemanager`. You should see the file manager. Images go to `storage/app/public/photos/…` and other files to `storage/app/public/files/…`.
+Sign in to your app and open `/filemanager`. The routes require a signed-in user, so the app needs a login page (for example from Laravel Breeze or Jetstream). You should see the file manager. Images go to `storage/app/public/photos/…` and other files to `storage/app/public/files/…`.
 
 ## Routes and access control
 
@@ -557,6 +557,7 @@ Work on a branch, add or update tests for behaviour changes, and update this REA
 | Page loads without styles | Run `php artisan vendor:publish --tag=lfm_public --force`. |
 | Images show as broken | Run `php artisan storage:link` and set `APP_URL` correctly. |
 | Redirected to login | The routes use `auth`; sign in or change `middlewares`. |
+| Error `Route [login] not defined` | The app has no login page yet. Install an auth starter kit (for example Laravel Breeze) or change `middlewares`. |
 | 419 error on delete/rename | CSRF token missing: republish the views, or send `X-CSRF-TOKEN` from your own code. |
 | 404 on `/laravel-filemanager` | The default prefix is `/filemanager`; use it or change `url_prefix`. |
 | Upload refused for a valid file | Check `valid_mime`, `max_size` and that the extension matches the file type. |

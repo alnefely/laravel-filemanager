@@ -21,9 +21,15 @@ First release of the maintained fork. The package is now `alnefely/laravel-filem
 - Bootstrap 5.3, Font Awesome 6, Cropper.js 1.6, Dropzone 5.9; jQuery UI removed.
 
 ### Fixes
+- Refused uploads show the server's reason again (Dropzone 5.9 compatibility).
+- Dialogs close even when Enter is pressed while they are still opening.
+- Folders use the design's folder icon.
 - Upload events report the real file path.
 - `.txt` uploads work again.
 - Works with Intervention Image 3 and 4 without version checks.
+
+### Tested
+- Installed into a fresh Laravel 13 app with Intervention Image 4.4: upload, thumbnails, crop, resize, new folder, rename, move, delete, refused uploads and forged requests all checked in a real browser, in English and Arabic.
 
 ### Docs
 - Full README in English (`README.md`) and Arabic (`README.ar.md`).

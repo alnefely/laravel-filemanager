@@ -137,7 +137,7 @@ APP_URL=http://localhost:8000
 
 ### الخطوة 4: افتح مدير الملفات
 
-سجّل دخول في موقعك وافتح `/filemanager`. الصور بتتحفظ في `storage/app/public/photos/…` وباقي الملفات في `storage/app/public/files/…`.
+سجّل دخول في موقعك وافتح `/filemanager`. الروابط محتاجة مستخدم مسجّل دخول، فلازم مشروعك يكون فيه صفحة تسجيل دخول (زي Laravel Breeze أو Jetstream). الصور بتتحفظ في `storage/app/public/photos/…` وباقي الملفات في `storage/app/public/files/…`.
 
 ## الروابط والصلاحيات
 
@@ -561,6 +561,7 @@ vendor/bin/phpunit
 | الصفحة بتفتح من غير تنسيق | نفّذ `php artisan vendor:publish --tag=lfm_public --force`. |
 | الصور مش ظاهرة | نفّذ `php artisan storage:link` واضبط `APP_URL` صح. |
 | بيحوّلني لصفحة الدخول | الروابط عليها `auth`؛ سجّل دخول أو عدّل `middlewares`. |
+| خطأ `Route [login] not defined` | مشروعك لسه مفيهوش صفحة تسجيل دخول. ثبّت نظام دخول (زي Laravel Breeze) أو عدّل `middlewares`. |
 | خطأ 419 عند الحذف أو تغيير الاسم | رمز CSRF ناقص: انشر ملفات العرض تاني، أو ابعت `X-CSRF-TOKEN` من الكود بتاعك. |
 | خطأ 404 على `/laravel-filemanager` | البادئة الافتراضية `/filemanager`؛ استخدمها أو غيّر `url_prefix`. |
 | ملف سليم بيترفض عند الرفع | راجع `valid_mime` و`max_size`، وإن الامتداد مطابق لنوع الملف. |
