@@ -327,10 +327,31 @@
         this.on('success', function(file, response) {
           if (response == 'OK') {
             loadFolders();
-          } else {
-            this.defaultOptions.error(file, response.join('\n'));
+            return;
           }
+
+          // The server answers 200 with a list of messages when it refuses a file.
+          var message = Array.isArray(response) ? response.join('\n')
+            : (response && response.error && response.error.message) || String(response);
+          file.status = Dropzone.ERROR;
+          if (file.previewElement) {
+            file.previewElement.classList.remove('dz-success');
+          }
+          this.emit('error', file, message);
         });
+      },
+      // Same as Dropzone's own handler, but skips files that fail to decode:
+      // Dropzone 5.9 then passes an Event instead of a data URL.
+      thumbnail: function (file, dataUrl) {
+        if (!file.previewElement || typeof dataUrl !== 'string') {
+          return;
+        }
+        file.previewElement.classList.remove('dz-file-preview');
+        file.previewElement.querySelectorAll('[data-dz-thumbnail]').forEach(function (img) {
+          img.alt = file.name;
+          img.src = dataUrl;
+        });
+        setTimeout(function () { file.previewElement.classList.add('dz-image-preview'); }, 1);
       },
       acceptedFiles: "{{ implode(',', $helper->availableMimeTypes()) }}",
       maxFilesize: ({{ $helper->maxUploadSize() }} / 1000)

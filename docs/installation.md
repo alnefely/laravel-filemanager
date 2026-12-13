@@ -1,16 +1,17 @@
 ## Requirements
- * php >= 5.4
+ * php >= 8.1
  * exif extension
  * fileinfo extension
- * GD Library >=2.0 or Imagick PHP extension >=6.5.7
- * Laravel 5
+ * GD Library or Imagick PHP extension
+ * Laravel 6 to 13
  * requires [intervention/image](https://github.com/Intervention/image) (to make thumbs, crop and resize images).
 
 ## TL;DR
 1. Run these lines
 
     ```bash
-    composer require unisharp/laravel-filemanager
+    composer config repositories.laravel-filemanager vcs https://github.com/alnefely/laravel-filemanager
+    composer require alnefely/laravel-filemanager:^3.0
     php artisan vendor:publish --tag=lfm_config
     php artisan vendor:publish --tag=lfm_public
     php artisan storage:link
@@ -19,10 +20,11 @@
 1. Edit `APP_URL` in `.env`.
 
 ## Full Installation Guide
-1. Install package
+1. Install package from the GitHub repository
 
     ```bash
-    composer require unisharp/laravel-filemanager
+    composer config repositories.laravel-filemanager vcs https://github.com/alnefely/laravel-filemanager
+    composer require alnefely/laravel-filemanager:^3.0
     ```
 
 1. (optional) Install required dependency with `v3.*` or `v4.*` of `intervention/image`:
@@ -81,7 +83,7 @@
 1. login and visit `/laravel-filemanager/demo`
 
 ## Installing alpha version
- * Run `composer require unisharp/laravel-filemanager:dev-master` to get the latest developer version.
+ * Run `composer require alnefely/laravel-filemanager:dev-master` to get the latest developer version.
 
 ## What's next
 

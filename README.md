@@ -64,7 +64,7 @@ This repository is a maintained fork of [UniSharp/laravel-filemanager](https://g
 
 ### 1. Install the package
 
-If you install from this fork, add the repository to your app's `composer.json` first:
+The package is installed straight from this GitHub repository (it is not on Packagist). Add the repository to your app's `composer.json`:
 
 ```json
 "repositories": [
@@ -72,13 +72,30 @@ If you install from this fork, add the repository to your app's `composer.json` 
 ]
 ```
 
+or let Composer add it for you:
+
+```bash
+composer config repositories.laravel-filemanager vcs https://github.com/alnefely/laravel-filemanager
+```
+
 Then require it:
 
 ```bash
-composer require unisharp/laravel-filemanager:dev-master
+composer require alnefely/laravel-filemanager:^3.0
 ```
 
-(Use the original `composer require unisharp/laravel-filemanager` only if you want the upstream package without the changes in this fork.)
+Check that it came from this repository:
+
+```bash
+composer show alnefely/laravel-filemanager   # "source" should point to github.com/alnefely
+```
+
+Notes:
+
+* `^3.0` installs the latest 3.x release (tags such as `v3.0.0`). Use `dev-master` only if you want unreleased changes.
+* The package declares that it replaces `unisharp/laravel-filemanager`, so the original package can't be installed next to it. If your app already requires `unisharp/laravel-filemanager`, remove it first: `composer remove unisharp/laravel-filemanager`.
+* The PHP namespace stays `UniSharp\LaravelFilemanager`, so existing code, config and routes keep working.
+* The files are installed in `vendor/alnefely/laravel-filemanager`.
 
 The service provider is registered automatically by package discovery. On very old Laravel versions without discovery, add `UniSharp\LaravelFilemanager\LaravelFilemanagerServiceProvider::class` to `providers` in `config/app.php`.
 
@@ -116,7 +133,7 @@ APP_URL=http://localhost:8000
 
 ### 4. Open it
 
-Sign in to your app and open `/filemanager`. You should see the file manager. Images go to `storage/app/public/photos/…` and other files to `storage/app/public/files/…`.
+Sign in to your app and open `/filemanager`. The routes require a signed-in user, so the app needs a login page (for example from Laravel Breeze or Jetstream). You should see the file manager. Images go to `storage/app/public/photos/…` and other files to `storage/app/public/files/…`.
 
 ## Routes and access control
 
@@ -470,6 +487,7 @@ What you should still do:
 ## Upgrading
 
 * From the original package or an older version of this fork: read [docs/upgrade.md](docs/upgrade.md).
+* To get a newer 3.x release: `composer update alnefely/laravel-filemanager`.
 * After every update run:
 
 ```bash
@@ -539,6 +557,7 @@ Work on a branch, add or update tests for behaviour changes, and update this REA
 | Page loads without styles | Run `php artisan vendor:publish --tag=lfm_public --force`. |
 | Images show as broken | Run `php artisan storage:link` and set `APP_URL` correctly. |
 | Redirected to login | The routes use `auth`; sign in or change `middlewares`. |
+| Error `Route [login] not defined` | The app has no login page yet. Install an auth starter kit (for example Laravel Breeze) or change `middlewares`. |
 | 419 error on delete/rename | CSRF token missing: republish the views, or send `X-CSRF-TOKEN` from your own code. |
 | 404 on `/laravel-filemanager` | The default prefix is `/filemanager`; use it or change `url_prefix`. |
 | Upload refused for a valid file | Check `valid_mime`, `max_size` and that the extension matches the file type. |

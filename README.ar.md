@@ -66,7 +66,7 @@
 
 ### الخطوة 1: تثبيت الحزمة
 
-لو هتثبّت من النسخة دي، ضيف المستودع الأول في ملف `composer.json` الخاص بمشروعك:
+الحزمة بتتثبّت مباشرة من مستودع GitHub ده (مش موجودة على Packagist). ضيف المستودع في ملف `composer.json` الخاص بمشروعك:
 
 ```json
 "repositories": [
@@ -74,13 +74,32 @@
 ]
 ```
 
+أو خلّي Composer يضيفه لك بالأمر ده:
+
+```bash
+composer config repositories.laravel-filemanager vcs https://github.com/alnefely/laravel-filemanager
+```
+
 وبعدين نفّذ:
 
 ```bash
-composer require unisharp/laravel-filemanager:dev-master
+composer require alnefely/laravel-filemanager:^3.0
 ```
 
-(استخدم `composer require unisharp/laravel-filemanager` من غير إضافة المستودع لو عايز النسخة الأصلية من غير تعديلات النسخة دي.)
+واتأكد إنها اتثبتت من مستودعك:
+
+```bash
+composer show alnefely/laravel-filemanager
+```
+
+سطر `source` لازم يكون فيه `github.com/alnefely`.
+
+ملاحظات:
+
+* `‎^3.0` معناها: ثبّت آخر إصدار من 3.x (زي `v3.0.0`). استخدم `dev-master` بس لو عايز آخر تعديلات لسه ما نزلتش في إصدار.
+* الحزمة معلنة إنها بديل لـ `unisharp/laravel-filemanager`، فمش هينفع الاتنين يتثبتوا مع بعض. لو مشروعك فيه الأصلية، شيلها الأول: `composer remove unisharp/laravel-filemanager`.
+* الـ namespace في الكود فاضل `UniSharp\LaravelFilemanager`، فالكود والإعدادات والروابط اللي عندك هتفضل شغالة زي ما هي.
+* الملفات بتتحط في `vendor/alnefely/laravel-filemanager`.
 
 الـ Service Provider بيتسجّل تلقائيًا. لو إصدار Laravel قديم جدًا ومفيهوش التسجيل التلقائي، ضيف `UniSharp\LaravelFilemanager\LaravelFilemanagerServiceProvider::class` في `providers` داخل `config/app.php`.
 
@@ -118,7 +137,7 @@ APP_URL=http://localhost:8000
 
 ### الخطوة 4: افتح مدير الملفات
 
-سجّل دخول في موقعك وافتح `/filemanager`. الصور بتتحفظ في `storage/app/public/photos/…` وباقي الملفات في `storage/app/public/files/…`.
+سجّل دخول في موقعك وافتح `/filemanager`. الروابط محتاجة مستخدم مسجّل دخول، فلازم مشروعك يكون فيه صفحة تسجيل دخول (زي Laravel Breeze أو Jetstream). الصور بتتحفظ في `storage/app/public/photos/…` وباقي الملفات في `storage/app/public/files/…`.
 
 ## الروابط والصلاحيات
 
@@ -472,6 +491,7 @@ php artisan vendor:publish --tag=lfm_lang
 ## التحديث
 
 * لو جاي من الحزمة الأصلية أو من نسخة أقدم: اقرأ [docs/upgrade.md](docs/upgrade.md).
+* علشان تاخد إصدار أحدث من 3.x: ‏`composer update alnefely/laravel-filemanager`.
 * بعد كل تحديث نفّذ:
 
 ```bash
@@ -541,6 +561,7 @@ vendor/bin/phpunit
 | الصفحة بتفتح من غير تنسيق | نفّذ `php artisan vendor:publish --tag=lfm_public --force`. |
 | الصور مش ظاهرة | نفّذ `php artisan storage:link` واضبط `APP_URL` صح. |
 | بيحوّلني لصفحة الدخول | الروابط عليها `auth`؛ سجّل دخول أو عدّل `middlewares`. |
+| خطأ `Route [login] not defined` | مشروعك لسه مفيهوش صفحة تسجيل دخول. ثبّت نظام دخول (زي Laravel Breeze) أو عدّل `middlewares`. |
 | خطأ 419 عند الحذف أو تغيير الاسم | رمز CSRF ناقص: انشر ملفات العرض تاني، أو ابعت `X-CSRF-TOKEN` من الكود بتاعك. |
 | خطأ 404 على `/laravel-filemanager` | البادئة الافتراضية `/filemanager`؛ استخدمها أو غيّر `url_prefix`. |
 | ملف سليم بيترفض عند الرفع | راجع `valid_mime` و`max_size`، وإن الامتداد مطابق لنوع الملف. |
