@@ -63,7 +63,11 @@ class FolderController extends LfmController
                 }
             }
 
-            if ($this->lfm->setName($folder_name)->exists()) {
+            // The thumbnails folder is hidden from the list, so a folder with
+            // that name would disappear.
+            if ($folder_name === $this->helper->getThumbFolderName()
+                || $this->lfm->setName($folder_name)->exists()
+            ) {
                 return $this->helper->error('folder-exist');
             }
 

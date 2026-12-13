@@ -52,17 +52,23 @@ class CropController extends LfmController
         $x = $this->clamp(request('dataX'), 0, $max);
         $y = $this->clamp(request('dataY'), 0, $max);
 
-        if ($response = $this->rejectTooManyPixels($width, $height)) {
+        $original = $this->lfm->pretty($image_name);
+
+        if ($response = $this->rejectNonImage($original)) {
             return $response;
         }
 
-        $original = $this->lfm->pretty($image_name);
+        $contents = (string) $original->get();
+
+        if ($response = $this->rejectTooManyPixels($width, $height, $contents)) {
+            return $response;
+        }
 
         event(new ImageIsCropping($image_path));
 
         try {
             $image = $this->imageService
-                ->read($original->get())
+                ->read($contents)
                 ->crop($width, $height, $x, $y);
         } catch (\RuntimeException $e) {
             return $this->imageTooLargeResponse();

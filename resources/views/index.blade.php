@@ -166,7 +166,7 @@
               </button>
             </div>
             <input type='hidden' name='working_dir' id='working_dir'>
-            <input type='hidden' name='type' id='type' value='{{ request("type") }}'>
+            <input type='hidden' name='type' id='type' value='{{ is_string(request("type")) ? request("type") : "" }}'>
             <input type='hidden' name='_token' value='{{csrf_token()}}'>
           </form>
         </div>
@@ -177,7 +177,7 @@
     </div>
   </div>
 
-  <div class="modal fade" id="notify" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal fade" id="notify" tabindex="-1" role="dialog" aria-label="{{ trans('laravel-filemanager::lfm.title-page') }}" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body"></div>
@@ -188,10 +188,10 @@
     </div>
   </div>
 
-  <div class="modal fade" id="confirm" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal fade" id="confirm" tabindex="-1" role="dialog" aria-label="{{ trans('laravel-filemanager::lfm.btn-confirm') }}" aria-describedby="confirmBody" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-body"></div>
+        <div class="modal-body" id="confirmBody"></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
           <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="confirm-button-yes">{{ trans('laravel-filemanager::lfm.btn-confirm') }}</button>
@@ -200,14 +200,14 @@
     </div>
   </div>
 
-  <div class="modal fade" id="dialog" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal fade" id="dialog" tabindex="-1" role="dialog" aria-labelledby="dialogTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="modal-title"></h2>
+          <h2 class="modal-title" id="dialogTitle"></h2>
         </div>
         <div class="modal-body">
-          <input type="text" class="form-control" autocomplete="off">
+          <input type="text" class="form-control" autocomplete="off" aria-labelledby="dialogTitle">
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
@@ -324,9 +324,10 @@
       dictDefaultMessage: lang['message-drop'],
       init: function() {
         var _this = this; // For the closure
+        var uploaded = false;
         this.on('success', function(file, response) {
           if (response == 'OK') {
-            loadFolders();
+            uploaded = true;
             return;
           }
 
@@ -338,6 +339,19 @@
             file.previewElement.classList.remove('dz-success');
           }
           this.emit('error', file, message);
+        });
+        // Refresh the folders and files once, after the whole batch.
+        this.on('queuecomplete', function () {
+          if (uploaded) {
+            uploaded = false;
+            loadFolders();
+          }
+        });
+        // Start empty the next time the dialog opens.
+        $('#uploadModal').on('hidden.bs.modal', function () {
+          if (!_this.getUploadingFiles().length && !_this.getQueuedFiles().length) {
+            _this.removeAllFiles();
+          }
         });
       },
       // Same as Dropzone's own handler, but skips files that fail to decode:

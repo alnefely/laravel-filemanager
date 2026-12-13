@@ -1,4 +1,5 @@
-var lfm_route = location.origin + location.pathname;
+// A trailing slash ("/laravel-filemanager/") would break every request path.
+var lfm_route = location.origin + location.pathname.replace(/\/+$/, '');
 var show_list;
 var sort_type = 'alphabetic';
 var multi_selection_enabled = false;
@@ -16,6 +17,13 @@ function escapeHtml(text) {
 // Value for a CSS url(), with quotes and backslashes escaped.
 function cssUrl(url) {
   return 'url("' + String(url).replace(/["\\\n]/g, '\\$&') + '")';
+}
+
+// Add the file's change time to an address used for display, so a picture that
+// was just cropped or resized isn't shown from the browser cache.
+function versionedUrl(url, time) {
+  if (!url || !time) return url;
+  return url + (String(url).indexOf('?') === -1 ? '?' : '&') + 'v=' + encodeURIComponent(time);
 }
 
 // Thumbnails are loaded only when they are about to scroll into view.
@@ -78,11 +86,34 @@ $(document).ready(function () {
     });
 
   // Open the upload dialog only when files are dragged in, not text or links.
-  $(window).on('dragenter', function (e) {
+  // Files dropped anywhere on the page are uploaded instead of being opened
+  // by the browser (which would leave the file manager).
+  var isFileDrag = function (e) {
     var types = e.originalEvent && e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.types;
-    if (types && Array.prototype.indexOf.call(types, 'Files') !== -1) {
+    return !!types && Array.prototype.indexOf.call(types, 'Files') !== -1;
+  };
+
+  $(window).on('dragenter', function (e) {
+    if (!isFileDrag(e)) return;
+    // Don't cover another open dialog (rename, crop, preview...).
+    if (!$('.modal.show').not('#uploadModal').length) {
       $('#uploadModal').modal('show');
     }
+  });
+
+  $(window).on('dragover', function (e) {
+    if (isFileDrag(e)) e.preventDefault();
+  });
+
+  $(window).on('drop', function (e) {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    // Drops on the drop area itself are handled by Dropzone.
+    if ($(e.target).closest('#uploadForm').length) return;
+    var dropzone = window.Dropzone && Dropzone.instances[0];
+    var files = e.originalEvent.dataTransfer.files || [];
+    if (!dropzone || !$('#uploadModal').hasClass('show')) return;
+    Array.prototype.forEach.call(files, function (file) { dropzone.addFile(file); });
   });
 
   if (usingWysiwygEditor()) {
@@ -112,6 +143,12 @@ function toggleMobileTree(should_display) {
   }
   $('body').toggleClass('lfm-tree-open', should_display);
   $('#show_tree').attr('aria-expanded', should_display ? 'true' : 'false');
+  // While open on a phone, the drawer behaves like a dialog.
+  if (should_display) {
+    $('#sidebar').attr({ role: 'dialog', 'aria-modal': 'true' });
+  } else {
+    $('#sidebar').removeAttr('role aria-modal');
+  }
 
   // Move focus into the drawer when it opens, and back to the menu button when it closes.
   if (should_display) {
@@ -122,8 +159,45 @@ function toggleMobileTree(should_display) {
 }
 
 $(document).on('keydown', function (e) {
-  if (e.key === 'Escape' && $('body').hasClass('lfm-tree-open')) {
+  if (!$('body').hasClass('lfm-tree-open') || $('.modal.show').length) return;
+
+  if (e.key === 'Escape') {
     toggleMobileTree(false);
+  } else if (e.key === 'Tab') {
+    // Keep the keyboard inside the open drawer.
+    var focusable = $('#sidebar').find('button, a[href], [tabindex="0"]').filter(':visible');
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (!$('#sidebar').has(document.activeElement).length) {
+      e.preventDefault();
+      first.focus();
+    } else if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+// Give the keyboard back to whatever opened a dialog once it closes.
+$(document).on('show.bs.modal', '.modal', function () {
+  var opener = document.activeElement;
+  $(this).data('lfm-opener', opener && opener !== document.body ? opener : null);
+});
+$(document).on('hidden.bs.modal', '.modal', function () {
+  var opener = $(this).data('lfm-opener');
+  $(this).removeData('lfm-opener');
+  if ($('.modal.show').length) return;
+  if (opener && document.body.contains(opener) && $(opener).is(':visible')) {
+    opener.focus();
+  } else {
+    var first_item = $('#content [data-id]').first();
+    if (first_item.length && $.contains(document.body, document.activeElement) === false) {
+      first_item.trigger('focus');
+    }
   }
 });
 
@@ -196,7 +270,8 @@ $(document).on('input', '#keyword', function() {
 
 // Keyboard shortcuts outside of text fields and dialogs.
 $(document).on('keydown', function (e) {
-  if ($(e.target).is('input, textarea, select') || $('.modal.show').length) {
+  if (e.defaultPrevented || $(e.target).is('input, textarea, select')
+      || $(e.target).closest('.modal').length || $('.modal.show').length || $('body').hasClass('modal-open')) {
     return;
   }
 
@@ -244,9 +319,11 @@ function clearSelected () {
 
 function updateSelectedStyle() {
   items.forEach(function (item, index) {
+    var is_selected = selected.indexOf(index) > -1;
     $('[data-id=' + index + ']')
+      .attr('aria-pressed', is_selected ? 'true' : 'false')
       .find('.square')
-      .toggleClass('selected', selected.indexOf(index) > -1);
+      .toggleClass('selected', is_selected);
   });
   toggleActions();
 }
@@ -302,6 +379,10 @@ $(document).on('click', '#tree a', function (e) {
 
 function goTo(new_dir) {
   $('#working_dir').val(new_dir);
+  // A search belongs to one folder: start the next folder unfiltered.
+  clearTimeout(search_timer);
+  $('#keyword').val('');
+  $('.lfm-search').removeClass('has-value');
   loadItems();
 }
 
@@ -415,7 +496,7 @@ function loadFolders() {
 
 function generatePaginationHTML(el, args) {
   var template = '<li class="page-item"><\/li>';
-  var linkTemplate = '<a class="page-link"><\/a>';
+  var linkTemplate = '<button type="button" class="page-link"><\/button>';
   var currentPage = args.currentPage;
   var totalPage = args.totalPage;
   var rangeStart = args.rangeStart;
@@ -429,7 +510,7 @@ function generatePaginationHTML(el, args) {
         .attr('data-num', i)
         .append($(linkTemplate).html(i));
       if (i == currentPage) {
-        button.addClass('active');
+        button.addClass('active').children('.page-link').attr('aria-current', 'page');
       }
       el.append(button);
     }
@@ -443,7 +524,7 @@ function generatePaginationHTML(el, args) {
         .attr('data-num', i)
         .append($(linkTemplate).html(i));
       if (i == currentPage) {
-        button.addClass('active');
+        button.addClass('active').children('.page-link').attr('aria-current', 'page');
       }
       el.append(button);
     }
@@ -455,7 +536,7 @@ function generatePaginationHTML(el, args) {
 
     var button = $(template)
       .addClass('disabled')
-      .append($(linkTemplate).html('...'));
+      .append($('<span class="page-link" aria-hidden="true">').text('…'));
     el.append(button);
   }
 
@@ -464,7 +545,7 @@ function generatePaginationHTML(el, args) {
       .attr('data-num', i)
       .append($(linkTemplate).html(i));
     if (i == currentPage) {
-      button.addClass('active');
+      button.addClass('active').children('.page-link').attr('aria-current', 'page');
     }
     el.append(button);
   }
@@ -479,7 +560,7 @@ function generatePaginationHTML(el, args) {
   } else {
     var button = $(template)
       .addClass('disabled')
-      .append($(linkTemplate).html('...'));
+      .append($('<span class="page-link" aria-hidden="true">').text('…'));
     el.append(button);
 
     var button = $(template)
@@ -490,10 +571,11 @@ function generatePaginationHTML(el, args) {
 }
 
 function createPagination(paginationSetting) {
-  var el = $('<ul class="pagination" role="navigation"></ul>');
+  var el = $('<ul class="pagination"></ul>');
 
   var currentPage = paginationSetting.current_page;
-  var pageRange = 5;
+  // Fewer page buttons on phones so the row fits the screen.
+  var pageRange = window.matchMedia && window.matchMedia('(max-width: 575.98px)').matches ? 1 : 5;
   var totalPage = Math.ceil(paginationSetting.total / paginationSetting.per_page);
 
   // One page needs no page links.
@@ -526,7 +608,7 @@ function createPagination(paginationSetting) {
   $('#pagination').append(el);
 }
 
-function loadItems(page) {
+function loadItems(page, from_pagination) {
   loading(true);
   var keyword = $('#keyword').val();
 
@@ -571,6 +653,7 @@ function loadItems(page) {
             .attr('data-id', index)
             .attr('tabindex', 0)
             .attr('role', 'button')
+            .attr('aria-pressed', 'false')
             .attr('aria-label', item.name)
             .click(toggleSelected)
             .dblclick(function (e) {
@@ -602,7 +685,7 @@ function loadItems(page) {
           if (!item.is_file) {
             var image = $('<i aria-hidden="true">').addClass('fas fa-folder lfm-folder-glyph');
           } else if (has_thumb) {
-            var image = $('<div>').attr('data-thumb', item.thumb_url);
+            var image = $('<div>').attr('data-thumb', versionedUrl(item.thumb_url, item.time));
           } else {
             var icon = $('<div>').addClass('ico');
             var image = $('<div>').addClass('mime-icon ico-' + item.icon).append(icon);
@@ -628,16 +711,26 @@ function loadItems(page) {
       if (hasPaginator) {
         createPagination(response.paginator);
 
-        $('#pagination a').on('click', function(event) {
+        $('#pagination button.page-link').on('click', function(event) {
           event.preventDefault();
+          if ($(this).attr('aria-current')) return false;
 
-          loadItems($(this).closest('li')[0].getAttribute('data-num'));
+          loadItems($(this).closest('li')[0].getAttribute('data-num'), true);
 
           return false;
         });
       }
 
       $('body').removeClass('lfm-editing');
+
+      // After a page change, start at the top of the new page.
+      if (from_pagination === true) {
+        var first_item = $('#content [data-id]').first();
+        if (first_item.length) {
+          first_item[0].scrollIntoView({ block: 'nearest' });
+          first_item.trigger('focus');
+        }
+      }
 
       $('#working_dir').val(working_dir);
       var breadcrumbs = [];
@@ -779,9 +872,11 @@ function preview(items) {
       .addClass(index === 0 ? 'active' : '');
 
     if (item.thumb_url) {
-      carouselItem.find('.carousel-image').css('background-image', cssUrl(item.url));
+      carouselItem.find('.carousel-image').css('background-image', cssUrl(versionedUrl(item.url, item.time)));
     } else {
-      carouselItem.find('.carousel-image').css('width', '50vh').append($('<div>').addClass('mime-icon ico-' + item.icon));
+      carouselItem.find('.carousel-image').replaceWith(
+        $('<div class="carousel-file" aria-hidden="true">').append($('<i class="fas fa-file">'))
+      );
     }
 
     carouselItem.find('.carousel-label').attr('target', '_blank').attr('href', item.url)
@@ -798,6 +893,13 @@ function preview(items) {
   });
 
   notify(carousel);
+
+  // Free the slideshow when the dialog closes so the next preview starts clean.
+  $('#notify').one('hidden.bs.modal', function () {
+    var instance = window.bootstrap && bootstrap.Carousel.getInstance(carousel[0]);
+    if (instance) instance.dispose();
+    $(this).find('.modal-body').empty();
+  });
 
   // Creating the instance turns on Bootstrap's swipe support for touch screens.
   if (window.bootstrap && items.length > 1) {
@@ -910,10 +1012,8 @@ function use(items) {
     useCkeditor3(url);
 
     useFckeditor2(url);
-  } else if (callback && window[callback]) {
-    window[callback](getSelectedItems());
-  } else if (callback && parent[callback]) {
-    parent[callback](getSelectedItems());
+  } else if (callbackTarget(callback)) {
+    callbackTarget(callback)[callback](getSelectedItems());
   } else if (window.opener) { // standalone button or other situations
     window.opener.SetUrl(getSelectedItems());
   } else {
@@ -931,6 +1031,30 @@ function use(items) {
   }
 }
 //end useFile
+
+// The "callback" address parameter may only name a plain function on the page
+// that opened the file manager (iframe parent or popup opener).
+function callbackTarget(callback) {
+  if (typeof callback !== 'string' || !/^[A-Za-z_$][\w$]*$/.test(callback)) {
+    return null;
+  }
+
+  var targets = [];
+  if (window.parent && window.parent !== window) targets.push(window.parent);
+  if (window.opener) targets.push(window.opener);
+
+  for (var i = 0; i < targets.length; i++) {
+    try {
+      if (typeof targets[i][callback] === 'function') {
+        return targets[i];
+      }
+    } catch (e) {
+      // A page on another origin can't be used.
+    }
+  }
+
+  return null;
+}
 
 // ==================================
 // ==     WYSIWYG Editors Check    ==
@@ -971,10 +1095,6 @@ function defaultParameters() {
   };
 }
 
-function notImp() {
-  notify('Not yet implemented!');
-}
-
 function notify(body) {
   $('#notify').modal('show').find('.modal-body').html(body);
 }
@@ -1001,7 +1121,11 @@ function hideModal(selector) {
 
 function dialog(title, value, callback) {
   var input = $('#dialog').find('input');
+  var submitted = false;
   var submit = function () {
+    // A second Enter (or Enter + click) must not send the request twice.
+    if (submitted) return;
+    submitted = true;
     hideModal('#dialog');
     callback(input.val());
   };

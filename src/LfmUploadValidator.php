@@ -77,7 +77,9 @@ class LfmUploadValidator
 
     public function extensionIsNotExcutable()
     {
-        if (static::isExecutableExtension($this->file->getClientOriginalExtension())) {
+        if (static::isExecutableExtension($this->file->getClientOriginalExtension())
+            || static::hasExecutableInnerExtension($this->file->getClientOriginalName())
+        ) {
             throw new ExcutableFileException();
         }
 
@@ -105,6 +107,24 @@ class LfmUploadValidator
 
         if (preg_match('/[a-z]html?/', $extension) > 0) {
             return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * "shell.php.gif": some Apache setups run a file as PHP when any of its
+     * extensions is .php, so no part of the name may be an executable one.
+     */
+    public static function hasExecutableInnerExtension($name)
+    {
+        $segments = explode('.', (string) $name);
+        array_shift($segments); // the part before the first dot is the name itself
+
+        foreach ($segments as $segment) {
+            if ($segment !== '' && static::isExecutableExtension(trim($segment))) {
+                return true;
+            }
         }
 
         return false;

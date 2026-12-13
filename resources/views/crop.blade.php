@@ -1,7 +1,7 @@
 <div class="lfm-edit" id="lfm-crop">
   <div class="lfm-edit-stage lfm-crop-stage">
     <div class="lfm-crop-box">
-      <img src="{{ $img->url }}" alt="{{ $img->name }}" id="lfm-crop-image">
+      <img src="{{ $img->url . (strpos($img->url, '?') === false ? '?' : '&') . 'v=' . $img->time }}" alt="{{ $img->name }}" id="lfm-crop-image">
     </div>
   </div>
 
@@ -99,7 +99,7 @@
         dataY: fields.y.value,
         dataWidth: fields.width.value,
         dataHeight: fields.height.value
-      }).done(loadItems).always(function () {
+      }).done(function () { loadItems(); }).always(function () {
         $(root).find('[data-crop]').prop('disabled', false);
       });
     }

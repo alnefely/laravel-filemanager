@@ -22,7 +22,8 @@ class ItemsController extends LfmController
         $perPage = $this->helper->getPaginationPerPage();
         $items = array_merge($this->lfm->folders(), $this->lfm->files());
 
-        $keyword = trim((string) request()->input('keyword', ''));
+        $keyword = request()->input('keyword', '');
+        $keyword = is_string($keyword) ? trim($keyword) : '';
         if ($keyword !== '') {
             $items = array_filter($items, function ($item) use ($keyword) {
                 return mb_stripos($item->name, $keyword) !== false;
@@ -128,7 +129,10 @@ class ItemsController extends LfmController
                 (clone $this->lfm)->setName($item)->thumb()->move($thumb_destination);
             }
 
-            $source->move($destination);
+            if ($source->move($destination) === false) {
+                $errors[] = parent::error('other') . $item;
+                continue;
+            }
 
             if ($is_directory) {
                 event(new FolderWasMoving($old_path, $new_path));

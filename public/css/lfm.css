@@ -54,7 +54,8 @@
   --lfm-ink-hover: #2E3E4E;
   --lfm-slate: #5D6B79;     /* secondary text, icons */
   --lfm-rule: #D3DAE1;      /* borders */
-  --lfm-marker: #F2A007;    /* selection and focus */
+  --lfm-marker: #F2A007;    /* selection */
+  --lfm-focus: #1E2A36;     /* keyboard focus ring (amber is too faint on white) */
   --lfm-marker-soft: #FFF1D1;
   --lfm-danger: #B8402D;
 
@@ -100,7 +101,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--lfm-marker);
+  outline: 2px solid var(--lfm-focus);
   outline-offset: 2px;
 }
 
@@ -300,7 +301,7 @@ body.lfm-has-selection .lfm-main {
 }
 
 #breadcrumbs .breadcrumb-item > button:focus-visible {
-  outline: 2px solid var(--lfm-marker);
+  outline: 2px solid var(--lfm-focus);
   outline-offset: 2px;
 }
 
@@ -557,7 +558,7 @@ body.lfm-editing .lfm-content-head {
 }
 
 .lfm-switch input:focus-visible + .lfm-switch-track {
-  outline: 2px solid var(--lfm-marker);
+  outline: 2px solid var(--lfm-focus);
   outline-offset: 2px;
 }
 
@@ -637,7 +638,7 @@ body.lfm-editing .lfm-content-head {
 }
 
 #content > a:focus-visible .square {
-  outline: 2px solid var(--lfm-marker);
+  outline: 2px solid var(--lfm-focus);
   outline-offset: 3px;
 }
 
@@ -806,6 +807,7 @@ time,
 /* Pagination */
 
 #pagination > ul.pagination {
+  flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
   margin: 28px 0 0;
@@ -821,6 +823,19 @@ time,
   color: var(--lfm-ink);
   text-align: center;
   cursor: pointer;
+}
+
+.page-item.disabled .page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+.page-item .page-link:focus-visible {
+  outline: 2px solid var(--lfm-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .page-item .page-link:hover {
@@ -1040,7 +1055,7 @@ time,
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--lfm-marker);
+  outline: 2px solid var(--lfm-focus);
   outline-offset: 2px;
 }
 
@@ -1105,7 +1120,13 @@ time,
 }
 
 .modal .btn-close:focus {
-  box-shadow: 0 0 0 3px var(--lfm-marker-soft);
+  box-shadow: none;
+}
+
+.modal .btn-close:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--lfm-focus);
+  outline-offset: 2px;
 }
 
 /* Move dialog reuses the tree look */
@@ -1157,6 +1178,16 @@ time,
   border-radius: 10px;
   overflow: hidden;
   background: var(--lfm-surface);
+}
+
+/* Files that aren't images: a large file icon in place of the picture */
+.carousel-file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  color: var(--lfm-slate);
+  font-size: 6rem;
 }
 
 .carousel-image {
@@ -1249,7 +1280,7 @@ time,
 
 /* Cropper.js themed with the marker colour */
 .lfm-edit .cropper-view-box {
-  outline: 2px solid var(--lfm-marker);
+  outline: 2px solid var(--lfm-focus);
   outline-color: var(--lfm-marker);
 }
 
@@ -1374,7 +1405,7 @@ time,
 
 .lfm-chip:focus-visible,
 .lfm-lock:focus-visible {
-  outline: 2px solid var(--lfm-marker);
+  outline: 2px solid var(--lfm-focus);
   outline-offset: 2px;
 }
 
