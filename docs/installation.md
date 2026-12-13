@@ -1,6 +1,6 @@
 ## Requirements
 
-* PHP 8.1 or newer
+* PHP 8.2 or newer
 * Laravel 9 to 13
 * PHP extensions: `fileinfo`, `exif`, and `gd` or `imagick`
 * A login page in your app (the routes use the `auth` middleware)

@@ -55,7 +55,7 @@ This repository is a maintained fork of [UniSharp/laravel-filemanager](https://g
 
 | Requirement | Version / note |
 | --- | --- |
-| PHP | 8.1 or newer |
+| PHP | 8.2 or newer |
 | Laravel | 9 to 13 |
 | PHP extensions | `fileinfo`, `exif`, and `gd` **or** `imagick` |
 | intervention/image | 3.11.3 or newer, below 5 (installed automatically) |
