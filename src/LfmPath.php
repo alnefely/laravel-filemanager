@@ -11,8 +11,6 @@ use UniSharp\LaravelFilemanager\Events\FileWasUploaded;
 use UniSharp\LaravelFilemanager\Events\ImageIsUploading;
 use UniSharp\LaravelFilemanager\Events\ImageWasUploaded;
 use UniSharp\LaravelFilemanager\LfmUploadValidator;
-use Composer\InstalledVersions;
-use Composer\Semver\Comparator;
 
 class LfmPath
 {
@@ -246,7 +244,9 @@ class LfmPath
             \Log::info($e);
             return $this->error('invalid');
         }
-        $new_file_path = $this->setName($new_file_name)->path('absolute');
+        // generateThumbnail() leaves the path in thumbnail mode, so reset it
+        // to make sure the events receive the path of the original file.
+        $new_file_path = $this->thumb(false)->setName($new_file_name)->path('absolute');
         event(new FileWasUploaded($new_file_path));
         event(new ImageWasUploaded($new_file_path));
 
@@ -412,17 +412,11 @@ class LfmPath
         $thumbWidth = $this->helper->shouldCreateCategoryThumb() && $this->helper->categoryThumbWidth() ? $this->helper->categoryThumbWidth() : config('lfm.thumb_img_width', 200);
         $thumbHeight = $this->helper->shouldCreateCategoryThumb() && $this->helper->categoryThumbHeight() ? $this->helper->categoryThumbHeight() : config('lfm.thumb_img_height', 200);
 
-        $installedInterventionImageVersion = InstalledVersions::getPrettyVersion('intervention/image');
-        if (Comparator::greaterThanOrEqualTo($installedInterventionImageVersion, '4.0.0')) {
-            $encoded_image = $this->imageService
-                ->decode($original_image->get())
-                ->cover($thumbWidth, $thumbHeight)
-                ->encodeUsingMediaType($original_image->mimeType());
-        } else {
-            $encoded_image = $this->imageService->read($original_image->get())
-                ->cover($thumbWidth, $thumbHeight)
-                ->encodeByMediaType();
-        }
+        $image = $this->imageService
+            ->read($original_image->get())
+            ->cover($thumbWidth, $thumbHeight);
+
+        $encoded_image = $this->imageService->encodeByOriginalMediaType($image, $original_image->mimeType());
 
         $this->storage->put($encoded_image, $this->storageOptions());
     }
