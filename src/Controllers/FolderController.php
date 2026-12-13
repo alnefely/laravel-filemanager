@@ -43,25 +43,33 @@ class FolderController extends LfmController
     {
         $folder_name = $this->helper->input('name');
 
-        $new_path = $this->lfm->setName($folder_name)->path('absolute');
-
-        event(new FolderIsCreating($new_path));
-
         try {
-            if ($folder_name === null || $folder_name == '') {
+            if (!is_string($folder_name) || trim($folder_name) === '') {
                 return $this->helper->error('folder-name');
             }
-            if ($this->lfm->setName($folder_name)->exists()) {
-                return $this->helper->error('folder-exist');
-            }
 
+            // Apply the name rules first, so the checks below and the
+            // events use the name the folder will really have.
             if (config('lfm.alphanumeric_directory')) {
                 if (config('lfm.convert_to_alphanumeric')) {
                     $folder_name = Str::slug($folder_name);
+
+                    // e.g. a name made only of emoji has nothing left
+                    if ($folder_name === '') {
+                        return $this->helper->error('folder-alnum');
+                    }
                 } elseif (preg_match('/[^\w\-_]/i', $folder_name)) {
                     return $this->helper->error('folder-alnum');
                 }
             }
+
+            if ($this->lfm->setName($folder_name)->exists()) {
+                return $this->helper->error('folder-exist');
+            }
+
+            $new_path = $this->lfm->setName($folder_name)->path('absolute');
+
+            event(new FolderIsCreating($new_path));
 
             $this->lfm->setName($folder_name)->createFolder();
         } catch (\Exception $e) {

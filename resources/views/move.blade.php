@@ -27,7 +27,10 @@
       performLfmPost('domove', {
         items: items,
         goToFolder: $(this).attr('data-path')
-      }).done(refreshFoldersAndItems);
+      }).done(refreshFoldersAndItems).fail(function () {
+        // Some items may have moved before an error: show the real state.
+        loadFolders();
+      });
     });
   })();
 </script>

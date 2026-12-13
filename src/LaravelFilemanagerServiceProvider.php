@@ -27,7 +27,9 @@ class LaravelFilemanagerServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'laravel-filemanager');
 
         $this->publishes([
-            __DIR__.'/../resources/lang' => 'resources/lang/vendor/laravel-filemanager',
+            __DIR__.'/../resources/lang' => function_exists('lang_path')
+                ? lang_path('vendor/laravel-filemanager')
+                : resource_path('lang/vendor/laravel-filemanager'),
         ], ['lfm', 'lang', 'lfm_lang']);
 
         $this->publishes([

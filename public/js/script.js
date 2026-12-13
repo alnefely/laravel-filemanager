@@ -77,8 +77,12 @@ $(document).ready(function () {
       });
     });
 
-  $(window).on('dragenter', function(){
-    $('#uploadModal').modal('show');
+  // Open the upload dialog only when files are dragged in, not text or links.
+  $(window).on('dragenter', function (e) {
+    var types = e.originalEvent && e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.types;
+    if (types && Array.prototype.indexOf.call(types, 'Files') !== -1) {
+      $('#uploadModal').modal('show');
+    }
   });
 
   if (usingWysiwygEditor()) {
@@ -107,7 +111,21 @@ function toggleMobileTree(should_display) {
     should_display = !$('body').hasClass('lfm-tree-open');
   }
   $('body').toggleClass('lfm-tree-open', should_display);
+  $('#show_tree').attr('aria-expanded', should_display ? 'true' : 'false');
+
+  // Move focus into the drawer when it opens, and back to the menu button when it closes.
+  if (should_display) {
+    setTimeout(function () { $('#sidebar').find('button, a[href]').first().trigger('focus'); }, 50);
+  } else if ($('#sidebar').has(document.activeElement).length) {
+    $('#show_tree').trigger('focus');
+  }
 }
+
+$(document).on('keydown', function (e) {
+  if (e.key === 'Escape' && $('body').hasClass('lfm-tree-open')) {
+    toggleMobileTree(false);
+  }
+});
 
 $('#tree-backdrop').click(function () {
   toggleMobileTree(false);
@@ -199,6 +217,11 @@ $(document).on('click', '[data-action]', function() {
 // ==========================
 
 function toggleSelected (e) {
+  // The second click of a double-click must not undo the first one.
+  if (e.originalEvent && e.originalEvent.detail > 1) {
+    return;
+  }
+
   if (!multi_selection_enabled) {
     selected = [];
   }
@@ -365,8 +388,18 @@ var refreshFoldersAndItems = function (data) {
   }
 };
 
+// The crop and resize views register a cleanup (Cropper instance, observers)
+// that must run before their markup is replaced.
+function destroyEditor() {
+  if (typeof window.lfmEditorCleanup === 'function') {
+    try { window.lfmEditorCleanup(); } catch (e) {}
+  }
+  window.lfmEditorCleanup = null;
+}
+
 var hideNavAndShowEditor = function (data) {
   $('body').addClass('lfm-editing');
+  destroyEditor();
   $('#content').html(data).removeAttr('class').addClass('lfm-editor');
   $('#pagination').html('');
   clearSelected();
@@ -522,6 +555,7 @@ function loadItems(page) {
       if (thumb_observer) {
         thumb_observer.disconnect();
       }
+      destroyEditor();
       $('#content').html('').removeAttr('class');
       $('[data-display]').each(function () {
         $(this).attr('aria-pressed', $(this).attr('data-display') === response.display ? 'true' : 'false');
@@ -540,6 +574,14 @@ function loadItems(page) {
             .attr('aria-label', item.name)
             .click(toggleSelected)
             .dblclick(function (e) {
+              // Make sure the double-clicked item is the one being used.
+              if (selected.indexOf(index) === -1) {
+                if (!multi_selection_enabled) {
+                  selected = [];
+                }
+                selected.push(index);
+                updateSelectedStyle();
+              }
               openItem(item);
             })
             .keydown(function (e) {
@@ -614,15 +656,15 @@ function loadItems(page) {
       $('#current_folder').text(breadcrumbs[breadcrumbs.length - 1]);
       $('#breadcrumbs > ol').html('');
       breadcrumbs.forEach(function (breadcrumb, index) {
-        var li = $('<li>').addClass('breadcrumb-item').text(breadcrumb);
+        var li = $('<li>').addClass('breadcrumb-item');
 
         if (index === breadcrumbs.length - 1) {
-          li.addClass('active').attr('aria-current', 'page');
+          li.addClass('active').attr('aria-current', 'page').text(breadcrumb);
         } else {
-          li.click(function () {
-            // go to corresponding path
+          // A real button, so the path can be used from the keyboard too.
+          li.append($('<button type="button">').text(breadcrumb).click(function () {
             goTo('/' + validSegments.slice(0, 1 + index).join('/'));
-          });
+          }));
         }
 
         $('#breadcrumbs > ol').append(li);
@@ -785,6 +827,10 @@ function getUrlParam(paramName) {
 }
 
 function use(items) {
+  if (!items || !items.length) {
+    return;
+  }
+
   function useTinymce3(url) {
     if (!usingTinymce3()) { return; }
 

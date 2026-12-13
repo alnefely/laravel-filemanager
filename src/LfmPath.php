@@ -245,13 +245,24 @@ class LfmPath
         event(new ImageIsUploading($new_file_path));
         try {
             $this->setName($new_file_name)->storage->save($file);
-
-            $new_file_name = $this->optimizeUploadedImage($new_file_name);
-
-            $this->generateThumbnail($new_file_name);
         } catch (\Exception $e) {
             \Log::info($e);
             return $this->error('invalid');
+        }
+
+        // The file is stored and valid at this point: a failure while
+        // optimizing or making the thumbnail must not turn the upload into
+        // an error (the file would stay on disk with no event fired).
+        try {
+            $new_file_name = $this->optimizeUploadedImage($new_file_name);
+        } catch (\Exception $e) {
+            \Log::warning($e);
+        }
+
+        try {
+            $this->generateThumbnail($new_file_name);
+        } catch (\Exception $e) {
+            \Log::warning($e);
         }
         // generateThumbnail() leaves the path in thumbnail mode, so reset it
         // to make sure the events receive the path of the original file.
@@ -287,6 +298,14 @@ class LfmPath
         }
 
         $validator->extensionIsValid(config('lfm.disallowed_extensions', []));
+
+        // An image with huge dimensions would use too much memory when its
+        // thumbnail is made, even if the file itself is small.
+        if (Str::startsWith((string) $file->getMimeType(), 'image/')
+            && $this->imageService->exceedsPixelLimit($this->imageService->dimensionsFromPath($file->getPathname()))
+        ) {
+            $this->error('image-too-large', ['max' => $this->maxMegapixels()]);
+        }
 
         if (config('lfm.should_validate_size', false)) {
             $validator->sizeIsLowerThanConfiguredMaximum($this->helper->maxUploadSize());
@@ -432,6 +451,22 @@ class LfmPath
         $encoded_image = $this->imageService->encodeByOriginalMediaType($image, $original_image->mimeType());
 
         $this->storage->put($encoded_image, $this->storageOptions());
+    }
+
+    public function maxMegapixels()
+    {
+        return round(((int) $this->imageService->maxPixels()) / 1000000, 1);
+    }
+
+    /**
+     * Write contents to the current item through the storage disk,
+     * so it also works on cloud disks such as S3.
+     */
+    public function putContents($contents)
+    {
+        $this->storage->put($contents, $this->storageOptions());
+
+        return $this;
     }
 
     private function storageOptions()

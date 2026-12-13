@@ -70,6 +70,8 @@ class Lfm
 
     public function utf8Pathinfo($path, $part_name)
     {
+        $path = (string) $path;
+
         // XXX: all locale work-around for issue: utf8 file name got emptified
         // if there's no '/', we're probably dealing with just a filename
         // so just put an 'a' in front of it
@@ -108,7 +110,8 @@ class Lfm
     {
         $lfm_type = 'file';
 
-        $request_type = lcfirst(Str::singular($this->input('type') ?: ''));
+        $input_type = $this->input('type');
+        $request_type = is_string($input_type) ? lcfirst(Str::singular($input_type)) : '';
         $available_types = array_keys($this->config->get('lfm.folder_categories') ?: []);
 
         if (in_array($request_type, $available_types)) {
@@ -172,6 +175,12 @@ class Lfm
     public function isValidWorkingDir($dir)
     {
         if (!is_string($dir) || strpbrk($dir, "\\\0") !== false) {
+            return false;
+        }
+
+        // Working folders are always absolute inside the category folder:
+        // without the leading "/", "x" would become the sibling "filesx".
+        if (strpos($dir, '/') !== 0) {
             return false;
         }
 
@@ -401,7 +410,7 @@ class Lfm
             ]);
 
             // upload
-            Route::any('/upload', [
+            Route::post('/upload', [
                 'uses' => 'UploadController@upload',
                 'as' => 'upload',
             ]);

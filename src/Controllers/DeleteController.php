@@ -23,32 +23,20 @@ class DeleteController extends LfmController
         $errors = [];
 
         foreach ($item_names as $name_to_delete) {
-            $file = $this->lfm->setName($name_to_delete);
-
-            if ($file->isDirectory()) {
-                event(new FolderIsDeleting($file->path('absolute')));
-            } else {
-                event(new FileIsDeleting($file->path('absolute')));
-                event(new ImageIsDeleting($file->path('absolute')));
+            if (!is_string($name_to_delete) || trim($name_to_delete) === '') {
+                array_push($errors, parent::error('folder-name'));
+                continue;
             }
 
-            $file_to_delete = $this->lfm->pretty($name_to_delete);
-            $file_path = $file_to_delete->path('absolute');
-            
+            $file = $this->lfm->setName($name_to_delete);
+
             if (!Storage::disk($this->helper->config('disk'))->exists($file->path('storage'))) {
                 $errors[] = parent::error('folder-not-found', ['folder' => $name_to_delete]);
                 continue;
             }
 
-            if (is_null($name_to_delete)) {
-                array_push($errors, parent::error('folder-name'));
-                continue;
-            }
-
-            if (! $this->lfm->setName($name_to_delete)->exists()) {
-                array_push($errors, parent::error('folder-not-found', ['folder' => $name_to_delete]));
-                continue;
-            }
+            $file_to_delete = $this->lfm->pretty($name_to_delete);
+            $file_path = $this->lfm->setName($name_to_delete)->path('absolute');
 
             if ($this->lfm->setName($name_to_delete)->isDirectory()) {
                 if (! $this->lfm->setName($name_to_delete)->directoryIsEmpty()) {
@@ -56,15 +44,20 @@ class DeleteController extends LfmController
                     continue;
                 }
 
+                event(new FolderIsDeleting($file_path));
+
                 $this->lfm->setName($name_to_delete)->delete();
 
                 event(new FolderWasDeleted($file_path));
             } else {
+                event(new FileIsDeleting($file_path));
+                event(new ImageIsDeleting($file_path));
+
                 if ($file_to_delete->isImage()) {
                     $this->lfm->setName($name_to_delete)->thumb()->delete();
                 }
 
-                $this->lfm->setName($name_to_delete)->delete();
+                $this->lfm->thumb(false)->setName($name_to_delete)->delete();
 
                 event(new FileWasDeleted($file_path));
                 event(new ImageWasDeleted($file_path));

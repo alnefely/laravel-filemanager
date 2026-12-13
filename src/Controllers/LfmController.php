@@ -100,6 +100,41 @@ class LfmController extends Controller
         return max(1, (int) config('lfm.max_image_dimension', 10000));
     }
 
+    /**
+     * The output of a crop or resize must stay under the pixel limit.
+     */
+    protected function rejectTooManyPixels($width, $height)
+    {
+        $max_pixels = app(\UniSharp\LaravelFilemanager\Services\ImageService::class)->maxPixels();
+
+        if ($max_pixels !== null && $width * $height > $max_pixels) {
+            return $this->imageTooLargeResponse();
+        }
+
+        return null;
+    }
+
+    protected function imageTooLargeResponse()
+    {
+        return response()->json(
+            $this->error('image-too-large', ['max' => $this->lfm->maxMegapixels()]),
+            422
+        );
+    }
+
+    /**
+     * Item names sent by the browser must be a non-empty string:
+     * an empty name would point at the working folder itself.
+     */
+    protected function requireItemName($name)
+    {
+        if (!is_string($name) || trim($name) === '') {
+            abort(400);
+        }
+
+        return $name;
+    }
+
     protected function clamp($value, $min, $max)
     {
         return (int) min($max, max($min, round((float) $value)));

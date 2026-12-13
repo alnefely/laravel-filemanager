@@ -16,8 +16,12 @@ class RenameController extends LfmController
 {
     public function getRename()
     {
-        $old_name = $this->helper->input('file');
+        $old_name = $this->requireItemName($this->helper->input('file'));
         $new_name = $this->helper->input('new_name');
+
+        if (!is_null($new_name) && !is_string($new_name)) {
+            abort(400);
+        }
 
         $file = $this->lfm->setName($old_name);
 
@@ -70,7 +74,7 @@ class RenameController extends LfmController
             $new_extension = strtolower((string) pathinfo($new_name, PATHINFO_EXTENSION));
 
             if ($new_extension !== $old_extension
-                && !LfmUploadValidator::isAllowedExtension($new_extension, config('lfm.disallowed_extensions', []))
+                && !$this->newExtensionIsAllowed($old_file, $new_extension)
             ) {
                 return response()->json(parent::error('invalid-extension'), 400);
             }
@@ -107,5 +111,45 @@ class RenameController extends LfmController
         }
 
         return parent::$success_response;
+    }
+
+    /**
+     * Extensions a browser may run as script or render as a page when the
+     * file is served from the same site, so a renamed text file could
+     * become stored XSS.
+     */
+    private const RENDERABLE_EXTENSIONS = [
+        'xml', 'xht', 'xhtml', 'xsl', 'xslt', 'svg', 'svgz', 'js', 'mjs', 'css', 'swf',
+    ];
+
+    /**
+     * A new extension must pass the upload rules and fit the real content
+     * of the file: e.g. a text file cannot become "a.xml" or "a.js".
+     */
+    private function newExtensionIsAllowed($file, $extension)
+    {
+        if (!LfmUploadValidator::isAllowedExtension($extension, config('lfm.disallowed_extensions', []))) {
+            return false;
+        }
+
+        $mime_type = (string) $file->mimeType();
+
+        if (in_array($mime_type, (array) config('lfm.disallowed_mimetypes', ['text/x-php', 'text/html']), true)) {
+            return false;
+        }
+
+        if (config('lfm.should_validate_mime', false)
+            && !in_array($mime_type, $this->helper->availableMimeTypes(), true)
+        ) {
+            return false;
+        }
+
+        if (config('lfm.should_validate_extension_matches_mime', false)
+            || in_array($extension, self::RENDERABLE_EXTENSIONS, true)
+        ) {
+            return in_array($extension, LfmUploadValidator::extensionsForMimeType($mime_type), true);
+        }
+
+        return true;
     }
 }

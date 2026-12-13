@@ -286,6 +286,24 @@ body.lfm-has-selection .lfm-main {
   text-decoration: underline;
 }
 
+#breadcrumbs .breadcrumb-item > button {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#breadcrumbs .breadcrumb-item > button:focus-visible {
+  outline: 2px solid var(--lfm-marker);
+  outline-offset: 2px;
+}
+
 #breadcrumbs .breadcrumb-item.active {
   color: var(--lfm-ink);
   font-weight: 600;
@@ -1544,7 +1562,9 @@ time,
     height: auto;
     box-shadow: 0 0 40px rgba(30, 42, 54, .25);
     transform: translateX(-105%);
-    transition: transform .24s ease;
+    /* Hidden from keyboard and screen readers while closed; visible during the slide. */
+    visibility: hidden;
+    transition: transform .24s ease, visibility 0s linear .24s;
   }
 
   [dir="rtl"] .lfm-sidebar {
@@ -1553,6 +1573,8 @@ time,
 
   body.lfm-tree-open .lfm-sidebar {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform .24s ease, visibility 0s;
   }
 
   body.lfm-tree-open .lfm-backdrop {

@@ -10,7 +10,7 @@
 
 مكتبة لإدارة الملفات والصور داخل مشاريع Laravel. يقدر المستخدم يرفع الملفات ويتصفحها ويغيّر أسماءها وينقلها ويقصّ الصور ويغيّر مقاسها ويحذفها، وبعدين يختار ملف (أو أكثر) يستخدمه في محرر نصوص أو حقل في فورم أو كود JavaScript خاص بيك.
 
-المستودع ده نسخة مطوَّرة (fork) من [UniSharp/laravel-filemanager](https://github.com/UniSharp/laravel-filemanager). بيحافظ على نفس اسم الحزمة والـ namespace وطريقة الاستخدام، وبيضيف إصلاحات أمنية وواجهة جديدة متجاوبة وشرح كامل.
+المستودع ده نسخة مطوَّرة (fork) من [UniSharp/laravel-filemanager](https://github.com/UniSharp/laravel-filemanager). اسم الحزمة بقى `alnefely/laravel-filemanager`، لكن الـ namespace والإعدادات والروابط وطريقة الاستخدام زي ما هي، فالكود القديم بيفضل شغال. وبيضيف إصلاحات أمنية وواجهة جديدة متجاوبة وشرح كامل.
 
 ![الواجهة على الكمبيوتر](docs/images/screenshot-desktop.jpg)
 
@@ -144,12 +144,12 @@ php artisan view:clear
 ```php
 use UniSharp\LaravelFilemanager\Lfm;
 
-Route::group(['prefix' => 'laravel-filemanager', 'middleware' => ['web', 'auth']], function () {
+Route::group(['prefix' => 'media', 'middleware' => ['web', 'auth']], function () {
     Lfm::routes();
 });
 ```
 
-كل الأمثلة تحت بتستخدم `/filemanager`. لو غيّرت البادئة، غيّرها كمان في إعدادات المحرر.
+هنا مدير الملفات هيبقى على `/media`. كل الأمثلة تحت بتستخدم الافتراضي `/filemanager`، فلو استخدمت بادئة تانية حطّها كمان في إعدادات المحرر.
 
 ### قائمة الروابط
 
@@ -158,7 +158,7 @@ Route::group(['prefix' => 'laravel-filemanager', 'middleware' => ['web', 'auth']
 | GET | `/` | صفحة مدير الملفات |
 | GET | `/jsonitems` | محتويات مجلد |
 | GET | `/folders` | شجرة المجلدات |
-| GET / POST | `/upload` | رفع الملفات |
+| POST | `/upload` | رفع الملفات |
 | POST | `/newfolder` | إنشاء مجلد |
 | POST | `/rename` | تغيير الاسم |
 | GET، POST | `/move`، `/domove` | نافذة النقل / تنفيذ النقل |
@@ -194,7 +194,7 @@ Route::group(['prefix' => 'laravel-filemanager', 'middleware' => ['web', 'auth']
 <script src="/vendor/laravel-filemanager/js/stand-alone-button.js"></script>
 <script>
   $('#lfm').filemanager('image');                         // أو 'file'
-  // $('#lfm').filemanager('image', { prefix: '/laravel-filemanager' }); // لو البادئة مختلفة
+  // $('#lfm').filemanager('image', { prefix: '/media' }); // لو البادئة مختلفة
 </script>
 ```
 
@@ -328,9 +328,10 @@ openFilemanager('Images', function (items) {
 | `intervention_driver` | `'gd'` | ‏`gd` أو `imagick`. |
 | `should_create_thumbnails` | `true` | إنشاء صور مصغّرة. |
 | `thumb_folder_name` | `'thumbs'` | مجلد الصور المصغّرة. |
-| `raster_mimetypes` | jpeg، pjpeg، png | الأنواع اللي بيتعمل لها صور مصغّرة. |
+| `raster_mimetypes` | jpeg، pjpeg، png، webp | الأنواع اللي بيتعمل لها صور مصغّرة. باقي الصور بتظهر برابطها الأصلي. |
 | `thumb_img_width` / `thumb_img_height` | `200` | مقاس الصورة المصغّرة بالبكسل. |
 | `max_image_dimension` | `10000` | أقصى عرض أو ارتفاع في القص وتغيير المقاس. |
+| `max_image_pixels` | `50000000` | أكبر صورة (العرض × الارتفاع) ممكن تتقري. الصور الأكبر بترفض عند الرفع. |
 | `optimize_uploaded_images` | مقفول | تحويل وضغط وتصغير الصور عند الرفع (`format`، `quality`، `max_width`، `max_height`، `progressive`، `keep_original_when_larger`، `mimetypes`). |
 
 ### العرض
@@ -462,7 +463,9 @@ php artisan vendor:publish --tag=lfm_lang
 * المستخدم مش هيقدر يوصل لمجلدات برّه مجلده الخاص والمشترك، والأسماء اللي فيها `/` أو `\` أو `..` بتترفض.
 * الملفات التنفيذية والسكربتات مرفوضة: `.php` وأشكاله، `.phar`، `.html`، `.htaccess`، `.ini`، SVG وغيرها. وتغيير الاسم لامتداد زي دول مرفوض كمان.
 * لازم الامتداد يطابق محتوى الملف الحقيقي، فملف PHP متسمّي `.jpg` بيترفض.
-* مقاسات القص وتغيير المقاس محدودة بـ `max_image_dimension` علشان السيرفر ميقعش من استهلاك الذاكرة.
+* تغيير الاسم لازم يناسب محتوى الملف الحقيقي: ملف نصي مينفعش يبقى `.xml` أو `.svg` أو `.js`.
+* الصور بتتفحص قبل ما تتقري: الصورة اللي أكبر من `max_image_pixels` (زي ملف صغير مقاسه 20000 × 20000 بكسل) بترفض، والقص وتغيير المقاس محدودين بـ `max_image_dimension` و`max_image_pixels`.
+* النقل عمره ما يستبدل ملف موجود في المجلد المستهدف.
 * رسائل الخطأ بتتعرض بأمان (escaped).
 * المكتبات الخارجية بتتحمّل مع بصمة تحقق (SRI).
 

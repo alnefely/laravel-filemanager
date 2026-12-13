@@ -11,6 +11,20 @@ Use default routes or not. You will need to define routes to all controllers of 
 
 Routes that change files (`delete`, `rename`, `newfolder`, `domove`, `cropimage`, `cropnewimage`, `doresize`, `doresizenew`) use `POST` and need the CSRF token.
 
+### middlewares
+
+* type: `array`
+* default: `['web', 'auth']`
+
+Middleware for the package routes (when `use_package_routes` is `true`). Add your own to limit who can manage files, for example `['web', 'auth', 'can:manage-files']`.
+
+### url\_prefix
+
+* type: `string`
+* default: `'filemanager'`
+
+The address of the file manager: `/filemanager`. Use the same address in your editor settings.
+
 ### enable\_demo
 
 * type: `boolean`
@@ -33,13 +47,15 @@ Only the owner(each signed-in user) of the private can upload and manage files w
 * type: `string`
 * default: user id
 
-Privates folders for each user will be named by this config. Default to user id.
+Each user's private folder is named by this config. By default it is the user id.
 
-To change the behavior:
+To name the folders another way:
 
-1. run `php artisan publish tag="lfm_handler"`
-2. rewrite `userField` function in App\Handler\ConfigHandler class
-3. set value of this config to App\Handler\ConfigHandler::class
+1. Run `php artisan vendor:publish --tag=lfm_handler`. This creates `app/Handlers/LfmConfigHandler.php`.
+2. Change the `userField` function in `App\Handlers\LfmConfigHandler` so it returns the folder name.
+3. Set this config to `App\Handlers\LfmConfigHandler::class`.
+
+The name must not contain `/`, `\`, `..` or be empty.
 
 ### allow\_shared\_folder
 
@@ -51,15 +67,7 @@ To change the behavior:
 * type: `string`
 * default: `"shares"`
 
-Flexible way to customize client folders accessibility.
-
-If you want to customize client folders:
-
-1. run `php artisan publish tag="lfm_handler"`
-2. rewrite `userField` function in `App\Handler\ConfigHandler` class
-3. set value of this config to `App\Handler\ConfigHandler::class`
-
-All users can upload and manage files within shared folders. Set to `false` to turn this feature off.
+The name of the folder that all users share. All users can upload and manage files in it. Set `allow_shared_folder` to `false` to turn it off.
 
 
 ## Folder Categories
@@ -107,7 +115,8 @@ Detail options are explained here:
   * directory path of the shared folder will be: `/<path-to-laravel>/storage/app/public/files2/shares/`
 * `startup_view`: The default display mode. Available options: `list` & `grid`.
 * `max_size`: The maximum size(in KB) of of a single file to be uploaded.
-* `valid_mime`: Only files with mime types listed here are allowed to be uploaded. See [full mime types list](http://docs.w3cub.com/http/basics_of_http/mime_types/complete_list_of_mime_types/).
+* `valid_mime`: Only files with mime types listed here are allowed to be uploaded. See the [list of common MIME types](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types/Common_types).
+* `thumb`, `thumb_width`, `thumb_height` (optional): give this category its own thumbnail size, for example `'thumb' => true, 'thumb_width' => 300, 'thumb_height' => 300`. Without them `thumb_img_width` and `thumb_img_height` are used.
 
 ## Pagination:
 
@@ -153,6 +162,13 @@ Enable to support AWS S3 “Bucket owner enforced” (ACL-disabled) buckets.
 
 If set to `true`, the uploaded file will be renamed using `uniqid()`.
 
+### rename\_duplicates
+
+* type: `boolean`
+* default: `false`
+
+If `true`, an upload with the name of an existing file gets a number instead of an error: `photo (1).jpg`, or `photo_1.jpg` with `alphanumeric_filename`.
+
 ### alphanumeric\_filename
 
 * type: `boolean`
@@ -166,6 +182,13 @@ If set to `true`, non-alphanumeric file name will be replaced with `_`.
 * default: `false`
 
 If set to `true`, non-alphanumeric folder name will be rejected.
+
+### convert\_to\_alphanumeric
+
+* type: `boolean`
+* default: `false`
+
+With `alphanumeric_filename` / `alphanumeric_directory`, convert names to letters, digits and dashes (`My Photo` → `my-photo`) instead of refusing them.
 
 ### should\_validate\_size
 
@@ -181,9 +204,9 @@ If set to `true`, the size of uploading file will be verified.
 
 If set to `true`, the mime type of uploading file will be verified.
 
-### over\_write\_on_duplicate
+### over\_write\_on\_duplicate
 
-* type: `int`
+* type: `boolean`
 * default: `false`
 
 Define behavior on files with identical name. Setting it to `true` cause old file replace with new one. Setting it to `false` show `error-file-exist` error and abort the upload process.
@@ -208,6 +231,32 @@ SVG files can contain JavaScript that runs when the file is opened, so they are 
 * default: `10000`
 
 Largest width or height, in pixels, accepted when cropping or resizing. Protects the server from requests that would use all of its memory.
+
+### max\_image\_pixels
+
+* type: `int`
+* default: `50000000`
+
+Largest image, in pixels (width × height), that is read for thumbnails, optimization, cropping or resizing. A small file can hold a huge image (for example 20000 × 20000 pixels) that needs gigabytes of memory to read, so:
+
+* image uploads over the limit are refused,
+* crop and resize results over the limit are refused.
+
+50 million pixels is about 8660 × 5770, enough for photos from current phones and cameras. Set to `0` to turn the check off.
+
+### item\_columns
+
+* type: `array`
+* default: `['name', 'url', 'time', 'icon', 'is_file', 'is_image', 'thumb_url']`
+
+The details sent to the browser for each item. The interface needs all the default columns.
+
+### is\_reverse\_view
+
+* type: `boolean`
+* default: `false`
+
+Show items in reverse order.
 
 ## Image Optimization
 
@@ -325,10 +374,11 @@ Folder name to place thumbnails.
     'image/jpeg',
     'image/pjpeg',
     'image/png',
+    'image/webp',
 ],
 ```
 
-Create thumbnails automatically only for listed types. See [full mime types list](http://docs.w3cub.com/http/basics_of_http/mime_types/complete_list_of_mime_types/).
+Thumbnails are made only for the listed types. Other images (GIF, BMP, ...) are shown in the list with their own URL.
 
 ### thumb_img_width
 
@@ -343,8 +393,6 @@ Thumbnail images width (in px).
 * default: `200`
 
 Thumbnail images height (in px).
-
-Create thumbnails automatically only for listed types.
 
 
 
@@ -401,3 +449,12 @@ For example, overriding these settings will not work:
 
 **Why this is expected behaviour:**
 upload\_max\_filesize and post\_max\_size will get set but uploaded files are already passed to your PHP script before the settings are changed.
+
+## Image driver
+
+### intervention\_driver
+
+* type: `string`
+* default: `'gd'`
+
+The Intervention Image driver: `gd` or `imagick`. The PHP extension of that name must be installed.

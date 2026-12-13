@@ -21,6 +21,9 @@
 
         // set or change the preview image src
         items.forEach(function (item) {
+          if (!item.thumb_url) {
+            return; // files without a thumbnail get no preview
+          }
           target_preview.append(
             $('<img>').css('height', '5rem').attr('src', item.thumb_url)
           );
