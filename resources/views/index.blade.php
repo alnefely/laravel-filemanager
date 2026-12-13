@@ -327,9 +327,17 @@
         this.on('success', function(file, response) {
           if (response == 'OK') {
             loadFolders();
-          } else {
-            this.defaultOptions.error(file, response.join('\n'));
+            return;
           }
+
+          // The server answers 200 with a list of messages when it refuses a file.
+          var message = Array.isArray(response) ? response.join('\n')
+            : (response && response.error && response.error.message) || String(response);
+          file.status = Dropzone.ERROR;
+          if (file.previewElement) {
+            file.previewElement.classList.remove('dz-success');
+          }
+          this.emit('error', file, message);
         });
       },
       acceptedFiles: "{{ implode(',', $helper->availableMimeTypes()) }}",
