@@ -32,7 +32,7 @@
 8. [الأحداث (Events)](#الأحداث-events)
 9. [التخصيص](#التخصيص)
 10. [الحماية](#الحماية)
-11. [التحديث](#التحديث)
+11. [التحديث من نسخة قديمة](#التحديث-من-نسخة-قديمة)
 12. [التطوير على المكتبة](#التطوير-على-المكتبة)
 13. [حل المشاكل الشائعة](#حل-المشاكل-الشائعة)
 14. [الشكر والترخيص](#الشكر-والترخيص)
@@ -64,80 +64,65 @@
 
 ## التثبيت
 
-### الخطوة 1: تثبيت الحزمة
+الحزمة بتتثبّت مباشرة من مستودع GitHub ده. نفّذ الأوامر دي جوه مشروع Laravel بتاعك.
 
-الحزمة بتتثبّت مباشرة من مستودع GitHub ده (مش موجودة على Packagist). ضيف المستودع في ملف `composer.json` الخاص بمشروعك:
-
-```json
-"repositories": [
-    { "type": "vcs", "url": "https://github.com/alnefely/laravel-filemanager" }
-]
-```
-
-أو خلّي Composer يضيفه لك بالأمر ده:
+### الخطوة 1: التثبيت
 
 ```bash
 composer config repositories.laravel-filemanager vcs https://github.com/alnefely/laravel-filemanager
-```
-
-وبعدين نفّذ:
-
-```bash
 composer require alnefely/laravel-filemanager:^3.0
 ```
 
-واتأكد إنها اتثبتت من مستودعك:
+السطر الأول بيعرّف Composer مكان الحزمة، والتاني بيثبّتها.
 
-```bash
-composer show alnefely/laravel-filemanager
-```
+> * لو إصدار `v3.0.0` لسه ما اتنشرش، استخدم `dev-master` بدل `^3.0`.
+> * لو المشروع فيه الحزمة الأصلية `unisharp/laravel-filemanager`، شيلها الأول: `composer remove unisharp/laravel-filemanager`.
 
-سطر `source` لازم يكون فيه `github.com/alnefely`.
-
-ملاحظات:
-
-* `‎^3.0` معناها: ثبّت آخر إصدار من 3.x (زي `v3.0.0`). استخدم `dev-master` بس لو عايز آخر تعديلات لسه ما نزلتش في إصدار.
-* الحزمة معلنة إنها بديل لـ `unisharp/laravel-filemanager`، فمش هينفع الاتنين يتثبتوا مع بعض. لو مشروعك فيه الأصلية، شيلها الأول: `composer remove unisharp/laravel-filemanager`.
-* الـ namespace في الكود فاضل `UniSharp\LaravelFilemanager`، فالكود والإعدادات والروابط اللي عندك هتفضل شغالة زي ما هي.
-* الملفات بتتحط في `vendor/alnefely/laravel-filemanager`.
-
-الـ Service Provider بيتسجّل تلقائيًا. لو إصدار Laravel قديم جدًا ومفيهوش التسجيل التلقائي، ضيف `UniSharp\LaravelFilemanager\LaravelFilemanagerServiceProvider::class` في `providers` داخل `config/app.php`.
-
-### الخطوة 2: نشر ملف الإعدادات والملفات العامة
+### الخطوة 2: نشر الملفات
 
 ```bash
 php artisan vendor:publish --tag=lfm_config
 php artisan vendor:publish --tag=lfm_public
-```
-
-| الوسم (tag) | بينسخ إيه | فين |
-| --- | --- | --- |
-| `lfm_config` | ملف الإعدادات | `config/lfm.php` |
-| `lfm_public` | ملفات CSS وJS والصور (**ضروري**) | `public/vendor/laravel-filemanager` |
-| `lfm_view` | ملفات Blade (اختياري، للتعديل عليها) | `resources/views/vendor/laravel-filemanager` |
-| `lfm_lang` | ملفات الترجمة (اختياري) | `resources/lang/vendor/laravel-filemanager` |
-| `lfm_handler` | مثال لتسمية المجلد الخاص (اختياري) | `app/Handlers/LfmConfigHandler.php` |
-
-> بعد أي تحديث للحزمة، انشر الملفات العامة تاني مع `--force` علشان المتصفح ياخد آخر نسخة من CSS وJS:
-> `php artisan vendor:publish --tag=lfm_public --force`
-
-### الخطوة 3: إتاحة الملفات المرفوعة للمتصفح
-
-مع القرص الافتراضي `public`، اربط مجلد التخزين بمجلد `public`:
-
-```bash
 php artisan storage:link
 ```
 
-واضبط `APP_URL` في ملف `.env` على نفس العنوان اللي بتفتح بيه الموقع (بالبورت)، وإلا روابط الصور هتكون غلط:
+الأوامر دي بتنسخ ملف الإعدادات (`config/lfm.php`) وملفات CSS وJS (`public/vendor/laravel-filemanager`)، وبتخلّي الملفات المرفوعة توصل للمتصفح.
+
+### الخطوة 3: اضبط عنوان الموقع
+
+في ملف `.env`، خلّي `APP_URL` نفس العنوان اللي بتفتح بيه الموقع، بالبورت:
 
 ```dotenv
 APP_URL=http://localhost:8000
 ```
 
+من غير الخطوة دي، الصور المصغّرة وروابط الملفات هتشاور على عنوان غلط.
+
 ### الخطوة 4: افتح مدير الملفات
 
-سجّل دخول في موقعك وافتح `/filemanager`. الروابط محتاجة مستخدم مسجّل دخول، فلازم مشروعك يكون فيه صفحة تسجيل دخول (زي Laravel Breeze أو Jetstream). الصور بتتحفظ في `storage/app/public/photos/…` وباقي الملفات في `storage/app/public/files/…`.
+سجّل دخول في موقعك وافتح `/filemanager`.
+
+مدير الملفات بيفتح بس للمستخدم المسجّل دخول، فلازم يكون في مشروعك صفحة تسجيل دخول (زي Laravel Breeze).
+
+الصور المرفوعة بتتحفظ في `storage/app/public/photos`، وباقي الملفات في `storage/app/public/files`.
+
+### التحديث
+
+```bash
+composer update alnefely/laravel-filemanager
+php artisan vendor:publish --tag=lfm_public --force
+php artisan view:clear
+```
+
+### ملفات تانية تقدر تنشرها
+
+محتاجها بس لو عايز تعدّل عليها:
+
+| الأمر | بيديك إيه |
+| --- | --- |
+| `php artisan vendor:publish --tag=lfm_view` | صفحات الواجهة (Blade) في `resources/views/vendor/laravel-filemanager` |
+| `php artisan vendor:publish --tag=lfm_lang` | ملفات الترجمة في `resources/lang/vendor/laravel-filemanager` |
+| `php artisan vendor:publish --tag=lfm_handler` | كلاس لتسمية المجلدات الخاصة في `app/Handlers/LfmConfigHandler.php` |
 
 ## الروابط والصلاحيات
 
@@ -488,18 +473,11 @@ php artisan vendor:publish --tag=lfm_lang
 * متضيفش `php` أو `html` أو `svg` في `valid_mime` ومتشيلهمش من قوائم الرفض.
 * لو تقدر، اعرض الملفات المرفوعة من دومين أو قرص منفصل مفيهوش تشغيل سكربتات.
 
-## التحديث
+## التحديث من نسخة قديمة
 
-* لو جاي من الحزمة الأصلية أو من نسخة أقدم: اقرأ [docs/upgrade.md](docs/upgrade.md).
-* علشان تاخد إصدار أحدث من 3.x: ‏`composer update alnefely/laravel-filemanager`.
-* بعد كل تحديث نفّذ:
-
-```bash
-php artisan vendor:publish --tag=lfm_public --force
-php artisan view:clear
-```
-
-* لو كنت ناشر ملفات العرض قبل كده، انشرها تاني (`--tag=lfm_view --force`) وطبّق تعديلاتك عليها من جديد، لأن الواجهة اتكتبت من الأول (Bootstrap 5، وشاشات قص وتغيير مقاس جديدة).
+* التحديث العادي: شوف قسم [التحديث](#التحديث) في خطوات التثبيت.
+* لو جاي من الحزمة الأصلية `unisharp/laravel-filemanager` أو من نسخة قديمة: اتّبع [docs/upgrade.md](docs/upgrade.md). ولو كنت ناشر ملفات العرض قبل كده، انشرها تاني بـ `php artisan vendor:publish --tag=lfm_view --force`، لأن الواجهة اتعملت من جديد.
+* الكود بتاعك مش هيتغيّر: الـ namespace لسه `UniSharp\LaravelFilemanager`.
 
 ## التطوير على المكتبة
 
@@ -558,6 +536,8 @@ vendor/bin/phpunit
 
 | المشكلة | الحل |
 | --- | --- |
+| مش متأكد إن الحزمة جاية من الريبو بتاعك | نفّذ `composer show alnefely/laravel-filemanager`؛ سطر `source` لازم يكون فيه `github.com/alnefely`. |
+| خطأ `Could not find a version matching ^3.0` | إصدار `v3.0.0` لسه ما اتنشرش؛ ثبّت `dev-master` بدلها. |
 | الصفحة بتفتح من غير تنسيق | نفّذ `php artisan vendor:publish --tag=lfm_public --force`. |
 | الصور مش ظاهرة | نفّذ `php artisan storage:link` واضبط `APP_URL` صح. |
 | بيحوّلني لصفحة الدخول | الروابط عليها `auth`؛ سجّل دخول أو عدّل `middlewares`. |
