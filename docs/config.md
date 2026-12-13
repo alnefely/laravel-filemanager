@@ -9,6 +9,15 @@
 
 Use default routes or not. You will need to define routes to all controllers of this package if this is set to `false`.
 
+Routes that change files (`delete`, `rename`, `newfolder`, `domove`, `cropimage`, `cropnewimage`, `doresize`, `doresizenew`) use `POST` and need the CSRF token.
+
+### enable\_demo
+
+* type: `boolean`
+* default: value of `app.debug`
+
+Register the demo page at `/{url_prefix}/demo`. Keep it off in production.
+
 
 ## Multi-User Mode:
 
@@ -178,6 +187,27 @@ If set to `true`, the mime type of uploading file will be verified.
 * default: `false`
 
 Define behavior on files with identical name. Setting it to `true` cause old file replace with new one. Setting it to `false` show `error-file-exist` error and abort the upload process.
+
+### should\_validate\_extension\_matches\_mime
+
+* type: `boolean`
+* default: `true` (also applies when the key is missing from a published config, because the package merges its own defaults)
+
+The file extension must be one of the extensions known for the detected file type, so a PHP or HTML file cannot be uploaded as `.jpg`.
+
+### disallowed\_mimetypes / disallowed\_extensions
+
+* type: `array`
+* default: `['text/x-php', 'text/html', 'image/svg+xml']` / `['php', 'html', 'svg', 'svgz']`
+
+SVG files can contain JavaScript that runs when the file is opened, so they are blocked by default. Remove them from both lists only if every SVG upload is trusted.
+
+### max\_image\_dimension
+
+* type: `int`
+* default: `10000`
+
+Largest width or height, in pixels, accepted when cropping or resizing. Protects the server from requests that would use all of its memory.
 
 ## Image Optimization
 

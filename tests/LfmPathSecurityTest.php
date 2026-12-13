@@ -6,6 +6,8 @@ use Illuminate\Config\Repository as Config;
 use Illuminate\Http\Request;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use UniSharp\LaravelFilemanager\Exceptions\InvalidExtensionException;
 use UniSharp\LaravelFilemanager\Exceptions\InvalidPathException;
 use UniSharp\LaravelFilemanager\Lfm;
 use UniSharp\LaravelFilemanager\LfmPath;
@@ -124,5 +126,38 @@ class LfmPathSecurityTest extends TestCase
         }
 
         $this->assertFalse(LfmUploadValidator::isAllowedExtension('exe', ['exe']));
+    }
+
+    private function upload($extension, $mimetype)
+    {
+        $file = m::mock(UploadedFile::class);
+        $file->shouldReceive('getClientOriginalExtension')->andReturn($extension);
+        $file->shouldReceive('getMimeType')->andReturn($mimetype);
+
+        return new LfmUploadValidator($file);
+    }
+
+    public function testExtensionMatchingTheFileTypePasses()
+    {
+        foreach ([['jpg', 'image/jpeg'], ['JPEG', 'image/jpeg'], ['png', 'image/png'], ['pdf', 'application/pdf'],
+            ['txt', 'text/plain'], ['csv', 'text/plain'], ['docx', 'application/zip']] as [$extension, $mimetype]) {
+            $validator = $this->upload($extension, $mimetype);
+            $this->assertSame($validator, $validator->extensionMatchesMimeType(), "$extension / $mimetype");
+        }
+    }
+
+    public function misleadingExtensions()
+    {
+        return [['jpg', 'text/x-php'], ['png', 'text/html'], ['pdf', 'image/png'], ['xml', 'text/plain'], ['jpg', 'application/octet-stream']];
+    }
+
+    /**
+     * @dataProvider misleadingExtensions
+     */
+    public function testExtensionNotMatchingTheFileTypeFails($extension, $mimetype)
+    {
+        $this->expectException(InvalidExtensionException::class);
+
+        $this->upload($extension, $mimetype)->extensionMatchesMimeType();
     }
 }

@@ -13,76 +13,58 @@ function escapeHtml(text) {
   return $('<div>').text(text == null ? '' : String(text)).html();
 }
 
+// Value for a CSS url(), with quotes and backslashes escaped.
+function cssUrl(url) {
+  return 'url("' + String(url).replace(/["\\\n]/g, '\\$&') + '")';
+}
+
+// Thumbnails are loaded only when they are about to scroll into view.
+var thumb_observer = ('IntersectionObserver' in window)
+  ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        showThumb(entry.target);
+        thumb_observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '200px' })
+  : null;
+
+function showThumb(element) {
+  element.style.backgroundImage = cssUrl(element.getAttribute('data-thumb'));
+}
+
 function messagesToHtml(messages) {
   return (Array.isArray(messages) ? messages : [messages]).map(escapeHtml).join('<br>');
 }
 
-$.fn.fab = function (options) {
-  var menu = this;
-  menu.addClass('fab-wrapper');
-
-  var toggler = $('<a>')
-    .addClass('fab-button fab-toggle')
-    .append($('<i>').addClass('fas fa-plus'))
-    .click(function () {
-      menu.toggleClass('fab-expand');
-    });
-
-  menu.append(toggler);
-
-  options.buttons.forEach(function (button) {
-    toggler.before(
-      $('<a>').addClass('fab-button fab-action')
-        .attr('data-label', button.label)
-        .attr('id', button.attrs.id)
-        .append($('<i>').addClass(button.icon))
-        .click(function () {
-          menu.removeClass('fab-expand');
-        })
-    );
-  });
-};
-
 $(document).ready(function () {
-  $('#fab').fab({
-    buttons: [
-      {
-        icon: 'fas fa-upload',
-        label: lang['nav-upload'],
-        attrs: {id: 'upload'}
-      },
-      {
-        icon: 'fas fa-folder',
-        label: lang['nav-new'],
-        attrs: {id: 'add-folder'}
-      }
-    ]
-  });
-
-  actions.reverse().forEach(function (action) {
-    $('#nav-buttons > ul').prepend(
-      $('<li>').addClass('nav-item').append(
-        $('<a>').addClass('nav-link d-none')
-          .attr('data-action', action.name)
-          .attr('data-multiple', action.multiple)
-          .append($('<i>').addClass('fas fa-fw fa-' + action.icon))
-          .append($('<span>').text(action.label))
-      )
+  // Actions for selected items live in the selection tray at the bottom.
+  actions.forEach(function (action) {
+    $('#selection-actions').append(
+      $('<button type="button">').addClass('lfm-tray-btn d-none')
+        .toggleClass('lfm-tray-btn-danger', action.name === 'trash')
+        .attr('data-action', action.name)
+        .attr('data-multiple', action.multiple)
+        .append($('<i aria-hidden="true">').addClass('fas fa-' + action.icon))
+        .append($('<span>').text(action.label))
     );
   });
 
   sortings.forEach(function (sort) {
     $('#nav-buttons .dropdown-menu').append(
-      $('<a>').addClass('dropdown-item').attr('data-sortby', sort.by)
+      $('<button type="button">').addClass('dropdown-item').attr('data-sortby', sort.by)
         .append($('<i>').addClass('fas fa-fw fa-' + sort.icon))
         .append($('<span>').text(sort.label))
         .click(function() {
           sort_type = sort.by;
+          updateSortMenu();
           loadItems();
         })
     );
   });
 
+  updateSortMenu();
   loadFolders();
   performLfmRequest('errors')
     .done(function (response) {
@@ -122,19 +104,28 @@ $('#to-previous').click(function () {
 
 function toggleMobileTree(should_display) {
   if (should_display === undefined) {
-    should_display = !$('#tree').hasClass('in');
+    should_display = !$('body').hasClass('lfm-tree-open');
   }
-  $('#tree').toggleClass('in', should_display);
+  $('body').toggleClass('lfm-tree-open', should_display);
+}
+
+$('#tree-backdrop').click(function () {
+  toggleMobileTree(false);
+});
+
+function updateSortMenu() {
+  $('#nav-buttons [data-sortby]').each(function () {
+    var active = $(this).attr('data-sortby') === sort_type;
+    $(this).toggleClass('active', active).attr('aria-current', active ? 'true' : null);
+  });
 }
 
 $('#show_tree').click(function (e) {
   toggleMobileTree();
 });
 
-$('#main').click(function (e) {
-  if ($('#tree').hasClass('in')) {
-    toggleMobileTree(false);
-  }
+$(document).on('click', '[data-open-upload]', function () {
+  $('#uploadModal').modal('show');
 });
 
 $(document).on('click', '#add-folder', function () {
@@ -155,7 +146,8 @@ $(document).on('click', '#keyword-button', function() {
 });
 
 $(document).on('click', '#keyword-reset-button', function() {
-  $('#keyword').val("");
+  $('#keyword').val('').trigger('focus');
+  $('.lfm-search').removeClass('has-value');
   loadItems();
 });
 
@@ -170,12 +162,14 @@ $(document).on('keydown', '#keyword', function(e) {
     e.stopPropagation();
     clearTimeout(search_timer);
     $(this).val('');
+    $('.lfm-search').removeClass('has-value');
     loadItems();
   }
 });
 
 // Search while typing, but wait until the user pauses to avoid a request per key.
 $(document).on('input', '#keyword', function() {
+  $('.lfm-search').toggleClass('has-value', $(this).val() !== '');
   clearTimeout(search_timer);
   search_timer = setTimeout(function () {
     loadItems();
@@ -267,7 +261,10 @@ function toggleActions() {
   $('[data-action=openfolder]').toggleClass('d-none', !one_selected || only_file);
   $('#cancel_selection').toggleClass('d-none', selected.length === 0);
   $('#actions').toggleClass('d-none', selected.length === 0);
-  $('#fab').toggleClass('shifted-up', selected.length !== 0);
+  $('body').toggleClass('lfm-has-selection', selected.length !== 0);
+  $('#selection-count').text(selected.length
+    ? (lang['message-selected'] || ':count').replace(':count', selected.length)
+    : '');
 }
 
 // ======================
@@ -310,8 +307,9 @@ function setOpenFolders() {
 // ==  Ajax actions  ==
 // ====================
 
-function performLfmRequest(url, parameter, type) {
+function performLfmRequest(url, parameter, type, method) {
   var data = defaultParameters();
+  method = method || 'GET';
 
   if (parameter != null) {
     $.each(parameter, function (key, value) {
@@ -320,11 +318,14 @@ function performLfmRequest(url, parameter, type) {
   }
 
   return $.ajax({
-    type: 'GET',
+    type: method,
     beforeSend: function(request) {
       var token = getUrlParam('token');
       if (token !== null) {
         request.setRequestHeader("Authorization", 'Bearer ' + token);
+      }
+      if (method !== 'GET') {
+        request.setRequestHeader('X-CSRF-TOKEN', $('meta[name="csrf-token"]').attr('content'));
       }
     },
     dataType: type || 'text',
@@ -337,6 +338,11 @@ function performLfmRequest(url, parameter, type) {
     }
     displayErrorResponse(jqXHR);
   });
+}
+
+// Actions that change files are sent as POST with the CSRF token.
+function performLfmPost(url, parameter) {
+  return performLfmRequest(url, parameter, 'text', 'POST');
 }
 
 function displayErrorResponse(jqXHR) {
@@ -360,9 +366,9 @@ var refreshFoldersAndItems = function (data) {
 };
 
 var hideNavAndShowEditor = function (data) {
-  $('#nav-buttons > ul').addClass('d-none');
-  $('#content').html(data);
-  $('#pagination').removeClass('preserve_actions_space')
+  $('body').addClass('lfm-editing');
+  $('#content').html(data).removeAttr('class').addClass('lfm-editor');
+  $('#pagination').html('');
   clearSelected();
 }
 
@@ -457,6 +463,11 @@ function createPagination(paginationSetting) {
   var pageRange = 5;
   var totalPage = Math.ceil(paginationSetting.total / paginationSetting.per_page);
 
+  // One page needs no page links.
+  if (totalPage <= 1) {
+    return;
+  }
+
   var rangeStart = currentPage - pageRange;
   var rangeEnd = currentPage + pageRange;
 
@@ -508,12 +519,17 @@ function loadItems(page) {
       var hasItems = items.length !== 0;
       var hasPaginator = !!response.paginator;
       $('#empty').toggleClass('d-none', hasItems);
+      if (thumb_observer) {
+        thumb_observer.disconnect();
+      }
       $('#content').html('').removeAttr('class');
+      $('[data-display]').each(function () {
+        $(this).attr('aria-pressed', $(this).attr('data-display') === response.display ? 'true' : 'false');
+      });
       $('#pagination').html('').removeAttr('class');
 
       if (hasItems) {
         $('#content').addClass(response.display);
-        $('#pagination').addClass('preserve_actions_space');
 
         items.forEach(function (item, index) {
           var template = $('#item-template').clone()
@@ -540,7 +556,9 @@ function loadItems(page) {
             });
 
           if (item.thumb_url) {
-            var image = $('<div>').css('background-image', 'url("' + item.thumb_url + '")');
+            var image = $('<div>').attr('data-thumb', item.thumb_url);
+          } else if (!item.is_file) {
+            var image = $('<i aria-hidden="true">').addClass('fas fa-folder lfm-folder-glyph');
           } else {
             var icon = $('<div>').addClass('ico');
             var image = $('<div>').addClass('mime-icon ico-' + item.icon).append(icon);
@@ -548,9 +566,18 @@ function loadItems(page) {
 
           template.find('.square').append(image);
           template.find('.item_name').text(item.name);
-          template.find('time').text(item.time ? (new Date(item.time * 1000)).toLocaleString() : '');
+          template.attr('title', item.name);
+          template.find('time').text(item.time ? formatTime(item.time) : '');
 
           $('#content').append(template);
+
+          if (item.thumb_url) {
+            if (thumb_observer) {
+              thumb_observer.observe(image[0]);
+            } else {
+              showThumb(image[0]);
+            }
+          }
         });
       }
 
@@ -566,7 +593,7 @@ function loadItems(page) {
         });
       }
 
-      $('#nav-buttons > ul').removeClass('d-none');
+      $('body').removeClass('lfm-editing');
 
       $('#working_dir').val(working_dir);
       var breadcrumbs = [];
@@ -600,11 +627,20 @@ function loadItems(page) {
       });
 
       var atRootFolder = getPreviousDir() == '';
-      $('#to-previous').toggleClass('d-none invisible-lg', atRootFolder);
-      $('#show_tree').toggleClass('d-none', !atRootFolder).toggleClass('d-block', atRootFolder);
+      $('#to-previous').toggleClass('d-none', atRootFolder);
       setOpenFolders();
       toggleActions();
     });
+}
+
+// Dates follow the page language (e.g. Arabic dates on an Arabic page).
+function formatTime(timestamp) {
+  var date = new Date(timestamp * 1000);
+  try {
+    return date.toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  } catch (e) {
+    return date.toLocaleString();
+  }
 }
 
 function openItem(item) {
@@ -620,7 +656,7 @@ function loading(show_loading) {
 }
 
 function createFolder(folder_name) {
-  performLfmRequest('newfolder', {name: folder_name})
+  performLfmPost('newfolder', {name: folder_name})
     .done(refreshFoldersAndItems);
 }
 
@@ -630,7 +666,7 @@ function createFolder(folder_name) {
 
 function rename(item) {
   dialog(lang['message-rename'], item.name, function (new_name) {
-    performLfmRequest('rename', {
+    performLfmPost('rename', {
       file: item.name,
       new_name: new_name
     }).done(refreshFoldersAndItems);
@@ -644,7 +680,7 @@ function trash(items) {
     }
     window.is_deleting = true
     $('#confirm-button-yes').toggleClass('disabled', is_deleting)
-    performLfmRequest('delete', {
+    performLfmPost('delete', {
       items: items.map(function (item) { return item.name; })
     }).done(function (response) {
       refreshFoldersAndItems(response)
@@ -689,7 +725,7 @@ function openfolder(item) {
 function preview(items) {
   var carousel = $('#carouselTemplate').clone().attr('id', 'previewCarousel').removeClass('d-none');
   var imageTemplate = carousel.find('.carousel-item').clone().removeClass('active');
-  var indicatorTemplate = carousel.find('.carousel-indicators > li').clone().removeClass('active');
+  var indicatorTemplate = carousel.find('.carousel-indicators > button').clone().removeClass('active');
   carousel.children('.carousel-inner').html('');
   carousel.children('.carousel-indicators').html('');
   carousel.children('.carousel-indicators,.carousel-control-prev,.carousel-control-next').toggle(items.length > 1);
@@ -699,51 +735,30 @@ function preview(items) {
       .addClass(index === 0 ? 'active' : '');
 
     if (item.thumb_url) {
-      carouselItem.find('.carousel-image').css('background-image', 'url(\'' + item.url + '\')');
+      carouselItem.find('.carousel-image').css('background-image', cssUrl(item.url));
     } else {
       carouselItem.find('.carousel-image').css('width', '50vh').append($('<div>').addClass('mime-icon ico-' + item.icon));
     }
 
     carouselItem.find('.carousel-label').attr('target', '_blank').attr('href', item.url)
       .text(item.name)
-      .append($('<i class="fas fa-external-link-alt ml-2"></i>'));
+      .append($('<i class="fas fa-up-right-from-square ms-2" aria-hidden="true"></i>'));
 
     carousel.children('.carousel-inner').append(carouselItem);
 
     var carouselIndicator = indicatorTemplate.clone()
       .addClass(index === 0 ? 'active' : '')
-      .attr('data-slide-to', index);
+      .attr('data-bs-slide-to', index)
+      .attr('aria-label', String(index + 1));
     carousel.children('.carousel-indicators').append(carouselIndicator);
   });
 
-
-  // carousel swipe control
-  var touchStartX = null;
-
-  carousel.on('touchstart', function (event) {
-    var e = event.originalEvent;
-    if (e.touches.length == 1) {
-      var touch = e.touches[0];
-      touchStartX = touch.pageX;
-    }
-  }).on('touchmove', function (event) {
-    var e = event.originalEvent;
-    if (touchStartX != null) {
-      var touchCurrentX = e.changedTouches[0].pageX;
-      if ((touchCurrentX - touchStartX) > 60) {
-        touchStartX = null;
-        carousel.carousel('prev');
-      } else if ((touchStartX - touchCurrentX) > 60) {
-        touchStartX = null;
-        carousel.carousel('next');
-      }
-    }
-  }).on('touchend', function () {
-    touchStartX = null;
-  });
-  // end carousel swipe control
-
   notify(carousel);
+
+  // Creating the instance turns on Bootstrap's swipe support for touch screens.
+  if (window.bootstrap && items.length > 1) {
+    bootstrap.Carousel.getOrCreateInstance(carousel[0], { ride: false, touch: true });
+  }
 }
 
 function move(items) {

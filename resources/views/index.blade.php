@@ -1,9 +1,13 @@
+@php
+  $lfm_rtl = in_array(strtolower(substr(app()->getLocale(), 0, 2)), ['ar', 'he', 'fa', 'ur']);
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $lfm_rtl ? 'rtl' : 'ltr' }}">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
 
   <!-- Chrome, Firefox OS and Opera -->
   <meta name="theme-color" content="#333844">
@@ -14,94 +18,102 @@
 
   <title>{{ trans('laravel-filemanager::lfm.title-page') }}</title>
   <link rel="shortcut icon" type="image/png" href="{{ asset('vendor/laravel-filemanager/img/72px color.png') }}">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui-dist@1.13.3/jquery-ui.min.css" integrity="sha384-Wdf9be1Zb3KyYwg8A+RZyGXu7V52PYvfwVvmBllPV+Zt39d2+PnJpzm8v6ZEbIIW" crossorigin="anonymous">
-  <link rel="stylesheet" href="{{ asset('vendor/laravel-filemanager/css/cropper.min.css') }}">
-  <link rel="stylesheet" href="{{ asset('vendor/laravel-filemanager/css/dropzone.min.css') }}">
+  @if ($lfm_rtl)
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.rtl.min.css" integrity="sha384-CfCrinSRH2IR6a4e6fy2q6ioOX7O6Mtm1L9vRvFZ1trBncWmMePhzvafv7oIcWiW" crossorigin="anonymous">
+  @else
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  @endif
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" integrity="sha384-6LFfkTKLRlzFtgx8xsWyBdKGpcMMQTkv+dB7rAbugeJAu1Ym2q1Aji1cjHBG12Xh" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dropzone@5.9.3/dist/min/dropzone.min.css" integrity="sha384-hKRH7ZmTc4+t+iae668SDRfEsjc7HT3VrEMKuSwiDUK4pNQXd/v9BPVpIa0OLlp7" crossorigin="anonymous">
   <link rel="stylesheet" href="{{ asset('vendor/laravel-filemanager/css/mime-icons.min.css') }}">
-  <style>{!! \File::get(base_path('vendor/unisharp/laravel-filemanager/public/css/lfm.css')) !!}</style>
+  <style>{!! \UniSharp\LaravelFilemanager\Lfm::inlineAsset('css/lfm.css') !!}</style>
   {{-- Use the line below instead of the above if you need to cache the css. --}}
   {{-- <link rel="stylesheet" href="{{ asset('/vendor/laravel-filemanager/css/lfm.css') }}"> --}}
 </head>
 <body>
-  <nav class="navbar sticky-top navbar-expand-lg navbar-dark" id="nav">
-    <a class="navbar-brand invisible-lg d-none d-lg-inline" id="to-previous">
-      <i class="fas fa-arrow-left fa-fw"></i>
-      <span class="d-none d-lg-inline">{{ trans('laravel-filemanager::lfm.nav-back') }}</span>
-    </a>
-    <a class="navbar-brand d-block d-lg-none" id="show_tree">
-      <i class="fas fa-bars fa-fw"></i>
-    </a>
-    <a class="navbar-brand d-block d-lg-none" id="current_folder"></a>
-    <a id="loading" class="navbar-brand"><i class="fas fa-spinner fa-spin"></i></a>
-    <div class="ml-auto px-2">
-      <a class="navbar-link d-none" id="cancel_selection">
-        <i class="fa fa-times fa-fw"></i>
-        <span class="d-none d-lg-inline">{{ trans('laravel-filemanager::lfm.menu-cancel-selection') }}</span>
-      </a>
-    </div>
-    <a class="navbar-toggler collapsed border-0 px-1 py-2 m-0" data-toggle="collapse" data-target="#nav-buttons">
-      <i class="fas fa-cog fa-fw"></i>
-    </a>
-    <div class="collapse navbar-collapse flex-grow-0" id="nav-buttons">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link" data-display="grid">
-            <i class="fas fa-th-large fa-fw"></i>
-            <span>{{ trans('laravel-filemanager::lfm.nav-thumbnails') }}</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-display="list">
-            <i class="fas fa-list-ul fa-fw"></i>
-            <span>{{ trans('laravel-filemanager::lfm.nav-list') }}</span>
-          </a>
-        </li>
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
-            <i class="fas fa-sort fa-fw"></i>{{ trans('laravel-filemanager::lfm.nav-sort') }}
-          </a>
-          <div class="dropdown-menu dropdown-menu-right border-0"></div>
-        </li>
-      </ul>
-    </div>
-  </nav>
+  <div class="lfm-app">
+    <aside class="lfm-sidebar" id="sidebar" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}">
+      <div class="lfm-sidebar-actions">
+        <button type="button" class="btn btn-primary lfm-btn-block" id="upload">
+          <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+          <span>{{ trans('laravel-filemanager::lfm.nav-upload') }}</span>
+        </button>
+        <button type="button" class="btn btn-secondary lfm-btn-block" id="add-folder">
+          <i class="fas fa-folder-plus" aria-hidden="true"></i>
+          <span>{{ trans('laravel-filemanager::lfm.nav-new') }}</span>
+        </button>
+      </div>
+      <nav id="tree" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}"></nav>
+    </aside>
+    <div class="lfm-backdrop" id="tree-backdrop" aria-hidden="true"></div>
 
-  <nav class="bg-light fixed-bottom border-top d-none" id="actions">
-    <a data-action="openfolder" data-multiple="false"><i class="fas fa-folder-open"></i>{{ trans('laravel-filemanager::lfm.btn-open') }}</a>
-    <a data-action="preview" data-multiple="true"><i class="fas fa-images"></i>{{ trans('laravel-filemanager::lfm.menu-view') }}</a>
-    <a data-action="use" data-multiple="true"><i class="fas fa-check"></i>{{ trans('laravel-filemanager::lfm.btn-confirm') }}</a>
-  </nav>
+    <header class="lfm-topbar" id="nav">
+      <button type="button" class="lfm-icon-btn d-lg-none" id="show_tree" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="lfm-icon-btn d-none" id="to-previous" aria-label="{{ trans('laravel-filemanager::lfm.nav-back') }}" title="{{ trans('laravel-filemanager::lfm.nav-back') }}">
+        <i class="fas fa-arrow-left lfm-flip-rtl" aria-hidden="true"></i>
+      </button>
 
-  <div class="d-flex flex-row">
-    <div id="tree"></div>
+      <div class="lfm-location">
+        <nav aria-label="breadcrumb" class="d-none d-lg-block" id="breadcrumbs">
+          <ol class="breadcrumb"></ol>
+        </nav>
+        <span class="d-lg-none" id="current_folder"></span>
+      </div>
 
-    <div id="main">
+      <span class="lfm-spinner" id="loading" role="status" aria-label="Loading"></span>
+
+      <button type="button" class="lfm-icon-btn d-lg-none" data-open-upload aria-label="{{ trans('laravel-filemanager::lfm.nav-upload') }}" title="{{ trans('laravel-filemanager::lfm.nav-upload') }}">
+        <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+      </button>
+
+      <div class="lfm-tools" id="nav-buttons">
+        <div class="lfm-search" role="search">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="search" name="keyword" id="keyword" autocomplete="off" aria-label="{{ trans('laravel-filemanager::lfm.placeholder-keyword') }}" placeholder="{{ trans('laravel-filemanager::lfm.placeholder-keyword') }}">
+          <button type="button" class="lfm-search-clear" id="keyword-reset-button" aria-label="{{ trans('laravel-filemanager::lfm.btn-reset') }}" title="{{ trans('laravel-filemanager::lfm.btn-reset') }}">
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="lfm-segmented" role="group" aria-label="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }} / {{ trans('laravel-filemanager::lfm.nav-list') }}">
+          <button type="button" data-display="grid" aria-pressed="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }}" title="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }}">
+            <i class="fas fa-th-large" aria-hidden="true"></i>
+          </button>
+          <button type="button" data-display="list" aria-pressed="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-list') }}" title="{{ trans('laravel-filemanager::lfm.nav-list') }}">
+            <i class="fas fa-list-ul" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="dropdown">
+          <button type="button" class="lfm-icon-btn" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-sort') }}" title="{{ trans('laravel-filemanager::lfm.nav-sort') }}">
+            <i class="fas fa-sort-amount-down" aria-hidden="true"></i>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="lfm-main" id="main">
       <div id="alerts"></div>
 
-      <nav aria-label="breadcrumb" class="d-none d-lg-block" id="breadcrumbs">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item invisible">Home</li>
-        </ol>
-      </nav>
-
-      <div class="action-bar">
-        <label class="multiple-selection-toggle-label">
-          <input type="checkbox" id="multiple-selection-toggle" style="width: 18px; height: 18px; margin-right: 8px">
-          {{ trans('laravel-filemanager::lfm.menu-multiple') }}
+      <div class="lfm-content-head">
+        <label class="lfm-switch multiple-selection-toggle-label">
+          <input type="checkbox" id="multiple-selection-toggle">
+          <span class="lfm-switch-track" aria-hidden="true"></span>
+          <span>{{ trans('laravel-filemanager::lfm.menu-multiple') }}</span>
         </label>
-
-        <div class="search-bar">
-          <input type="search" name="keyword" id="keyword" autocomplete="off" aria-label="{{ trans('laravel-filemanager::lfm.placeholder-keyword') }}" placeholder="{{ trans('laravel-filemanager::lfm.placeholder-keyword') }}" class="form-control">
-          <button type="button" id="keyword-button" class="btn btn-outline-primary">{{ trans('laravel-filemanager::lfm.btn-search') }}</button>
-          <button type="button" id="keyword-reset-button" class="btn btn-outline-secondary">{{ trans('laravel-filemanager::lfm.btn-reset') }}</button>
-        </div>
       </div>
 
       <div id="empty" class="d-none">
-        <i class="far fa-folder-open"></i>
-        {{ trans('laravel-filemanager::lfm.message-empty') }}
+        <i class="far fa-folder-open" aria-hidden="true"></i>
+        <p>{{ trans('laravel-filemanager::lfm.message-empty') }}</p>
+        <button type="button" class="btn btn-secondary" data-open-upload>
+          <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+          <span>{{ trans('laravel-filemanager::lfm.nav-upload') }}</span>
+        </button>
       </div>
 
       <div id="content"></div>
@@ -112,29 +124,46 @@
 
         <div class="info">
           <div class="item_name text-truncate"></div>
-          <time class="text-muted font-weight-light text-truncate"></time>
+          <time class="text-truncate"></time>
         </div>
       </a>
-    </div>
-
-    <div id="fab"></div>
+    </main>
   </div>
 
-  <div class="modal fade" id="uploadModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+  <div class="lfm-tray d-none" id="actions" role="toolbar" aria-label="{{ trans('laravel-filemanager::lfm.menu-multiple') }}">
+    <div class="lfm-tray-info">
+      <button type="button" class="lfm-icon-btn" id="cancel_selection" aria-label="{{ trans('laravel-filemanager::lfm.menu-cancel-selection') }}" title="{{ trans('laravel-filemanager::lfm.menu-cancel-selection') }}">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+      <span id="selection-count" aria-live="polite"></span>
+    </div>
+    <div class="lfm-tray-actions" id="selection-actions">
+      <button type="button" class="lfm-tray-btn" data-action="openfolder" data-multiple="false">
+        <i class="fas fa-folder-open" aria-hidden="true"></i><span>{{ trans('laravel-filemanager::lfm.btn-open') }}</span>
+      </button>
+      <button type="button" class="lfm-tray-btn" data-action="preview" data-multiple="true">
+        <i class="fas fa-images" aria-hidden="true"></i><span>{{ trans('laravel-filemanager::lfm.menu-view') }}</span>
+      </button>
+    </div>
+    <button type="button" class="btn lfm-btn-marker" data-action="use" data-multiple="true">
+      <i class="fas fa-check" aria-hidden="true"></i><span>{{ trans('laravel-filemanager::lfm.btn-confirm') }}</span>
+    </button>
+  </div>
+
+  <div class="modal fade" id="uploadModal" tabindex="-1" role="dialog" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title" id="myModalLabel">{{ trans('laravel-filemanager::lfm.title-upload') }}</h4>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+          <h2 class="modal-title" id="uploadModalLabel">{{ trans('laravel-filemanager::lfm.title-upload') }}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ trans('laravel-filemanager::lfm.btn-close') }}"></button>
         </div>
         <div class="modal-body">
           <form action="{{ route('unisharp.lfm.upload') }}" role='form' id='uploadForm' name='uploadForm' method='post' enctype='multipart/form-data' class="dropzone">
-            <div class="form-group" id="attachment">
-              <div class="controls text-center">
-                <div class="input-group w-100">
-                  <a class="btn btn-primary w-100 text-white" id="upload-button">{{ trans('laravel-filemanager::lfm.message-choose') }}</a>
-                </div>
-              </div>
+            <div class="mb-3" id="attachment">
+              <button type="button" class="btn btn-primary w-100" id="upload-button">
+                <i class="fas fa-folder-open" aria-hidden="true"></i>
+                <span>{{ trans('laravel-filemanager::lfm.message-choose') }}</span>
+              </button>
             </div>
             <input type='hidden' name='working_dir' id='working_dir'>
             <input type='hidden' name='type' id='type' value='{{ request("type") }}'>
@@ -142,82 +171,80 @@
           </form>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary w-100" data-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
         </div>
       </div>
     </div>
   </div>
 
   <div class="modal fade" id="notify" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body"></div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary w-100" data-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
         </div>
       </div>
     </div>
   </div>
 
   <div class="modal fade" id="confirm" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body"></div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary w-100" data-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
-          <button type="button" class="btn btn-primary w-100" data-dismiss="modal" id="confirm-button-yes">{{ trans('laravel-filemanager::lfm.btn-confirm') }}</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="confirm-button-yes">{{ trans('laravel-filemanager::lfm.btn-confirm') }}</button>
         </div>
       </div>
     </div>
   </div>
 
   <div class="modal fade" id="dialog" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title"></h4>
+          <h2 class="modal-title"></h2>
         </div>
         <div class="modal-body">
           <input type="text" class="form-control" autocomplete="off">
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary w-100" data-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
-          <button type="button" class="btn btn-primary w-100" data-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-confirm') }}</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-close') }}</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">{{ trans('laravel-filemanager::lfm.btn-confirm') }}</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="carouselTemplate" class="d-none carousel slide bg-light" data-ride="carousel">
-    <ol class="carousel-indicators">
-      <li data-target="#previewCarousel" data-slide-to="0" class="active"></li>
-    </ol>
+  <div id="carouselTemplate" class="d-none carousel slide" data-bs-ride="false">
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#previewCarousel" data-bs-slide-to="0" class="active" aria-label="1"></button>
+    </div>
     <div class="carousel-inner">
       <div class="carousel-item active">
         <a class="carousel-label"></a>
         <div class="carousel-image"></div>
       </div>
     </div>
-    <a class="carousel-control-prev" href="#previewCarousel" role="button" data-slide="prev">
+    <button class="carousel-control-prev" type="button" data-bs-target="#previewCarousel" data-bs-slide="prev">
       <div class="carousel-control-background" aria-hidden="true">
-        <i class="fas fa-chevron-left"></i>
+        <i class="fas fa-chevron-left lfm-flip-rtl"></i>
       </div>
-      <span class="sr-only">Previous</span>
-    </a>
-    <a class="carousel-control-next" href="#previewCarousel" role="button" data-slide="next">
+      <span class="visually-hidden">{{ trans('laravel-filemanager::lfm.btn-previous') }}</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#previewCarousel" data-bs-slide="next">
       <div class="carousel-control-background" aria-hidden="true">
-        <i class="fas fa-chevron-right"></i>
+        <i class="fas fa-chevron-right lfm-flip-rtl"></i>
       </div>
-      <span class="sr-only">Next</span>
-    </a>
+      <span class="visually-hidden">{{ trans('laravel-filemanager::lfm.btn-next') }}</span>
+    </button>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js" integrity="sha384-+sLIOodYLS7CIrQpBjl+C7nPvqq+FbNUBDunl/OZv93DB7Ln/533i8e/mZXLi/P+" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jquery-ui-dist@1.13.3/jquery-ui.min.js" integrity="sha384-oVpH0DXO9nadZxTmPSQo3YwWqfN/Up9aRDHCxLrw8A2LjkFNcM/XILw4KGMaL95z" crossorigin="anonymous"></script>
-  <script src="{{ asset('vendor/laravel-filemanager/js/cropper.min.js') }}"></script>
-  <script src="{{ asset('vendor/laravel-filemanager/js/dropzone.min.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js" integrity="sha384-jrOgQzBlDeUNdmQn3rUt/PZD+pdcRBdWd/HWRqRo+n2OR2QtGyjSaJC0GiCeH+ir" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dropzone@5.9.3/dist/min/dropzone.min.js" integrity="sha384-PwiT+fWTPpIySx6DrH1FKraKo+LvVpOClsjx0TSdMYTKi7BR1hR149f4VHLUUnfA" crossorigin="anonymous"></script>
   <script>
     var lang = {!! json_encode(trans('laravel-filemanager::lfm'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
     var actions = [
@@ -229,7 +256,7 @@
       // },
       {
         name: 'rename',
-        icon: 'edit',
+        icon: 'pen',
         label: lang['menu-rename'],
         multiple: false
       },
@@ -247,13 +274,13 @@
       // },
       {
         name: 'move',
-        icon: 'paste',
+        icon: 'file-export',
         label: lang['menu-move'],
         multiple: true
       },
       {
         name: 'resize',
-        icon: 'arrows-alt',
+        icon: 'expand-arrows-alt',
         label: lang['menu-resize'],
         multiple: false
       },
@@ -265,7 +292,7 @@
       },
       {
         name: 'trash',
-        icon: 'trash',
+        icon: 'trash-alt',
         label: lang['menu-delete'],
         multiple: true
       },
@@ -279,12 +306,12 @@
       },
       {
         by: 'time',
-        icon: 'sort-numeric-down',
+        icon: 'clock',
         label: lang['nav-sort-time']
       }
     ];
   </script>
-  <script>{!! \File::get(base_path('vendor/unisharp/laravel-filemanager/public/js/script.js')) !!}</script>
+  <script>{!! \UniSharp\LaravelFilemanager\Lfm::inlineAsset('js/script.js') !!}</script>
   {{-- Use the line below instead of the above if you need to cache the script. --}}
   {{-- <script src="{{ asset('vendor/laravel-filemanager/js/script.js') }}"></script> --}}
   <script>

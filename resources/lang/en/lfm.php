@@ -22,6 +22,7 @@ return [
 
     'title-page'        => 'File Manager',
     'title-panel'       => 'Laravel FileManager',
+    'message-selected'  => ':count selected',
     'title-upload'      => 'Upload File(s)',
     'title-view'        => 'View File',
     'title-user'        => 'Files',
@@ -83,4 +84,12 @@ return [
     'resize-old-width'  => 'Original Width:',
     'resize-new-height' => 'Height:',
     'resize-new-width'  => 'Width:',
+    'btn-previous'      => 'Previous',
+    'btn-next'          => 'Next',
+    'crop-ratio'        => 'Aspect ratio',
+    'crop-selection'    => 'Selection',
+    'editor-preview'    => 'Preview',
+    'resize-original'   => 'Original size',
+    'resize-lock'       => 'Keep proportions',
+    'resize-scale'      => 'Scale',
 ];
