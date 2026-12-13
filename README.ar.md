@@ -75,8 +75,7 @@ composer require alnefely/laravel-filemanager:^3.0
 
 السطر الأول بيعرّف Composer مكان الحزمة، والتاني بيثبّتها.
 
-> * لو إصدار `v3.0.0` لسه ما اتنشرش، استخدم `dev-master` بدل `^3.0`.
-> * لو المشروع فيه الحزمة الأصلية `unisharp/laravel-filemanager`، شيلها الأول: `composer remove unisharp/laravel-filemanager`.
+> لو المشروع فيه الحزمة الأصلية `unisharp/laravel-filemanager`، شيلها الأول: `composer remove unisharp/laravel-filemanager`.
 
 ### الخطوة 2: نشر الملفات
 
@@ -540,7 +539,7 @@ vendor/bin/phpunit
 | المشكلة | الحل |
 | --- | --- |
 | مش متأكد إن الحزمة جاية من الريبو بتاعك | نفّذ `composer show alnefely/laravel-filemanager`؛ سطر `source` لازم يكون فيه `github.com/alnefely`. |
-| خطأ `Could not find a version matching ^3.0` | إصدار `v3.0.0` لسه ما اتنشرش؛ ثبّت `dev-master` بدلها. |
+| خطأ `Could not find a version matching ^3.0` | Composer مش عارف مكان الحزمة. شغّل سطر `composer config repositories...` من الخطوة 1، وبعدين `composer require` تاني. |
 | الصفحة بتفتح من غير تنسيق | نفّذ `php artisan vendor:publish --tag=lfm_public --force`. |
 | الصور مش ظاهرة | نفّذ `php artisan storage:link` واضبط `APP_URL` صح. |
 | بيحوّلني لصفحة الدخول | الروابط عليها `auth`؛ سجّل دخول أو عدّل `middlewares`. |
