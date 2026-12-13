@@ -415,6 +415,20 @@ The interface is styled by `public/vendor/laravel-filemanager/css/lfm.css` (afte
 
 Fonts are IBM Plex Sans and IBM Plex Sans Arabic, loaded only for the characters a page uses.
 
+### Front-end libraries
+
+The page loads these from the jsDelivr CDN, each with an integrity hash:
+
+| Library | Version | Used for |
+| --- | --- | --- |
+| jQuery | 3.7.1 | Page behaviour |
+| Bootstrap (CSS + JS bundle) | 5.3.8 | Dialogs, sort menu, preview carousel; the RTL build is used for right-to-left languages |
+| Font Awesome Free | 6.7.2 | Icons |
+| Cropper.js | 1.6.2 | Crop screen |
+| Dropzone | 5.9.3 | Uploads |
+
+The resize screen needs no library. If your servers can't reach the CDN, publish the views and point these tags at local copies.
+
 ### Views
 
 ```bash
@@ -463,7 +477,7 @@ php artisan vendor:publish --tag=lfm_public --force
 php artisan view:clear
 ```
 
-* If you published the views before, publish them again (`--tag=lfm_view --force`) and re-apply your changes, because the interface was rewritten.
+* If you published the views before, publish them again (`--tag=lfm_view --force`) and re-apply your changes, because the interface was rewritten (Bootstrap 5, new crop and resize screens).
 
 ## Development
 
@@ -474,7 +488,7 @@ config/lfm.php                 Default config
 public/css/lfm.css             Interface styles (design tokens at the top)
 public/js/script.js            Interface behaviour
 public/js/stand-alone-button.js jQuery plugin for form fields
-resources/views/               Blade views (index, move, crop, resize, demo, …)
+resources/views/               Blade views: index (main page), crop, resize, move, tree, demo
 resources/lang/                Translations
 src/Lfm.php                    Core helper: paths, config, route definitions, folder checks
 src/LfmPath.php                Working with a path: list, upload, create, delete

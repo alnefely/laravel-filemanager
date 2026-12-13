@@ -725,7 +725,7 @@ function openfolder(item) {
 function preview(items) {
   var carousel = $('#carouselTemplate').clone().attr('id', 'previewCarousel').removeClass('d-none');
   var imageTemplate = carousel.find('.carousel-item').clone().removeClass('active');
-  var indicatorTemplate = carousel.find('.carousel-indicators > li').clone().removeClass('active');
+  var indicatorTemplate = carousel.find('.carousel-indicators > button').clone().removeClass('active');
   carousel.children('.carousel-inner').html('');
   carousel.children('.carousel-indicators').html('');
   carousel.children('.carousel-indicators,.carousel-control-prev,.carousel-control-next').toggle(items.length > 1);
@@ -742,44 +742,23 @@ function preview(items) {
 
     carouselItem.find('.carousel-label').attr('target', '_blank').attr('href', item.url)
       .text(item.name)
-      .append($('<i class="fas fa-external-link-alt ml-2"></i>'));
+      .append($('<i class="fas fa-up-right-from-square ms-2" aria-hidden="true"></i>'));
 
     carousel.children('.carousel-inner').append(carouselItem);
 
     var carouselIndicator = indicatorTemplate.clone()
       .addClass(index === 0 ? 'active' : '')
-      .attr('data-slide-to', index);
+      .attr('data-bs-slide-to', index)
+      .attr('aria-label', String(index + 1));
     carousel.children('.carousel-indicators').append(carouselIndicator);
   });
 
-
-  // carousel swipe control
-  var touchStartX = null;
-
-  carousel.on('touchstart', function (event) {
-    var e = event.originalEvent;
-    if (e.touches.length == 1) {
-      var touch = e.touches[0];
-      touchStartX = touch.pageX;
-    }
-  }).on('touchmove', function (event) {
-    var e = event.originalEvent;
-    if (touchStartX != null) {
-      var touchCurrentX = e.changedTouches[0].pageX;
-      if ((touchCurrentX - touchStartX) > 60) {
-        touchStartX = null;
-        carousel.carousel('prev');
-      } else if ((touchStartX - touchCurrentX) > 60) {
-        touchStartX = null;
-        carousel.carousel('next');
-      }
-    }
-  }).on('touchend', function () {
-    touchStartX = null;
-  });
-  // end carousel swipe control
-
   notify(carousel);
+
+  // Creating the instance turns on Bootstrap's swipe support for touch screens.
+  if (window.bootstrap && items.length > 1) {
+    bootstrap.Carousel.getOrCreateInstance(carousel[0], { ride: false, touch: true });
+  }
 }
 
 function move(items) {

@@ -417,6 +417,20 @@ Event::listen(function (ImageWasUploaded $event) {
 
 الخط المستخدم IBM Plex Sans وIBM Plex Sans Arabic، وبيتحمّل بس للحروف اللي الصفحة محتاجاها.
 
+### مكتبات الواجهة
+
+الصفحة بتحمّل المكتبات دي من CDN ‏jsDelivr، وكل واحدة معاها بصمة تحقق:
+
+| المكتبة | الإصدار | استخدامها |
+| --- | --- | --- |
+| jQuery | 3.7.1 | سلوك الصفحة |
+| Bootstrap (CSS + JS) | 5.3.8 | النوافذ، قائمة الترتيب، عرض الصور؛ ونسخة RTL للغات اليمين لليسار |
+| Font Awesome Free | 6.7.2 | الأيقونات |
+| Cropper.js | 1.6.2 | شاشة القص |
+| Dropzone | 5.9.3 | الرفع |
+
+شاشة تغيير المقاس مش محتاجة أي مكتبة. لو السيرفر مش بيوصل للـ CDN، انشر ملفات العرض وغيّر الروابط دي لنسخ محلية.
+
 ### ملفات العرض (Views)
 
 ```bash
@@ -465,7 +479,7 @@ php artisan vendor:publish --tag=lfm_public --force
 php artisan view:clear
 ```
 
-* لو كنت ناشر ملفات العرض قبل كده، انشرها تاني (`--tag=lfm_view --force`) وطبّق تعديلاتك عليها من جديد، لأن الواجهة اتكتبت من الأول.
+* لو كنت ناشر ملفات العرض قبل كده، انشرها تاني (`--tag=lfm_view --force`) وطبّق تعديلاتك عليها من جديد، لأن الواجهة اتكتبت من الأول (Bootstrap 5، وشاشات قص وتغيير مقاس جديدة).
 
 ## التطوير على المكتبة
 
@@ -476,7 +490,7 @@ config/lfm.php                  الإعدادات الافتراضية
 public/css/lfm.css              تنسيق الواجهة (متغيرات الألوان في أوله)
 public/js/script.js             سلوك الواجهة
 public/js/stand-alone-button.js إضافة jQuery لحقول الفورم
-resources/views/                ملفات Blade (index، move، crop، resize، demo، …)
+resources/views/                ملفات Blade: ‏index (الصفحة الرئيسية)، crop، resize، move، tree، demo
 resources/lang/                 الترجمات
 src/Lfm.php                     الأساس: المسارات، الإعدادات، تعريف الروابط، فحص المجلدات
 src/LfmPath.php                 التعامل مع مسار: عرض، رفع، إنشاء، حذف

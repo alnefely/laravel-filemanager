@@ -949,66 +949,71 @@ time,
   display: none !important;
 }
 
-/* Buttons (Bootstrap classes themed, so the crop/resize views match) */
+/* Buttons: Bootstrap 5 classes themed through its own variables,
+   so hover, active, focus and disabled states all stay on-theme. */
 
 .btn {
+  --bs-btn-font-size: 14px;
+  --bs-btn-font-weight: 600;
+  --bs-btn-padding-x: 14px;
+  --bs-btn-padding-y: 6px;
+  --bs-btn-border-radius: var(--lfm-radius-control);
+  --bs-btn-focus-box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 38px;
-  padding: 6px 14px;
-  border-radius: var(--lfm-radius-control);
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: none !important;
 }
 
-.btn-primary,
-.btn-primary:not(:disabled):not(.disabled):active {
-  border-color: var(--lfm-ink);
-  background: var(--lfm-ink);
-  color: var(--lfm-paper);
-}
-
-.btn-primary:hover,
-.btn-primary:focus {
-  border-color: var(--lfm-ink-hover);
-  background: var(--lfm-ink-hover);
-  color: var(--lfm-paper);
+.btn-primary {
+  --bs-btn-color: var(--lfm-paper);
+  --bs-btn-bg: var(--lfm-ink);
+  --bs-btn-border-color: var(--lfm-ink);
+  --bs-btn-hover-color: var(--lfm-paper);
+  --bs-btn-hover-bg: var(--lfm-ink-hover);
+  --bs-btn-hover-border-color: var(--lfm-ink-hover);
+  --bs-btn-active-color: var(--lfm-paper);
+  --bs-btn-active-bg: var(--lfm-ink-hover);
+  --bs-btn-active-border-color: var(--lfm-ink-hover);
+  --bs-btn-disabled-color: var(--lfm-paper);
+  --bs-btn-disabled-bg: var(--lfm-slate);
+  --bs-btn-disabled-border-color: var(--lfm-slate);
 }
 
 .btn-secondary,
-.btn-secondary:not(:disabled):not(.disabled):active,
 .btn-info {
-  border: 1px solid var(--lfm-rule);
-  background: var(--lfm-paper);
-  color: var(--lfm-ink);
+  --bs-btn-color: var(--lfm-ink);
+  --bs-btn-bg: var(--lfm-paper);
+  --bs-btn-border-color: var(--lfm-rule);
+  --bs-btn-hover-color: var(--lfm-ink);
+  --bs-btn-hover-bg: var(--lfm-paper);
+  --bs-btn-hover-border-color: var(--lfm-slate);
+  --bs-btn-active-color: var(--lfm-paper);
+  --bs-btn-active-bg: var(--lfm-ink);
+  --bs-btn-active-border-color: var(--lfm-ink);
+  --bs-btn-disabled-color: var(--lfm-slate);
+  --bs-btn-disabled-bg: var(--lfm-paper);
+  --bs-btn-disabled-border-color: var(--lfm-rule);
 }
 
-.btn-secondary:hover,
-.btn-secondary:focus,
-.btn-info:hover,
-.btn-info:focus {
-  border-color: var(--lfm-slate);
-  background: var(--lfm-paper);
-  color: var(--lfm-ink);
+.btn-warning {
+  --bs-btn-color: var(--lfm-ink);
+  --bs-btn-bg: var(--lfm-marker-soft);
+  --bs-btn-border-color: var(--lfm-marker);
+  --bs-btn-hover-color: var(--lfm-ink);
+  --bs-btn-hover-bg: var(--lfm-marker-soft);
+  --bs-btn-hover-border-color: var(--lfm-marker);
+  --bs-btn-active-color: var(--lfm-ink);
+  --bs-btn-active-bg: var(--lfm-marker);
+  --bs-btn-active-border-color: var(--lfm-marker);
 }
 
-.btn-info.active,
-.btn-info:not(:disabled):not(.disabled).active {
-  border-color: var(--lfm-ink);
-  background: var(--lfm-ink);
-  color: var(--lfm-paper);
-}
-
-.btn-warning,
-.btn-warning:hover,
-.btn-warning:focus,
-.btn-warning:not(:disabled):not(.disabled):active {
-  border: 1px solid var(--lfm-marker);
-  background: var(--lfm-marker-soft);
-  color: var(--lfm-ink);
+.btn-link {
+  --bs-btn-color: var(--lfm-slate);
+  --bs-btn-hover-color: var(--lfm-ink);
+  --bs-btn-active-color: var(--lfm-ink);
+  text-decoration: none;
 }
 
 .lfm-btn-block {
@@ -1071,8 +1076,18 @@ time,
   margin: 0;
 }
 
-.modal .close {
-  opacity: .6;
+.modal .btn-close {
+  margin: 0;
+  margin-inline-start: auto;
+  opacity: .55;
+}
+
+.modal .btn-close:hover {
+  opacity: .9;
+}
+
+.modal .btn-close:focus {
+  box-shadow: 0 0 0 3px var(--lfm-marker-soft);
 }
 
 /* Move dialog reuses the tree look */
@@ -1136,6 +1151,15 @@ time,
 
 .carousel-indicators {
   bottom: 0;
+  margin-bottom: 8px;
+}
+
+.carousel-indicators [data-bs-target] {
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+  border: 0;
+  border-radius: 50%;
 }
 
 .carousel-label,
@@ -1160,23 +1184,329 @@ time,
   background-color: rgba(30, 42, 54, .6);
 }
 
-/* Crop / resize editors */
+/* Crop / resize editors
+   A dark checkerboard stage holds the picture; a narrow panel beside it
+   holds the settings and actions. On small screens the panel drops below. */
 
 .lfm-editor {
-  padding: 16px;
+  padding: 0;
+}
+
+.lfm-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  overflow: hidden;
   border: 1px solid var(--lfm-rule);
-  border-radius: 10px;
+  border-radius: var(--lfm-radius-panel);
   background: var(--lfm-paper);
 }
 
-.lfm-editor .btn-group {
+.lfm-edit-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: min(72vh, 680px);
+  padding: 24px;
+  overflow: hidden;
+  background-color: #2A3541;
+  background-image:
+    linear-gradient(45deg, #303C49 25%, transparent 25%, transparent 75%, #303C49 75%),
+    linear-gradient(45deg, #303C49 25%, transparent 25%, transparent 75%, #303C49 75%);
+  background-position: 0 0, 10px 10px;
+  background-size: 20px 20px;
+}
+
+.lfm-crop-box {
+  position: absolute;
+  inset: 24px;
+}
+
+.lfm-crop-box img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Cropper.js themed with the marker colour */
+.lfm-edit .cropper-view-box {
+  outline: 2px solid var(--lfm-marker);
+  outline-color: var(--lfm-marker);
+}
+
+.lfm-edit .cropper-line {
+  background-color: var(--lfm-marker);
+}
+
+.lfm-edit .cropper-point {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--lfm-marker);
+  opacity: 1;
+}
+
+.lfm-edit .cropper-point.point-se {
+  width: 14px;
+  height: 14px;
+}
+
+.lfm-edit .cropper-modal {
+  background-color: #10171E;
+  opacity: .55;
+}
+
+.lfm-edit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  border-inline-start: 1px solid var(--lfm-rule);
+  min-width: 0;
+}
+
+.lfm-edit-heading {
+  min-width: 0;
+}
+
+.lfm-edit-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.lfm-edit-file {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--lfm-slate);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+
+.lfm-edit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lfm-edit-label {
+  color: var(--lfm-slate);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lfm-edit-meta {
+  margin: 0;
+  color: var(--lfm-slate);
+  font-size: 13px;
+}
+
+.lfm-edit-meta output,
+.lfm-edit-meta span {
+  color: var(--lfm-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lfm-crop-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lfm-crop-preview {
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 8px;
+  direction: ltr; /* Cropper.js positions the preview from the left */
+}
+
+.lfm-chips {
+  display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.lfm-editor .btn-group > .btn {
+.lfm-chip {
+  min-width: 52px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--lfm-rule);
+  border-radius: 999px;
+  background: var(--lfm-paper);
+  color: var(--lfm-ink);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lfm-chip:hover {
+  border-color: var(--lfm-slate);
+}
+
+.lfm-chip[aria-pressed="true"] {
+  border-color: var(--lfm-ink);
+  background: var(--lfm-ink);
+  color: var(--lfm-paper);
+}
+
+.lfm-chip:focus-visible,
+.lfm-lock:focus-visible {
+  outline: 2px solid var(--lfm-marker);
+  outline-offset: 2px;
+}
+
+.lfm-dims {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.lfm-dim {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.lfm-dim-input {
+  position: relative;
+  display: block;
+  direction: ltr; /* numbers and the px unit read left to right in every language */
+}
+
+.lfm-dim-input .form-control {
+  padding-right: 34px;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.lfm-dim-input .form-control::-webkit-outer-spin-button,
+.lfm-dim-input .form-control::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.lfm-dim-input > span {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  color: var(--lfm-slate);
+  font-size: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.lfm-lock {
   flex: 0 0 auto;
-  border-radius: var(--lfm-radius-control) !important;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--lfm-rule);
+  border-radius: var(--lfm-radius-control);
+  background: var(--lfm-paper);
+  color: var(--lfm-slate);
+}
+
+.lfm-lock[aria-pressed="true"] {
+  border-color: var(--lfm-marker);
+  background: var(--lfm-marker-soft);
+  color: var(--lfm-ink);
+}
+
+.lfm-edit-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.lfm-edit-actions .btn {
+  width: 100%;
+}
+
+/* Resize preview: the frame shows the new size against the original */
+
+.lfm-resize-frame {
+  position: relative;
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 2px var(--lfm-marker), 0 10px 30px rgba(0, 0, 0, .35);
+  transition: width .12s ease, height .12s ease;
+}
+
+.lfm-resize-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.lfm-edit.is-dragging .lfm-resize-frame {
+  transition: none;
+}
+
+.lfm-resize-handle {
+  position: absolute;
+  bottom: -9px;
+  inset-inline-end: -9px;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--lfm-paper);
+  border-radius: 4px;
+  background: var(--lfm-marker);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+[dir="rtl"] .lfm-resize-handle {
+  cursor: nesw-resize;
+}
+
+.lfm-resize-handle::before {
+  /* Larger invisible hit area for fingers */
+  content: "";
+  position: absolute;
+  inset: -14px;
+}
+
+@media screen and (max-width: 991px) {
+  .lfm-edit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lfm-edit-stage {
+    min-height: max(52vh, 260px);
+    padding: 16px;
+  }
+
+  .lfm-crop-box {
+    inset: 16px;
+  }
+
+  .lfm-edit-panel {
+    border-inline-start: 0;
+    border-top: 1px solid var(--lfm-rule);
+  }
+
+  .lfm-edit-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .lfm-edit-actions .btn {
+    flex: 1 1 140px;
+    width: auto;
+  }
+
+  .lfm-crop-preview-wrap {
+    display: none;
+  }
 }
 
 /* Legacy loader overlay (kept for custom views) */

@@ -26,6 +26,8 @@
     * `max_image_dimension` (default `10000`): largest width/height for crop and resize.
     * `should_validate_extension_matches_mime` (default `true`): the extension must match the detected file type.
     * `enable_demo`: show `/demo`. When missing, the demo follows `APP_DEBUG`.
+  * The interface moved to Bootstrap 5.3, Font Awesome 6, Cropper.js 1.6 and Dropzone 5.9, and jQuery UI is no longer loaded. The crop and resize screens were rebuilt: resize now starts at the image's real size and shows the result size. Publish the views again if you published them before.
+  * The bundled `cropper.min.*` and `dropzone.min.*` files were removed from `public/`; the libraries load from the CDN like the others.
   * The shipped config now blocks SVG uploads (`svg`, `svgz`, `image/svg+xml`) because SVG files can contain JavaScript, and allows `text/plain` files again.
 
 ## Errors with namespace

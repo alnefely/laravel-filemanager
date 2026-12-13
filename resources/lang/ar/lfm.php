@@ -84,6 +84,14 @@ return [
     'resize-old-width'  => 'العرض الاصلي:',
     'resize-new-height' => 'الارتفاع:',
     'resize-new-width'  => 'العرض:',
+    'btn-previous'      => 'السابق',
+    'btn-next'          => 'التالي',
+    'crop-ratio'        => 'نسبة الأبعاد',
+    'crop-selection'    => 'الجزء المحدد',
+    'editor-preview'    => 'معاينة',
+    'resize-original'   => 'المقاس الأصلي',
+    'resize-lock'       => 'الحفاظ على النسبة',
+    'resize-scale'      => 'التصغير',
 
     'locale-bootbox'    => 'ar',
 ];

@@ -33,6 +33,25 @@ class Lfm
         return $this->translateFromUtf8($this->request->input($key));
     }
 
+    /**
+     * Read one of the package's own public files (CSS or JS) so a view can inline it.
+     * The path is resolved inside the package, wherever Composer installed it.
+     *
+     * @param  string  $path  Path relative to the package's public folder, e.g. "css/lfm.css".
+     * @return string
+     */
+    public static function inlineAsset($path)
+    {
+        $base = realpath(dirname(__DIR__) . '/public');
+        $file = realpath($base . '/' . ltrim($path, '/'));
+
+        if ($base === false || $file === false || strpos($file, $base . DIRECTORY_SEPARATOR) !== 0) {
+            return '';
+        }
+
+        return file_get_contents($file);
+    }
+
     public function config($key)
     {
         return $this->config->get('lfm.' . $key);
