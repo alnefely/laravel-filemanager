@@ -366,6 +366,8 @@ class Lfm
         $as = 'unisharp.lfm.';
         $namespace = '\\UniSharp\\LaravelFilemanager\\Controllers\\';
 
+        // Actions that change files use POST, so Laravel's CSRF protection
+        // applies to them (a GET link or image could otherwise trigger them).
         Route::group(compact('middleware', 'as', 'namespace'), function () {
             // display main layout
             Route::get('/', [
@@ -396,13 +398,13 @@ class Lfm
                 'as' => 'move',
             ]);
 
-            Route::get('/domove', [
+            Route::post('/domove', [
                 'uses' => 'ItemsController@doMove',
                 'as' => 'doMove'
             ]);
 
             // folders
-            Route::get('/newfolder', [
+            Route::post('/newfolder', [
                 'uses' => 'FolderController@getAddfolder',
                 'as' => 'getAddfolder',
             ]);
@@ -418,17 +420,17 @@ class Lfm
                 'uses' => 'CropController@getCrop',
                 'as' => 'getCrop',
             ]);
-            Route::get('/cropimage', [
+            Route::post('/cropimage', [
                 'uses' => 'CropController@getCropImage',
                 'as' => 'getCropImage',
             ]);
-            Route::get('/cropnewimage', [
+            Route::post('/cropnewimage', [
                 'uses' => 'CropController@getNewCropImage',
                 'as' => 'getNewCropImage',
             ]);
 
             // rename
-            Route::get('/rename', [
+            Route::post('/rename', [
                 'uses' => 'RenameController@getRename',
                 'as' => 'getRename',
             ]);
@@ -438,11 +440,11 @@ class Lfm
                 'uses' => 'ResizeController@getResize',
                 'as' => 'getResize',
             ]);
-            Route::get('/doresize', [
+            Route::post('/doresize', [
                 'uses' => 'ResizeController@performResize',
                 'as' => 'performResize',
             ]);
-            Route::get('/doresizenew', [
+            Route::post('/doresizenew', [
                 'uses' => 'ResizeController@performResizeNew',
                 'as' => 'performResizeNew',
             ]);
@@ -453,12 +455,16 @@ class Lfm
             ]);
 
             // delete
-            Route::get('/delete', [
+            Route::post('/delete', [
                 'uses' => 'DeleteController@getDelete',
                 'as' => 'getDelete',
             ]);
 
-            Route::get('/demo', 'DemoController@index');
+            // The demo page is only for trying the package out.
+            // By default it is available while APP_DEBUG is on.
+            if (config('lfm.enable_demo', config('app.debug', false))) {
+                Route::get('/demo', 'DemoController@index');
+            }
         });
     }
 }

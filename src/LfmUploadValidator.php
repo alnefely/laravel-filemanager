@@ -3,6 +3,7 @@
 namespace UniSharp\LaravelFilemanager;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Mime\MimeTypes;
 use UniSharp\LaravelFilemanager\Exceptions\DuplicateFileNameException;
 use UniSharp\LaravelFilemanager\Exceptions\EmptyFileException;
 use UniSharp\LaravelFilemanager\Exceptions\ExcutableFileException;
@@ -121,6 +122,38 @@ class LfmUploadValidator
             && preg_match('/[^a-z0-9]/', $extension) === 0
             && !static::isExecutableExtension($extension)
             && !in_array($extension, (array) $disallowed_extensions);
+    }
+
+    /**
+     * The extension must be one of the extensions known for the detected
+     * file type, e.g. a file detected as image/png must end in .png.
+     */
+    public function extensionMatchesMimeType()
+    {
+        $extension = strtolower($this->file->getClientOriginalExtension());
+        $mimetype = $this->file->getMimeType();
+
+        if (!in_array($extension, static::extensionsForMimeType($mimetype), true)) {
+            throw new InvalidExtensionException();
+        }
+
+        return $this;
+    }
+
+    public static function extensionsForMimeType($mimetype)
+    {
+        $extensions = MimeTypes::getDefault()->getExtensions((string) $mimetype);
+
+        // Detection can be less specific than the real format.
+        $aliases = [
+            // plain text is detected for many text formats
+            'text/plain' => ['csv', 'md', 'json'],
+            // Office/OpenDocument files are zip archives
+            'application/zip' => ['docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp'],
+            'image/pjpeg' => ['jpg', 'jpeg', 'jpe', 'jfif'],
+        ];
+
+        return array_values(array_unique(array_merge($extensions, $aliases[$mimetype] ?? [])));
     }
 
     public function mimeTypeIsValid($available_mime_types)

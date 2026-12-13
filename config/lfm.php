@@ -17,6 +17,9 @@ return [
 
     'use_package_routes'       => true,
 
+    // Show the demo page at /{url_prefix}/demo. Defaults to the value of APP_DEBUG.
+    // 'enable_demo'              => false,
+
     //Middlewares to be applied to default routes when use_package_routes is true
     'middlewares'              => ['web','auth'],
 
@@ -127,10 +130,16 @@ return [
     'over_write_on_duplicate'  => false,
 
     // mimetypes of executables to prevent from uploading
-    'disallowed_mimetypes' => ['text/x-php', 'text/html', 'text/plain'],
+    // SVG files can contain JavaScript, so they are blocked by default.
+    'disallowed_mimetypes' => ['text/x-php', 'text/html', 'image/svg+xml'],
 
     // extensions of executables to prevent from uploading
-    'disallowed_extensions' => ['php', 'html'],
+    'disallowed_extensions' => ['php', 'html', 'svg', 'svgz'],
+
+    // If true, the file extension must match the detected file type
+    // (for example a PNG file must be named .png), so a file cannot be
+    // uploaded under a misleading extension.
+    'should_validate_extension_matches_mime' => true,
 
     // Item Columns
     'item_columns' => ['name', 'url', 'time', 'icon', 'is_file', 'is_image', 'thumb_url'],

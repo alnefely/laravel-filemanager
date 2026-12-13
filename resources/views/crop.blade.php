@@ -79,7 +79,7 @@
         return false;
     }
     function performCrop() {
-      performLfmRequest('cropimage', {
+      performLfmPost('cropimage', {
         img: $("#img").val(),
         working_dir: $("#working_dir").val(),
         dataX: $("#dataX").val(),
@@ -91,7 +91,7 @@
     }
 
     function performCropNew() {
-      performLfmRequest('cropnewimage', {
+      performLfmPost('cropnewimage', {
         img: $("#img").val(),
         working_dir: $("#working_dir").val(),
         dataX: $("#dataX").val(),

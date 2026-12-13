@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(strtolower(substr(app()->getLocale(), 0, 2)), ['ar', 'he', 'fa', 'ur']) ? 'rtl' : 'ltr' }}">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
 
   <!-- Chrome, Firefox OS and Opera -->
   <meta name="theme-color" content="#333844">
@@ -88,7 +89,7 @@
 
       <div class="action-bar">
         <label class="multiple-selection-toggle-label">
-          <input type="checkbox" id="multiple-selection-toggle" style="width: 18px; height: 18px; margin-right: 8px">
+          <input type="checkbox" id="multiple-selection-toggle">
           {{ trans('laravel-filemanager::lfm.menu-multiple') }}
         </label>
 

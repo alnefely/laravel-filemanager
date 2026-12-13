@@ -274,9 +274,13 @@ class LfmPath
             $validator->nameIsNotDuplicate($this->getNewName($file), $this);
         }
 
-        $validator->mimetypeIsNotExcutable(config('lfm.disallowed_mimetypes', ['text/x-php', 'text/html', 'text/plain']));
+        $validator->mimetypeIsNotExcutable(config('lfm.disallowed_mimetypes', ['text/x-php', 'text/html']));
 
         $validator->extensionIsNotExcutable();
+
+        if (config('lfm.should_validate_extension_matches_mime', false)) {
+            $validator->extensionMatchesMimeType();
+        }
 
         if (config('lfm.should_validate_mime', false)) {
             $validator->mimeTypeIsValid($this->helper->availableMimeTypes());

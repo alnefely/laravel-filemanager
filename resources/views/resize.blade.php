@@ -115,7 +115,7 @@
   }
 
   function doResize() {
-    performLfmRequest('doresize', {
+    performLfmPost('doresize', {
       img: $("#img").val(),
       dataHeight: $("#height").val(),
       dataWidth: $("#width").val()
@@ -123,7 +123,7 @@
   }
 
   function doResizeNew() {
-    performLfmRequest('doresizenew', {
+    performLfmPost('doresizenew', {
       img: $("#img").val(),
       dataHeight: $("#height").val(),
       dataWidth: $("#width").val()

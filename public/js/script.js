@@ -13,6 +13,27 @@ function escapeHtml(text) {
   return $('<div>').text(text == null ? '' : String(text)).html();
 }
 
+// Value for a CSS url(), with quotes and backslashes escaped.
+function cssUrl(url) {
+  return 'url("' + String(url).replace(/["\\\n]/g, '\\$&') + '")';
+}
+
+// Thumbnails are loaded only when they are about to scroll into view.
+var thumb_observer = ('IntersectionObserver' in window)
+  ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        showThumb(entry.target);
+        thumb_observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '200px' })
+  : null;
+
+function showThumb(element) {
+  element.style.backgroundImage = cssUrl(element.getAttribute('data-thumb'));
+}
+
 function messagesToHtml(messages) {
   return (Array.isArray(messages) ? messages : [messages]).map(escapeHtml).join('<br>');
 }
@@ -310,8 +331,9 @@ function setOpenFolders() {
 // ==  Ajax actions  ==
 // ====================
 
-function performLfmRequest(url, parameter, type) {
+function performLfmRequest(url, parameter, type, method) {
   var data = defaultParameters();
+  method = method || 'GET';
 
   if (parameter != null) {
     $.each(parameter, function (key, value) {
@@ -320,11 +342,14 @@ function performLfmRequest(url, parameter, type) {
   }
 
   return $.ajax({
-    type: 'GET',
+    type: method,
     beforeSend: function(request) {
       var token = getUrlParam('token');
       if (token !== null) {
         request.setRequestHeader("Authorization", 'Bearer ' + token);
+      }
+      if (method !== 'GET') {
+        request.setRequestHeader('X-CSRF-TOKEN', $('meta[name="csrf-token"]').attr('content'));
       }
     },
     dataType: type || 'text',
@@ -337,6 +362,11 @@ function performLfmRequest(url, parameter, type) {
     }
     displayErrorResponse(jqXHR);
   });
+}
+
+// Actions that change files are sent as POST with the CSRF token.
+function performLfmPost(url, parameter) {
+  return performLfmRequest(url, parameter, 'text', 'POST');
 }
 
 function displayErrorResponse(jqXHR) {
@@ -508,6 +538,9 @@ function loadItems(page) {
       var hasItems = items.length !== 0;
       var hasPaginator = !!response.paginator;
       $('#empty').toggleClass('d-none', hasItems);
+      if (thumb_observer) {
+        thumb_observer.disconnect();
+      }
       $('#content').html('').removeAttr('class');
       $('#pagination').html('').removeAttr('class');
 
@@ -540,7 +573,7 @@ function loadItems(page) {
             });
 
           if (item.thumb_url) {
-            var image = $('<div>').css('background-image', 'url("' + item.thumb_url + '")');
+            var image = $('<div>').attr('data-thumb', item.thumb_url);
           } else {
             var icon = $('<div>').addClass('ico');
             var image = $('<div>').addClass('mime-icon ico-' + item.icon).append(icon);
@@ -551,6 +584,14 @@ function loadItems(page) {
           template.find('time').text(item.time ? (new Date(item.time * 1000)).toLocaleString() : '');
 
           $('#content').append(template);
+
+          if (item.thumb_url) {
+            if (thumb_observer) {
+              thumb_observer.observe(image[0]);
+            } else {
+              showThumb(image[0]);
+            }
+          }
         });
       }
 
@@ -620,7 +661,7 @@ function loading(show_loading) {
 }
 
 function createFolder(folder_name) {
-  performLfmRequest('newfolder', {name: folder_name})
+  performLfmPost('newfolder', {name: folder_name})
     .done(refreshFoldersAndItems);
 }
 
@@ -630,7 +671,7 @@ function createFolder(folder_name) {
 
 function rename(item) {
   dialog(lang['message-rename'], item.name, function (new_name) {
-    performLfmRequest('rename', {
+    performLfmPost('rename', {
       file: item.name,
       new_name: new_name
     }).done(refreshFoldersAndItems);
@@ -644,7 +685,7 @@ function trash(items) {
     }
     window.is_deleting = true
     $('#confirm-button-yes').toggleClass('disabled', is_deleting)
-    performLfmRequest('delete', {
+    performLfmPost('delete', {
       items: items.map(function (item) { return item.name; })
     }).done(function (response) {
       refreshFoldersAndItems(response)
@@ -699,7 +740,7 @@ function preview(items) {
       .addClass(index === 0 ? 'active' : '');
 
     if (item.thumb_url) {
-      carouselItem.find('.carousel-image').css('background-image', 'url(\'' + item.url + '\')');
+      carouselItem.find('.carousel-image').css('background-image', cssUrl(item.url));
     } else {
       carouselItem.find('.carousel-image').css('width', '50vh').append($('<div>').addClass('mime-icon ico-' + item.icon));
     }
