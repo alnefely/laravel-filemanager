@@ -62,78 +62,65 @@ This repository is a maintained fork of [UniSharp/laravel-filemanager](https://g
 
 ## Installation
 
-### 1. Install the package
+The package is installed straight from this GitHub repository. Run these commands in your Laravel project.
 
-The package is installed straight from this GitHub repository (it is not on Packagist). Add the repository to your app's `composer.json`:
-
-```json
-"repositories": [
-    { "type": "vcs", "url": "https://github.com/alnefely/laravel-filemanager" }
-]
-```
-
-or let Composer add it for you:
+### Step 1: Install
 
 ```bash
 composer config repositories.laravel-filemanager vcs https://github.com/alnefely/laravel-filemanager
-```
-
-Then require it:
-
-```bash
 composer require alnefely/laravel-filemanager:^3.0
 ```
 
-Check that it came from this repository:
+The first line tells Composer where the package lives; the second installs it.
 
-```bash
-composer show alnefely/laravel-filemanager   # "source" should point to github.com/alnefely
-```
+> * If the `v3.0.0` release isn't published yet, use `dev-master` instead of `^3.0`.
+> * If the project has the original `unisharp/laravel-filemanager`, remove it first: `composer remove unisharp/laravel-filemanager`.
 
-Notes:
-
-* `^3.0` installs the latest 3.x release (tags such as `v3.0.0`). Use `dev-master` only if you want unreleased changes.
-* The package declares that it replaces `unisharp/laravel-filemanager`, so the original package can't be installed next to it. If your app already requires `unisharp/laravel-filemanager`, remove it first: `composer remove unisharp/laravel-filemanager`.
-* The PHP namespace stays `UniSharp\LaravelFilemanager`, so existing code, config and routes keep working.
-* The files are installed in `vendor/alnefely/laravel-filemanager`.
-
-The service provider is registered automatically by package discovery. On very old Laravel versions without discovery, add `UniSharp\LaravelFilemanager\LaravelFilemanagerServiceProvider::class` to `providers` in `config/app.php`.
-
-### 2. Publish the config and assets
+### Step 2: Publish the files
 
 ```bash
 php artisan vendor:publish --tag=lfm_config
 php artisan vendor:publish --tag=lfm_public
-```
-
-| Tag | What it copies | Where |
-| --- | --- | --- |
-| `lfm_config` | Config file | `config/lfm.php` |
-| `lfm_public` | CSS, JS, images (**required**) | `public/vendor/laravel-filemanager` |
-| `lfm_view` | Blade views (optional, to customize) | `resources/views/vendor/laravel-filemanager` |
-| `lfm_lang` | Translations (optional) | `resources/lang/vendor/laravel-filemanager` |
-| `lfm_handler` | Example private-folder handler (optional) | `app/Handlers/LfmConfigHandler.php` |
-
-> After updating the package, publish the assets again with `--force` so the browser gets the new CSS and JS:
-> `php artisan vendor:publish --tag=lfm_public --force`
-
-### 3. Make uploaded files reachable
-
-With the default `public` disk, link storage into `public/`:
-
-```bash
 php artisan storage:link
 ```
 
-Set `APP_URL` in `.env` to the address you open the site with (including the port), otherwise image URLs and thumbnails will point to the wrong host:
+This copies the config file (`config/lfm.php`) and the CSS/JS (`public/vendor/laravel-filemanager`), and makes uploaded files reachable from the browser.
+
+### Step 3: Set the site address
+
+In `.env`, set `APP_URL` to the address you open the site with, including the port:
 
 ```dotenv
 APP_URL=http://localhost:8000
 ```
 
-### 4. Open it
+Without this, thumbnails and file links point to the wrong address.
 
-Sign in to your app and open `/filemanager`. The routes require a signed-in user, so the app needs a login page (for example from Laravel Breeze or Jetstream). You should see the file manager. Images go to `storage/app/public/photos/…` and other files to `storage/app/public/files/…`.
+### Step 4: Open it
+
+Sign in to your app and open `/filemanager`.
+
+The file manager only opens for signed-in users, so the project needs a login page (for example Laravel Breeze).
+
+Uploaded images are saved in `storage/app/public/photos` and other files in `storage/app/public/files`.
+
+### Updating
+
+```bash
+composer update alnefely/laravel-filemanager
+php artisan vendor:publish --tag=lfm_public --force
+php artisan view:clear
+```
+
+### Other files you can publish
+
+Only needed if you want to change them:
+
+| Command | What you get |
+| --- | --- |
+| `php artisan vendor:publish --tag=lfm_view` | The pages (Blade views) in `resources/views/vendor/laravel-filemanager` |
+| `php artisan vendor:publish --tag=lfm_lang` | The translations in `resources/lang/vendor/laravel-filemanager` |
+| `php artisan vendor:publish --tag=lfm_handler` | A class to name private folders, in `app/Handlers/LfmConfigHandler.php` |
 
 ## Routes and access control
 
@@ -486,16 +473,9 @@ What you should still do:
 
 ## Upgrading
 
-* From the original package or an older version of this fork: read [docs/upgrade.md](docs/upgrade.md).
-* To get a newer 3.x release: `composer update alnefely/laravel-filemanager`.
-* After every update run:
-
-```bash
-php artisan vendor:publish --tag=lfm_public --force
-php artisan view:clear
-```
-
-* If you published the views before, publish them again (`--tag=lfm_view --force`) and re-apply your changes, because the interface was rewritten (Bootstrap 5, new crop and resize screens).
+* Day-to-day updates: see [Updating](#updating).
+* Coming from the original `unisharp/laravel-filemanager` or an old version of this fork: follow [docs/upgrade.md](docs/upgrade.md). If you had published the views, publish them again with `php artisan vendor:publish --tag=lfm_view --force`, because the interface was rebuilt.
+* Your code doesn't change: the namespace is still `UniSharp\LaravelFilemanager`.
 
 ## Development
 
@@ -554,6 +534,8 @@ Work on a branch, add or update tests for behaviour changes, and update this REA
 
 | Problem | Fix |
 | --- | --- |
+| Not sure the package came from this repository | Run `composer show alnefely/laravel-filemanager`; the `source` line should contain `github.com/alnefely`. |
+| `Could not find a version matching ^3.0` | The `v3.0.0` release isn't published yet; install `dev-master` instead. |
 | Page loads without styles | Run `php artisan vendor:publish --tag=lfm_public --force`. |
 | Images show as broken | Run `php artisan storage:link` and set `APP_URL` correctly. |
 | Redirected to login | The routes use `auth`; sign in or change `middlewares`. |
