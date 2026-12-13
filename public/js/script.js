@@ -937,10 +937,24 @@ function confirm(body, callback) {
   $('#confirm').modal('show').find('.modal-body').html(body);
 }
 
+// Bootstrap ignores hide() while a dialog is still opening, which left the
+// dialog on screen when Enter was pressed right away. Close it as soon as the
+// opening finishes in that case.
+function hideModal(selector) {
+  var element = $(selector)[0];
+  if (!element) return;
+
+  var retry = function () { $(element).modal('hide'); };
+  var cleanup = function () { element.removeEventListener('shown.bs.modal', retry); };
+  element.addEventListener('shown.bs.modal', retry, { once: true });
+  element.addEventListener('hidden.bs.modal', cleanup, { once: true });
+  $(element).modal('hide');
+}
+
 function dialog(title, value, callback) {
   var input = $('#dialog').find('input');
   var submit = function () {
-    $('#dialog').modal('hide');
+    hideModal('#dialog');
     callback(input.val());
   };
 

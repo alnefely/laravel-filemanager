@@ -23,7 +23,7 @@
 
     $('#move-folders').on('click', 'a[data-path]', function (e) {
       e.preventDefault();
-      $("#notify").modal('hide');
+      hideModal('#notify');
       performLfmPost('domove', {
         items: items,
         goToFolder: $(this).attr('data-path')
