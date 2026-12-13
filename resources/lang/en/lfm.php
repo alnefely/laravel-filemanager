@@ -58,6 +58,7 @@ return [
     'error-invalid'     => 'Invalid upload request',
     'error-other'       => 'An error has occured: ',
     'error-too-large'   => 'Request entity too large!',
+    'error-invalid-extension' => 'This file extension is not allowed.',
 
     'btn-upload'        => 'Upload File(s)',
     'btn-uploading'     => 'Uploading...',

@@ -138,6 +138,10 @@ return [
     // Output files in reverse
     'is_reverse_view' => false,
 
+    // Largest width or height (in pixels) allowed when cropping or resizing.
+    // Protects the server from requests that would use all of its memory.
+    'max_image_dimension' => 10000,
+
     /*
     |--------------------------------------------------------------------------
     | Image Optimization
@@ -150,6 +154,8 @@ return [
     // GD WebP/AVIF output requires PHP's imagewebp()/imageavif() functions.
     // quality is only applied to jpeg, webp, and avif outputs and is clamped to 0..100.
     // progressive only affects jpeg output.
+    // keep_original_when_larger: if the optimized file is not smaller than the original,
+    // the original is kept as uploaded, even when a different format is configured.
     'optimize_uploaded_images' => [
         'enabled' => false,
         'format' => null,

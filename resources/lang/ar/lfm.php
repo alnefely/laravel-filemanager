@@ -58,6 +58,7 @@ return [
     'error-invalid'     => 'طلب رفع غير صالح',
     'error-other'       => 'حدثت مشكلة: ',
     'error-too-large'   => 'الملف كبير جدا',
+    'error-invalid-extension' => 'امتداد الملف غير مسموح به.',
 
     'btn-upload'        => 'رفع الملف',
     'btn-uploading'     => 'جاري الرفع...',

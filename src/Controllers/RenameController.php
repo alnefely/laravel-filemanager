@@ -4,6 +4,7 @@ namespace UniSharp\LaravelFilemanager\Controllers;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use UniSharp\LaravelFilemanager\LfmUploadValidator;
 use UniSharp\LaravelFilemanager\Events\FolderIsRenaming;
 use UniSharp\LaravelFilemanager\Events\FolderWasRenamed;
 use UniSharp\LaravelFilemanager\Events\FileIsRenaming;
@@ -60,6 +61,19 @@ class RenameController extends LfmController
             }
 
             $new_name .= ($extension) ? '.' . $extension : null;
+        }
+
+        // Renaming must not be a way around the upload rules,
+        // e.g. uploading "a.gif" and renaming it to "a.php".
+        if (!$is_directory) {
+            $old_extension = strtolower((string) $old_file->extension());
+            $new_extension = strtolower((string) pathinfo($new_name, PATHINFO_EXTENSION));
+
+            if ($new_extension !== $old_extension
+                && !LfmUploadValidator::isAllowedExtension($new_extension, config('lfm.disallowed_extensions', []))
+            ) {
+                return response()->json(parent::error('invalid-extension'), 400);
+            }
         }
 
         if ($this->lfm->setName($new_name)->exists()) {

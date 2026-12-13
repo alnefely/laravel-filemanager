@@ -19,7 +19,7 @@ class DeleteController extends LfmController
      */
     public function getDelete()
     {
-        $item_names = request('items');
+        $item_names = (array) request('items');
         $errors = [];
 
         foreach ($item_names as $name_to_delete) {
@@ -36,7 +36,7 @@ class DeleteController extends LfmController
             $file_path = $file_to_delete->path('absolute');
             
             if (!Storage::disk($this->helper->config('disk'))->exists($file->path('storage'))) {
-                $errors[] = parent::error('folder-not-found', ['folder' => $file_path]);
+                $errors[] = parent::error('folder-not-found', ['folder' => $name_to_delete]);
                 continue;
             }
 
@@ -46,7 +46,7 @@ class DeleteController extends LfmController
             }
 
             if (! $this->lfm->setName($name_to_delete)->exists()) {
-                array_push($errors, parent::error('folder-not-found', ['folder' => $file_path]));
+                array_push($errors, parent::error('folder-not-found', ['folder' => $name_to_delete]));
                 continue;
             }
 

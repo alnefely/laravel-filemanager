@@ -26,7 +26,11 @@ class ResizeController extends LfmController
         $ratio = 1.0;
         $image = request('img');
 
-        $original_image = $this->imageService->read($this->lfm->setName($image)->path('absolute'));
+        if (!$this->lfm->setName($image)->exists()) {
+            abort(404);
+        }
+
+        $original_image = $this->imageService->decodePath($this->lfm->setName($image)->path('absolute'));
         $original_width = $original_image->width();
         $original_height = $original_image->height();
 
@@ -67,16 +71,21 @@ class ResizeController extends LfmController
         $resize_path = $image_path;
 
         if (! $overWrite) {
-            $fileParts = explode('.', $image_name);
-            $fileParts[count($fileParts) - 2] = $fileParts[count($fileParts) - 2] . '_resized_' . time();
-            $resize_path = $this->lfm->setName(implode('.', $fileParts))->path('absolute');
+            $resize_path = $this->lfm->setName($this->suffixedName($image_name, '_resized_' . time()))->path('absolute');
+        }
+
+        if (!$this->lfm->setName($image_name)->exists()) {
+            abort(404);
         }
 
         event(new ImageIsResizing($image_path));
 
+        // Very large sizes would use all the server memory.
+        $max = $this->maxImageDimension();
+
         $this->imageService
             ->decodePath($image_path)
-            ->resize(request('dataWidth'), request('dataHeight'))
+            ->resize($this->clamp(request('dataWidth'), 1, $max), $this->clamp(request('dataHeight'), 1, $max))
             ->save($resize_path);
 
         event(new ImageWasResized($image_path));

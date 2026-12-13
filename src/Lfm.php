@@ -129,6 +129,78 @@ class Lfm
         return empty(auth()->user()) ? '' : auth()->user()->$config;
     }
 
+    /**
+     * A file or folder name must be a single path segment:
+     * no "/" or "\\", no null byte, and not "." or "..".
+     */
+    public function isValidItemName($name)
+    {
+        if (!is_string($name)) {
+            return false;
+        }
+
+        if ($name === '.' || $name === '..') {
+            return false;
+        }
+
+        return strpbrk($name, "/\\\0") === false;
+    }
+
+    /**
+     * A working directory must not contain "." or ".." segments,
+     * backslashes or null bytes.
+     */
+    public function isValidWorkingDir($dir)
+    {
+        if (!is_string($dir) || strpbrk($dir, "\\\0") !== false) {
+            return false;
+        }
+
+        foreach (explode('/', $dir) as $segment) {
+            if ($segment === '.' || $segment === '..') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * With private folders enabled, a user may only work inside their own
+     * folder or the shared folder (when shared folders are allowed).
+     */
+    public function isWorkingDirAllowed($dir)
+    {
+        if (!$this->isValidWorkingDir($dir)) {
+            return false;
+        }
+
+        if (!$this->allowFolderType('user')) {
+            return true;
+        }
+
+        $dir = rtrim($dir, '/');
+
+        foreach (['user', 'share'] as $type) {
+            if ($type === 'share' && !$this->allowFolderType('share')) {
+                continue;
+            }
+
+            $root = rtrim($this->getRootFolder($type), '/');
+
+            // An empty root would allow every folder.
+            if ($root === '') {
+                continue;
+            }
+
+            if ($dir === $root || strpos($dir, $root . '/') === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function getRootFolder($type = null)
     {
         if (is_null($type)) {

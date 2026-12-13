@@ -3,7 +3,6 @@
 namespace UniSharp\LaravelFilemanager\Middlewares;
 
 use Closure;
-use Illuminate\Support\Str;
 use UniSharp\LaravelFilemanager\Lfm;
 
 class MultiUser
@@ -33,14 +32,7 @@ class MultiUser
 
     private function validDir($previous_dir)
     {
-        if (Str::startsWith($previous_dir, $this->helper->getRootFolder('share'))) {
-            return true;
-        }
-
-        if (Str::startsWith($previous_dir, $this->helper->getRootFolder('user'))) {
-            return true;
-        }
-
-        return false;
+        // Checks folder boundaries ("/1" must not match "/10") and rejects "..".
+        return $this->helper->isWorkingDirAllowed($previous_dir);
     }
 }

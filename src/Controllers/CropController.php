@@ -40,18 +40,25 @@ class CropController extends LfmController
         $crop_path = $image_path;
 
         if (! $overWrite) {
-            $fileParts = explode('.', $image_name);
-            $fileParts[count($fileParts) - 2] = $fileParts[count($fileParts) - 2] . '_cropped_' . time();
-            $crop_path = $this->lfm->setName(implode('.', $fileParts))->path('absolute');
+            $crop_path = $this->lfm->setName($this->suffixedName($image_name, '_cropped_' . time()))->path('absolute');
+        }
+
+        if (!$this->lfm->setName($image_name)->exists()) {
+            abort(404);
         }
 
         event(new ImageIsCropping($image_path));
 
-        $crop_info = request()->only('dataWidth', 'dataHeight', 'dataX', 'dataY');
+        // Pass the values in a fixed order and keep them in a sane range.
+        $max = $this->maxImageDimension();
+        $width = $this->clamp(request('dataWidth'), 1, $max);
+        $height = $this->clamp(request('dataHeight'), 1, $max);
+        $x = $this->clamp(request('dataX'), 0, $max);
+        $y = $this->clamp(request('dataY'), 0, $max);
 
         $this->imageService
             ->decodePath($image_path)
-            ->crop(...array_values($crop_info))
+            ->crop($width, $height, $x, $y)
             ->save($crop_path);
 
         // make new thumbnail

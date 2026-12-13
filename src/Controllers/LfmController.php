@@ -92,6 +92,30 @@ class LfmController extends Controller
     }
 
     // TODO: remove this after refactoring RenameController and DeleteController
+    /**
+     * Largest width or height allowed when cropping or resizing.
+     */
+    protected function maxImageDimension()
+    {
+        return max(1, (int) config('lfm.max_image_dimension', 10000));
+    }
+
+    protected function clamp($value, $min, $max)
+    {
+        return (int) min($max, max($min, round((float) $value)));
+    }
+
+    /**
+     * "photo.jpg" + "_cropped_1" => "photo_cropped_1.jpg" (also works without an extension).
+     */
+    protected function suffixedName($name, $suffix)
+    {
+        $extension = pathinfo($name, PATHINFO_EXTENSION);
+        $base = $extension === '' ? $name : substr($name, 0, -(strlen($extension) + 1));
+
+        return $base . $suffix . ($extension === '' ? '' : '.' . $extension);
+    }
+
     protected function error($error_type, $variables = [])
     {
         return trans(Lfm::PACKAGE_NAME . '::lfm.error-' . $error_type, $variables);
