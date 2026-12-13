@@ -5,7 +5,7 @@
   1. Run commands:
 
       ```bash
-      composer update unisharp/laravel-filemanager
+      composer update alnefely/laravel-filemanager
 
       php artisan vendor:publish --tag=lfm_view --force
       php artisan vendor:publish --tag=lfm_public --force
@@ -16,6 +16,29 @@
       ```
 
   1. Clear browser cache if page is broken after upgrading.
+
+## Moving from unisharp/laravel-filemanager to alnefely/laravel-filemanager (v3.0.0)
+
+The package name changed; the PHP namespace (`UniSharp\LaravelFilemanager`), config keys, routes and publish tags did not.
+
+  1. Back up `config/lfm.php` and any published views.
+  1. Swap the package:
+
+      ```bash
+      composer remove unisharp/laravel-filemanager
+      composer config repositories.laravel-filemanager vcs https://github.com/alnefely/laravel-filemanager
+      composer require alnefely/laravel-filemanager:^3.0
+      ```
+
+  1. Publish the assets and views again (the interface was rebuilt):
+
+      ```bash
+      php artisan vendor:publish --tag=lfm_public --force
+      php artisan vendor:publish --tag=lfm_view --force
+      php artisan view:clear
+      ```
+
+  1. If your own code points at `vendor/unisharp/laravel-filemanager/...`, change it to `vendor/alnefely/laravel-filemanager/...`.
 
 ## Changes in the security update
 

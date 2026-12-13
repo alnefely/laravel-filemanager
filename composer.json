@@ -1,6 +1,7 @@
 {
-    "name": "unisharp/laravel-filemanager",
-    "description": "A file upload/editor intended for use with Laravel 5 to 10 and CKEditor / TinyMCE",
+    "name": "alnefely/laravel-filemanager",
+    "description": "File and image manager for Laravel (uploads, folders, crop, resize) with CKEditor, TinyMCE, Summernote and standalone integration. Maintained fork of unisharp/laravel-filemanager.",
+    "homepage": "https://github.com/alnefely/laravel-filemanager",
     "license": "MIT",
     "keywords": [
         "filemanager",
@@ -22,6 +23,10 @@
             "email": "opensource@unisharp.com"
         }
     ],
+    "support": {
+        "issues": "https://github.com/alnefely/laravel-filemanager/issues",
+        "source": "https://github.com/alnefely/laravel-filemanager"
+    },
     "require": {
         "php": ">=8.1",
         "ext-exif": "*",
@@ -38,6 +43,9 @@
         "phpunit/phpunit": "~8.0",
         "mockery/mockery": "~1.3.0",
         "squizlabs/php_codesniffer": "^3.1"
+    },
+    "replace": {
+        "unisharp/laravel-filemanager": "self.version"
     },
     "suggest": {
         "ext-gd": "to use GD library based image processing.",
@@ -59,6 +67,9 @@
                 "UniSharp\\LaravelFilemanager\\LaravelFilemanagerServiceProvider"
             ],
             "aliases": []
+        },
+        "branch-alias": {
+            "dev-master": "3.x-dev"
         }
     }
 }
