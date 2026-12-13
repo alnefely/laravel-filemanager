@@ -191,7 +191,7 @@ Define behavior on files with identical name. Setting it to `true` cause old fil
 ### should\_validate\_extension\_matches\_mime
 
 * type: `boolean`
-* default: `true` (`false` when the key is missing from a published config)
+* default: `true` (also applies when the key is missing from a published config, because the package merges its own defaults)
 
 The file extension must be one of the extensions known for the detected file type, so a PHP or HTML file cannot be uploaded as `.jpg`.
 
