@@ -555,10 +555,12 @@ function loadItems(page) {
               }
             });
 
-          if (item.thumb_url) {
-            var image = $('<div>').attr('data-thumb', item.thumb_url);
-          } else if (!item.is_file) {
+          // Folders always use the icon; the server's folder.png doesn't match the design.
+          var has_thumb = item.is_file && item.thumb_url;
+          if (!item.is_file) {
             var image = $('<i aria-hidden="true">').addClass('fas fa-folder lfm-folder-glyph');
+          } else if (has_thumb) {
+            var image = $('<div>').attr('data-thumb', item.thumb_url);
           } else {
             var icon = $('<div>').addClass('ico');
             var image = $('<div>').addClass('mime-icon ico-' + item.icon).append(icon);
@@ -571,7 +573,7 @@ function loadItems(page) {
 
           $('#content').append(template);
 
-          if (item.thumb_url) {
+          if (has_thumb) {
             if (thumb_observer) {
               thumb_observer.observe(image[0]);
             } else {
