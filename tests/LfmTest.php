@@ -3,7 +3,10 @@
 namespace Tests;
 
 use Illuminate\Contracts\Config\Repository as Config;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Storage;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use UniSharp\LaravelFilemanager\Lfm;
@@ -15,6 +18,7 @@ class LfmTest extends TestCase
     public function tearDown(): void
     {
         m::close();
+        Facade::clearResolvedInstances();
 
         parent::tearDown();
     }
@@ -23,6 +27,8 @@ class LfmTest extends TestCase
     {
         $config = m::mock(Config::class);
         $config->shouldReceive('get')->with('lfm.disk')->once()->andReturn('local');
+
+        Storage::shouldReceive('disk')->with('local')->once()->andReturn(m::mock(Filesystem::class));
 
         $lfm = new Lfm($config);
         $this->assertInstanceOf(LfmStorageRepository::class, $lfm->getStorage('foo/bar'));

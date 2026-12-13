@@ -86,17 +86,23 @@ class ResizeController extends LfmController
         $width = $this->clamp(request('dataWidth'), 1, $max);
         $height = $this->clamp(request('dataHeight'), 1, $max);
 
-        if ($response = $this->rejectTooManyPixels($width, $height)) {
+        $original = $this->lfm->pretty($image_name);
+
+        if ($response = $this->rejectNonImage($original)) {
             return $response;
         }
 
-        $original = $this->lfm->pretty($image_name);
+        $contents = (string) $original->get();
+
+        if ($response = $this->rejectTooManyPixels($width, $height, $contents)) {
+            return $response;
+        }
 
         event(new ImageIsResizing($image_path));
 
         try {
             $image = $this->imageService
-                ->read($original->get())
+                ->read($contents)
                 ->resize($width, $height);
         } catch (\RuntimeException $e) {
             return $this->imageTooLargeResponse();

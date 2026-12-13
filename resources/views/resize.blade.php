@@ -7,7 +7,7 @@
      data-max="{{ $lfm_max }}">
   <div class="lfm-edit-stage lfm-resize-stage">
     <div class="lfm-resize-frame">
-      <img src="{{ $img->url }}" alt="{{ $img->name }}" draggable="false">
+      <img src="{{ $img->url . (strpos($img->url, '?') === false ? '?' : '&') . 'v=' . $img->time }}" alt="{{ $img->name }}" draggable="false">
       <span class="lfm-resize-handle" role="presentation"></span>
     </div>
   </div>
@@ -207,7 +207,7 @@
         img: $('#img').val(),
         dataWidth: size.width,
         dataHeight: size.height
-      }).done(loadItems).always(function () {
+      }).done(function () { loadItems(); }).always(function () {
         $(root).find('[data-resize]').prop('disabled', false);
       });
     }

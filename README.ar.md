@@ -58,7 +58,7 @@
 | المتطلب | الإصدار / ملاحظة |
 | --- | --- |
 | PHP | ‎8.1 أو أحدث |
-| Laravel | من 6 إلى 13 |
+| Laravel | من 9 إلى 13 |
 | إضافات PHP | ‏`fileinfo` و`exif`، و`gd` **أو** `imagick` |
 | intervention/image | ‎3.11.3 أو أحدث وأقل من 5 (بيتثبت تلقائيًا) |
 
@@ -120,7 +120,7 @@ php artisan view:clear
 | الأمر | بيديك إيه |
 | --- | --- |
 | `php artisan vendor:publish --tag=lfm_view` | صفحات الواجهة (Blade) في `resources/views/vendor/laravel-filemanager` |
-| `php artisan vendor:publish --tag=lfm_lang` | ملفات الترجمة في `resources/lang/vendor/laravel-filemanager` |
+| `php artisan vendor:publish --tag=lfm_lang` | ملفات الترجمة في `lang/vendor/laravel-filemanager` |
 | `php artisan vendor:publish --tag=lfm_handler` | كلاس لتسمية المجلدات الخاصة في `app/Handlers/LfmConfigHandler.php` |
 
 ## الروابط والصلاحيات
@@ -197,7 +197,7 @@ Route::group(['prefix' => 'media', 'middleware' => ['web', 'auth']], function ()
 </script>
 ```
 
-لو اخترت أكتر من ملف، الروابط بتتجمع مفصولة بفاصلة، وبتظهر معاينة لكل ملف.
+لو اخترت أكتر من ملف، الروابط بتتجمع مفصولة بفاصلة، وبتظهر معاينة لكل صورة.
 
 ### JavaScript عادي (من غير jQuery)
 
@@ -258,7 +258,7 @@ openFilemanager('Images', function (items) {
 </script>
 ```
 
-لـ TinyMCE 4 وSummernote شوف [docs/integration.md](docs/integration.md) (وبدّل `/laravel-filemanager` بالبادئة بتاعتك).
+لـ TinyMCE 4 وTinyMCE 7 وSummernote شوف [docs/integration.md](docs/integration.md).
 
 ### داخل iframe
 
@@ -311,14 +311,14 @@ openFilemanager('Images', function (items) {
 | `rename_duplicates` | `false` | إضافة رقم للاسم بدل رفض الرفع لو الاسم موجود. |
 | `alphanumeric_filename` | `false` | استبدال أي حرف مش إنجليزي أو رقم في اسم الملف. |
 | `alphanumeric_directory` | `false` | رفض أسماء المجلدات اللي فيها حروف غير إنجليزية أو أرقام. |
-| `convert_to_alphanumeric` | `false` | تحويل الأسماء لحروف إنجليزية. |
+| `convert_to_alphanumeric` | `false` | مع `alphanumeric_filename` / `alphanumeric_directory`، بيحوّل الاسم (`My Photo` ← `my-photo`) بدل ما يرفضه. |
 | `over_write_on_duplicate` | `false` | استبدال الملف القديم لو بنفس الاسم. |
 | `should_validate_size` | `false` | تطبيق `max_size`. |
 | `should_validate_mime` | `true` | تطبيق `valid_mime`. |
 | `should_validate_extension_matches_mime` | `true` | لازم الامتداد يطابق نوع الملف الحقيقي. |
 | `disallowed_mimetypes` | `text/x-php`، `text/html`، `image/svg+xml` | أنواع مرفوضة دايمًا. |
 | `disallowed_extensions` | `php`، `html`، `svg`، `svgz` | امتدادات مرفوضة دايمًا. |
-| `php_ini_overrides` | `memory_limit => 256M` | إعدادات PHP وقت الرفع ومعالجة الصور. |
+| `php_ini_overrides` | `memory_limit => 256M` | إعدادات PHP بتتطبّق على كل طلب لمدير الملفات. |
 
 ### الصور
 
@@ -328,7 +328,7 @@ openFilemanager('Images', function (items) {
 | `should_create_thumbnails` | `true` | إنشاء صور مصغّرة. |
 | `thumb_folder_name` | `'thumbs'` | مجلد الصور المصغّرة. |
 | `raster_mimetypes` | jpeg، pjpeg، png، webp | الأنواع اللي بيتعمل لها صور مصغّرة. باقي الصور بتظهر برابطها الأصلي. |
-| `thumb_img_width` / `thumb_img_height` | `200` | مقاس الصورة المصغّرة بالبكسل. |
+| `thumb_img_width` / `thumb_img_height` | `200` | مقاس الصورة المصغّرة بالبكسل، للأقسام اللي مالهاش `thumb_width` / `thumb_height` خاص بيها (القسمين الافتراضيين على 200). |
 | `max_image_dimension` | `10000` | أقصى عرض أو ارتفاع في القص وتغيير المقاس. |
 | `max_image_pixels` | `50000000` | أكبر صورة (العرض × الارتفاع) ممكن تتقري. الصور الأكبر بترفض عند الرفع. |
 | `optimize_uploaded_images` | مقفول | تحويل وضغط وتصغير الصور عند الرفع (`format`، `quality`، `max_width`، `max_height`، `progressive`، `keep_original_when_larger`، `mimetypes`). |
@@ -405,7 +405,7 @@ Event::listen(function (ImageWasUploaded $event) {
 
 ### الشكل والألوان
 
-الواجهة متنسّقة في `public/vendor/laravel-filemanager/css/lfm.css` (بعد النشر). الألوان متعرّفة كمتغيرات CSS في أول الملف، فتقدر تغيّر الشكل كله بإنك تعيد تعريفها في ملف CSS خاص بيك:
+الألوان متعرّفة كمتغيرات CSS في ملف `public/css/lfm.css` جوّه الحزمة. الملف ده (ومعاه `js/script.js`) بيتحط في الصفحة من الحزمة نفسها، فتعديل النسخة المنشورة في `public/vendor` مش هيغيّر حاجة. علشان تغيّر الألوان، انشر الواجهات (`php artisan vendor:publish --tag=lfm_view`) وضيف `<style>` بعد الـ `<style>` اللي فيه `lfm.css` في `resources/views/vendor/laravel-filemanager/index.blade.php`:
 
 ```css
 :root {
@@ -449,7 +449,7 @@ php artisan vendor:publish --tag=lfm_view
 php artisan vendor:publish --tag=lfm_lang
 ```
 
-عدّل `resources/lang/vendor/laravel-filemanager/<اللغة>/lfm.php`. الواجهة بتتبع `app()->getLocale()`. لإضافة لغة جديدة انسخ مجلد `en` وترجمه.
+عدّل `lang/vendor/laravel-filemanager/<اللغة>/lfm.php` (في Laravel 9 وأحدث؛ النسخ الأقدم بتستخدم `resources/lang/vendor/...`). الواجهة بتتبع `app()->getLocale()`. لإضافة لغة جديدة انسخ مجلد `en` وترجمه.
 
 تفاصيل أكتر: [docs/customization.md](docs/customization.md).
 
@@ -459,7 +459,7 @@ php artisan vendor:publish --tag=lfm_lang
 
 * اللي سجّل دخول بس يقدر يفتح مدير الملفات (`auth` افتراضيًا).
 * كل عملية بتعدّل ملفات بتستخدم `POST` مع رمز CSRF.
-* المستخدم مش هيقدر يوصل لمجلدات برّه مجلده الخاص والمشترك، والأسماء اللي فيها `/` أو `\` أو `..` بتترفض.
+* المستخدم مش هيقدر يوصل لمجلدات برّه مجلده الخاص والمشترك، والأسماء اللي فيها `/` أو `\` أو `..` أو NUL بتترفض.
 * الملفات التنفيذية والسكربتات مرفوضة: `.php` وأشكاله، `.phar`، `.html`، `.htaccess`، `.ini`، SVG وغيرها. وتغيير الاسم لامتداد زي دول مرفوض كمان.
 * لازم الامتداد يطابق محتوى الملف الحقيقي، فملف PHP متسمّي `.jpg` بيترفض.
 * تغيير الاسم لازم يناسب محتوى الملف الحقيقي: ملف نصي مينفعش يبقى `.xml` أو `.svg` أو `.js`.
@@ -513,8 +513,7 @@ composer install
 vendor/bin/phpunit
 ```
 
-لتشغيل ملف واحد: `vendor/bin/phpunit tests/LfmPathSecurityTest.php`.
-الاختبارات `LfmPathTest` و`LfmTest` و`LfmUploadValidatorTest` محتاجة Laravel كامل (`composer require --dev laravel/framework`)، والباقي بيشتغل بمكتبات الحزمة نفسها.
+لتشغيل ملف واحد: `vendor/bin/phpunit tests/LfmPathSecurityTest.php`. الاختبارات بتشتغل تلقائيًا على GitHub Actions بإصدارات PHP من 8.1 لـ 8.4 مع كل رفع وكل طلب دمج.
 
 تنسيق الكود PSR-2: ‏`vendor/bin/phpcs --standard=PSR2 src`.
 
@@ -527,7 +526,7 @@ vendor/bin/phpunit
    ```
 
 2. عدّل الملفات اللي في `public/` و`resources/views/` داخل الحزمة.
-3. انشر الملفات العامة تاني: `php artisan vendor:publish --tag=lfm_public --force`.
+3. `lfm.css` و`script.js` بيتقروا من الحزمة مباشرة، فالتعديل بيظهر مع إعادة تحميل الصفحة. انشر تاني (`php artisan vendor:publish --tag=lfm_public --force`) بس لو غيّرت ملفات تانية في `public/` (الصور، `mime-icons.min.css`، `stand-alone-button.js`).
 4. جرّب على مقاس الكمبيوتر والتابلت والموبايل، وبلغة من اليمين لليسار (`ar`).
 
 ### المساهمة
@@ -538,9 +537,9 @@ vendor/bin/phpunit
 
 | المشكلة | الحل |
 | --- | --- |
-| مش متأكد إن الحزمة جاية من الريبو بتاعك | نفّذ `composer show alnefely/laravel-filemanager`؛ سطر `source` لازم يكون فيه `github.com/alnefely`. |
+| مش متأكد إن الحزمة جاية من المستودع ده | نفّذ `composer show alnefely/laravel-filemanager`؛ سطر `source` لازم يكون فيه `github.com/alnefely`. |
 | خطأ `Could not find a version matching ^3.0` | Composer مش عارف مكان الحزمة. شغّل سطر `composer config repositories...` من الخطوة 1، وبعدين `composer require` تاني. |
-| الصفحة بتفتح من غير تنسيق | نفّذ `php artisan vendor:publish --tag=lfm_public --force`. |
+| الصفحة بتفتح من غير تنسيق أو أيقونات | المتصفح مش قادر يوصل لـ jsDelivr (Bootstrap وFont Awesome). شوف الـ console في المتصفح والشبكة أو الـ Content Security Policy. لو أيقونات أنواع الملفات بس هي اللي ناقصة، نفّذ `php artisan vendor:publish --tag=lfm_public --force`. |
 | الصور مش ظاهرة | نفّذ `php artisan storage:link` واضبط `APP_URL` صح. |
 | بيحوّلني لصفحة الدخول | الروابط عليها `auth`؛ سجّل دخول أو عدّل `middlewares`. |
 | خطأ `Route [login] not defined` | مشروعك لسه مفيهوش صفحة تسجيل دخول. ثبّت نظام دخول (زي Laravel Breeze) أو عدّل `middlewares`. |
@@ -552,7 +551,7 @@ vendor/bin/phpunit
 
 ## الشكر والترخيص
 
-* الحزمة الأصلية من [UniSharp](https://github.com/UniSharp) و[Trevor Sawler](https://github.com/tsawler)، ويديرها [Stream](https://github.com/streamtw) و[Youchen Lee](https://github.com/youchenlee) و[Willem Leuverink](https://github.com/gwleuverink).
+* الحزمة الأصلية من [UniSharp](https://github.com/UniSharp) و[Trevor Sawler](https://github.com/tsawler)، وبيطوّرها في المستودع الأصلي [Stream](https://github.com/streamtw) و[Youchen Lee](https://github.com/youchenlee) و[Willem Leuverink](https://github.com/gwleuverink).
 * الشعار من تصميم [@mdnazmulhasan27771](https://github.com/mdnazmulhasan27771) (CC BY 4.0).
 * معالجة الصور بمكتبة [Intervention Image](https://github.com/Intervention/image).
 * مرخّصة بترخيص [MIT](LICENSE).

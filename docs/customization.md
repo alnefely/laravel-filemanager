@@ -34,6 +34,26 @@ CKEDITOR.replace('editor', {
 });
 ```
 
+## Colors
+
+The colors are CSS variables in the package's `public/css/lfm.css`. That file is placed inside the page from the package itself, so editing the copy published to `public/vendor/laravel-filemanager` changes nothing.
+
+To change them, publish the views (below) and add a `<style>` block right after the `<style>` that holds `lfm.css` in `resources/views/vendor/laravel-filemanager/index.blade.php`:
+
+```html
+<style>
+  :root {
+    --lfm-surface: #E9EDF1;   /* page background */
+    --lfm-paper:   #FFFFFF;   /* panels and cards */
+    --lfm-ink:     #1E2A36;   /* main text, primary buttons */
+    --lfm-slate:   #5D6B79;   /* secondary text */
+    --lfm-rule:    #D3DAE1;   /* borders */
+    --lfm-marker:  #F2A007;   /* selection and confirm */
+    --lfm-danger:  #B8402D;   /* delete */
+  }
+</style>
+```
+
 ## Views
 
 Publish the views:

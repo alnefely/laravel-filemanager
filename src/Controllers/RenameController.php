@@ -33,7 +33,7 @@ class RenameController extends LfmController
 
         $is_directory = $file->isDirectory();
 
-        if (empty($new_name)) {
+        if ($new_name === null || trim($new_name) === '') {
             if ($is_directory) {
                 return response()->json(parent::error('folder-name'), 400);
             } else {
@@ -68,7 +68,11 @@ class RenameController extends LfmController
         }
 
         // Renaming must not be a way around the upload rules,
-        // e.g. uploading "a.gif" and renaming it to "a.php".
+        // e.g. uploading "a.gif" and renaming it to "a.php" or "a.php.gif".
+        if (!$is_directory && LfmUploadValidator::hasExecutableInnerExtension($new_name)) {
+            return response()->json(parent::error('invalid-extension'), 400);
+        }
+
         if (!$is_directory) {
             $old_extension = strtolower((string) $old_file->extension());
             $new_extension = strtolower((string) pathinfo($new_name, PATHINFO_EXTENSION));
@@ -80,7 +84,9 @@ class RenameController extends LfmController
             }
         }
 
-        if ($this->lfm->setName($new_name)->exists()) {
+        if ($this->lfm->setName($new_name)->exists()
+            || ($is_directory && $new_name === $this->helper->getThumbFolderName())
+        ) {
             return parent::error('rename');
         }
 
@@ -100,8 +106,11 @@ class RenameController extends LfmController
                 ->move($this->lfm->setName($new_name)->thumb());
         }
 
-        $this->lfm->setName($old_name)
-            ->move($this->lfm->setName($new_name));
+        // A cloud disk may refuse to move a folder (it is only a key prefix
+        // there): report that instead of a success that changed nothing.
+        if ($this->lfm->thumb(false)->setName($old_name)->move($this->lfm->setName($new_name)) === false) {
+            return response()->json(parent::error('other') . 'rename', 500);
+        }
 
         if ($is_directory) {
             event(new FolderWasRenamed($old_path, $new_path));

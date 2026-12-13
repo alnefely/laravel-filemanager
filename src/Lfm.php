@@ -390,7 +390,8 @@ class Lfm
      */
     public static function routes()
     {
-        $middleware = [ CreateDefaultFolder::class, MultiUser::class ];
+        // MultiUser first: it refuses a request before any folder is created.
+        $middleware = [ MultiUser::class, CreateDefaultFolder::class ];
         $as = 'unisharp.lfm.';
         $namespace = '\\UniSharp\\LaravelFilemanager\\Controllers\\';
 

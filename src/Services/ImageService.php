@@ -61,11 +61,96 @@ class ImageService
         return $size ? [(int) $size[0], (int) $size[1]] : null;
     }
 
+    /**
+     * Pixels the decoder will allocate: width × height, times the number of
+     * frames for an animated GIF (each frame is decoded at full size).
+     * Null when the contents are not an image whose size can be read.
+     */
+    public function pixelCount(string $contents): ?int
+    {
+        $dimensions = $this->dimensionsFromString($contents);
+
+        if ($dimensions === null) {
+            return null;
+        }
+
+        $frames = strncmp($contents, 'GIF', 3) === 0 ? max(1, $this->gifFrameCount($contents)) : 1;
+
+        return $dimensions[0] * $dimensions[1] * $frames;
+    }
+
+    public function pixelCountFromPath(string $path): ?int
+    {
+        $contents = @file_get_contents($path);
+
+        return is_string($contents) ? $this->pixelCount($contents) : null;
+    }
+
+    /**
+     * Count the images in a GIF by walking its blocks, without decoding.
+     */
+    public function gifFrameCount(string $contents): int
+    {
+        $length = strlen($contents);
+
+        if ($length < 13) {
+            return 0;
+        }
+
+        $position = 13;
+        $flags = ord($contents[10]);
+        if ($flags & 0x80) {
+            $position += 3 * (2 << ($flags & 0x07)); // global color table
+        }
+
+        $frames = 0;
+        while ($position < $length) {
+            $block = ord($contents[$position]);
+
+            if ($block === 0x3B) { // trailer
+                break;
+            }
+
+            if ($block === 0x21) { // extension: label, then data sub-blocks
+                $position += 2;
+            } elseif ($block === 0x2C) { // image descriptor
+                $frames++;
+                if ($position + 9 >= $length) {
+                    break;
+                }
+                $local = ord($contents[$position + 9]);
+                $position += 10;
+                if ($local & 0x80) {
+                    $position += 3 * (2 << ($local & 0x07)); // local color table
+                }
+                $position += 1; // LZW minimum code size
+            } else {
+                break; // not a valid block: stop counting
+            }
+
+            // skip data sub-blocks until the zero-length terminator
+            while ($position < $length) {
+                $size = ord($contents[$position]);
+                $position += 1 + $size;
+                if ($size === 0) {
+                    break;
+                }
+            }
+        }
+
+        return $frames;
+    }
+
     public function exceedsPixelLimit(?array $dimensions): bool
+    {
+        return $dimensions !== null && $this->exceedsPixelBudget($dimensions[0] * $dimensions[1]);
+    }
+
+    public function exceedsPixelBudget(?int $pixels): bool
     {
         $max = $this->maxPixels();
 
-        return $max !== null && $dimensions !== null && $dimensions[0] * $dimensions[1] > $max;
+        return $max !== null && $pixels !== null && $pixels > $max;
     }
 
     public function ensureWithinPixelLimit(?array $dimensions): void
@@ -106,17 +191,30 @@ class ImageService
         return $this->encodeImageByMediaType($image, $mimeType);
     }
 
+    /**
+     * Decode image bytes. The contents are always treated as binary image
+     * data: never as a file path, base64 or data URI (a stored text file
+     * could otherwise make the server read any image it can reach).
+     */
     public function read($source)
     {
-        if (is_string($source)) {
-            $this->ensureWithinPixelLimit($this->dimensionsFromString($source));
+        $source = (string) $source;
+        $pixels = $this->pixelCount($source);
+
+        // Fail closed: what can't be measured is not decoded.
+        if ($pixels === null) {
+            throw new \RuntimeException('The file is not an image that can be read.');
         }
 
-        if (method_exists($this->imageManager, 'decode')) {
-            return $this->imageManager->decode($source);
+        if ($this->exceedsPixelBudget($pixels)) {
+            throw new \RuntimeException('The image is larger than the allowed number of pixels.');
         }
 
-        return $this->imageManager->read($source);
+        if (method_exists($this->imageManager, 'decodeBinary')) {
+            return $this->imageManager->decodeBinary($source);
+        }
+
+        return $this->imageManager->read($source, \Intervention\Image\Decoders\BinaryImageDecoder::class);
     }
 
     public function decode($source)
@@ -126,13 +224,13 @@ class ImageService
 
     public function decodePath($path)
     {
-        $this->ensureWithinPixelLimit($this->dimensionsFromPath((string) $path));
+        $contents = @file_get_contents((string) $path);
 
-        if (method_exists($this->imageManager, 'decodePath')) {
-            return $this->imageManager->decodePath($path);
+        if (!is_string($contents)) {
+            throw new \RuntimeException('The image file can not be read.');
         }
 
-        return $this->imageManager->read((string) $path);
+        return $this->read($contents);
     }
 
     /**

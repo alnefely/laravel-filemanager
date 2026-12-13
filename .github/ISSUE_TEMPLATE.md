@@ -1,6 +1,6 @@
 ## Delete this section after you read them:
 * Make sure you are using the latest version.
-* Make sure you read [installation](http://unisharp.github.io/laravel-filemanager/installation), [integration](http://unisharp.github.io/laravel-filemanager/integration), and [upgrade](http://unisharp.github.io/laravel-filemanager/upgrade) document.
+* Make sure you read the [installation](https://github.com/alnefely/laravel-filemanager/blob/master/docs/installation.md), [integration](https://github.com/alnefely/laravel-filemanager/blob/master/docs/integration.md), and [upgrade](https://github.com/alnefely/laravel-filemanager/blob/master/docs/upgrade.md) documents.
 
 ## Expected Behavior
 

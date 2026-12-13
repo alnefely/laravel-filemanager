@@ -103,11 +103,17 @@ class LfmController extends Controller
     /**
      * The output of a crop or resize must stay under the pixel limit.
      */
-    protected function rejectTooManyPixels($width, $height)
+    protected function rejectTooManyPixels($width, $height, $contents = null)
     {
-        $max_pixels = app(\UniSharp\LaravelFilemanager\Services\ImageService::class)->maxPixels();
+        $image_service = app(\UniSharp\LaravelFilemanager\Services\ImageService::class);
+        $max_pixels = $image_service->maxPixels();
 
-        if ($max_pixels !== null && $width * $height > $max_pixels) {
+        // Every frame of an animated GIF is processed at the output size.
+        $frames = is_string($contents) && strncmp($contents, 'GIF', 3) === 0
+            ? max(1, $image_service->gifFrameCount($contents))
+            : 1;
+
+        if ($max_pixels !== null && $width * $height * $frames > $max_pixels) {
             return $this->imageTooLargeResponse();
         }
 
@@ -133,6 +139,18 @@ class LfmController extends Controller
         }
 
         return $name;
+    }
+
+    /**
+     * Crop and resize only work on raster images stored in the folder.
+     */
+    protected function rejectNonImage($item)
+    {
+        if (!$item->isImage() || in_array($item->mimeType(), ['image/svg+xml', 'image/svg'], true)) {
+            return response()->json($this->error('invalid'), 415);
+        }
+
+        return null;
     }
 
     protected function clamp($value, $min, $max)

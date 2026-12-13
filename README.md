@@ -56,7 +56,7 @@ This repository is a maintained fork of [UniSharp/laravel-filemanager](https://g
 | Requirement | Version / note |
 | --- | --- |
 | PHP | 8.1 or newer |
-| Laravel | 6 to 13 |
+| Laravel | 9 to 13 |
 | PHP extensions | `fileinfo`, `exif`, and `gd` **or** `imagick` |
 | intervention/image | 3.11.3 or newer, below 5 (installed automatically) |
 
@@ -118,7 +118,7 @@ Only needed if you want to change them:
 | Command | What you get |
 | --- | --- |
 | `php artisan vendor:publish --tag=lfm_view` | The pages (Blade views) in `resources/views/vendor/laravel-filemanager` |
-| `php artisan vendor:publish --tag=lfm_lang` | The translations in `resources/lang/vendor/laravel-filemanager` |
+| `php artisan vendor:publish --tag=lfm_lang` | The translations in `lang/vendor/laravel-filemanager` |
 | `php artisan vendor:publish --tag=lfm_handler` | A class to name private folders, in `app/Handlers/LfmConfigHandler.php` |
 
 ## Routes and access control
@@ -195,7 +195,7 @@ Fills an input with the chosen file URL and shows a preview.
 </script>
 ```
 
-When several files are chosen, their URLs are joined with commas and one preview is shown per file.
+When several files are chosen, their URLs are joined with commas and a preview is shown for each image.
 
 ### Plain JavaScript (no jQuery)
 
@@ -256,7 +256,7 @@ openFilemanager('Images', function (items) {
 </script>
 ```
 
-For TinyMCE 4 and Summernote, see [docs/integration.md](docs/integration.md) (replace `/laravel-filemanager` there with your prefix).
+For TinyMCE 4, TinyMCE 7 and Summernote, see [docs/integration.md](docs/integration.md).
 
 ### Iframe
 
@@ -309,14 +309,14 @@ Each category has:
 | `rename_duplicates` | `false` | Add a suffix instead of failing when the name exists. |
 | `alphanumeric_filename` | `false` | Replace non-alphanumeric characters in file names. |
 | `alphanumeric_directory` | `false` | Reject non-alphanumeric folder names. |
-| `convert_to_alphanumeric` | `false` | Transliterate names to ASCII. |
+| `convert_to_alphanumeric` | `false` | With `alphanumeric_filename` / `alphanumeric_directory`, convert names (`My Photo` → `my-photo`) instead of refusing them. |
 | `over_write_on_duplicate` | `false` | Replace an existing file with the same name. |
 | `should_validate_size` | `false` | Enforce `max_size`. |
 | `should_validate_mime` | `true` | Enforce `valid_mime`. |
 | `should_validate_extension_matches_mime` | `true` | The extension must match the real file type. |
 | `disallowed_mimetypes` | `text/x-php`, `text/html`, `image/svg+xml` | Always refused. |
 | `disallowed_extensions` | `php`, `html`, `svg`, `svgz` | Always refused. |
-| `php_ini_overrides` | `memory_limit => 256M` | PHP settings during uploads and image work. |
+| `php_ini_overrides` | `memory_limit => 256M` | PHP settings applied on every file manager request. |
 
 ### Images
 
@@ -326,7 +326,7 @@ Each category has:
 | `should_create_thumbnails` | `true` | Create thumbnails for raster images. |
 | `thumb_folder_name` | `'thumbs'` | Folder for thumbnails. |
 | `raster_mimetypes` | jpeg, pjpeg, png, webp | Types that get thumbnails. Other images are shown with their own URL. |
-| `thumb_img_width` / `thumb_img_height` | `200` | Thumbnail size in px. |
+| `thumb_img_width` / `thumb_img_height` | `200` | Thumbnail size in px, for categories without their own `thumb_width` / `thumb_height` (both default categories use 200). |
 | `max_image_dimension` | `10000` | Largest width or height for crop and resize. |
 | `max_image_pixels` | `50000000` | Largest image (width × height) that is read. Bigger image uploads are refused. |
 | `optimize_uploaded_images` | disabled | Convert, compress and shrink uploads (`format`, `quality`, `max_width`, `max_height`, `progressive`, `keep_original_when_larger`, `mimetypes`). |
@@ -403,7 +403,7 @@ Details and the methods each event offers: [docs/events.md](docs/events.md).
 
 ### Look and feel
 
-The interface is styled by `public/vendor/laravel-filemanager/css/lfm.css` (after publishing). Colors and spacing are CSS variables at the top of the file, so you can retheme it by overriding them in your own stylesheet:
+Colors are CSS variables defined in the package's `public/css/lfm.css`. That file (and `js/script.js`) is placed inside the page from the package itself, so editing the published copy in `public/vendor` changes nothing. To change the colors, publish the views (`php artisan vendor:publish --tag=lfm_view`) and add a `<style>` block after the `<style>` that holds `lfm.css` in `resources/views/vendor/laravel-filemanager/index.blade.php`:
 
 ```css
 :root {
@@ -447,7 +447,7 @@ The main page is `resources/views/vendor/laravel-filemanager/index.blade.php`. K
 php artisan vendor:publish --tag=lfm_lang
 ```
 
-Edit `resources/lang/vendor/laravel-filemanager/<locale>/lfm.php`. The interface follows `app()->getLocale()`. To add a language, copy the `en` folder and translate it.
+Edit `lang/vendor/laravel-filemanager/<locale>/lfm.php` (on Laravel 9 and newer; older apps use `resources/lang/vendor/...`). The interface follows `app()->getLocale()`. To add a language, copy the `en` folder and translate it.
 
 More: [docs/customization.md](docs/customization.md).
 
@@ -511,8 +511,7 @@ composer install
 vendor/bin/phpunit
 ```
 
-Run one file with `vendor/bin/phpunit tests/LfmPathSecurityTest.php`.
-`LfmPathTest`, `LfmTest` and `LfmUploadValidatorTest` need the full Laravel framework (`composer require --dev laravel/framework`); the others run on the package's own dependencies.
+Run one file with `vendor/bin/phpunit tests/LfmPathSecurityTest.php`. The tests run on GitHub Actions for PHP 8.1 to 8.4 on every push and pull request.
 
 Code style is PSR-2: `vendor/bin/phpcs --standard=PSR2 src`.
 
@@ -525,7 +524,7 @@ Code style is PSR-2: `vendor/bin/phpcs --standard=PSR2 src`.
    ```
 
 2. Edit files under `public/` and `resources/views/` in the package.
-3. Republish the assets: `php artisan vendor:publish --tag=lfm_public --force`.
+3. `lfm.css` and `script.js` are read from the package directly, so changes show on reload. Republish (`php artisan vendor:publish --tag=lfm_public --force`) only after changing other files in `public/` (images, `mime-icons.min.css`, `stand-alone-button.js`).
 4. Check desktop, tablet and phone widths, and an RTL locale (`ar`).
 
 ### Contributing
@@ -538,7 +537,7 @@ Work on a branch, add or update tests for behaviour changes, and update this REA
 | --- | --- |
 | Not sure the package came from this repository | Run `composer show alnefely/laravel-filemanager`; the `source` line should contain `github.com/alnefely`. |
 | `Could not find a version matching ^3.0` | Composer doesn't know where the package is. Run the `composer config repositories...` line from Step 1, then `composer require` again. |
-| Page loads without styles | Run `php artisan vendor:publish --tag=lfm_public --force`. |
+| Page loads without styles or icons | The browser can't reach the jsDelivr CDN (Bootstrap, Font Awesome). Check the browser console and your network or Content Security Policy. If only file-type icons are missing, run `php artisan vendor:publish --tag=lfm_public --force`. |
 | Images show as broken | Run `php artisan storage:link` and set `APP_URL` correctly. |
 | Redirected to login | The routes use `auth`; sign in or change `middlewares`. |
 | Error `Route [login] not defined` | The app has no login page yet. Install an auth starter kit (for example Laravel Breeze) or change `middlewares`. |

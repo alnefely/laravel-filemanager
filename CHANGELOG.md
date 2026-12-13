@@ -1,5 +1,43 @@
 # Changelog
 
+## v3.0.2
+
+Fixes from a second full review. Update with `composer update alnefely/laravel-filemanager`.
+
+### Security
+- Crop and resize read the stored file as image bytes only. A text file holding a path, a link or base64 text can no longer make the server read something else, and non-images (and SVG) are refused with 415.
+- The pixel limit (`max_image_pixels`) counts every frame of an animated GIF.
+- Names with a hidden executable part, such as `shell.php.gif`, are refused on upload and on rename.
+- With private folders on, a user without a usable folder name (empty, invalid or the shared folder's name) is refused instead of landing in the top folder that holds every user's folder.
+- A `working_dir` outside the user's own and shared folders is refused (403) instead of being quietly replaced.
+- A folder can't be created or renamed with the thumbnails folder's name.
+- The unused, unrouted `RedirectController` was removed.
+
+### Fixes
+- Renaming a file or folder to `0` works.
+- Moving reports a failure (for example on S3) instead of claiming success.
+- Arabic names and names with `#` or spaces get working links on the local disk.
+- Array values in `keyword` or `type` no longer cause errors.
+- Category thumbnails default to 200×200, matching the grid.
+- Requires Laravel 9 to 13 and league/flysystem 3, as the code already did.
+
+### Interface
+- Page numbers are buttons (keyboard friendly), wrap on small screens and show fewer numbers on phones. The current page is announced, and a new page starts at its first item.
+- Pictures are shown fresh right after a crop or resize, not from the browser cache.
+- Files dropped anywhere on the page are uploaded instead of opening in the browser, and the upload dialog doesn't open over another dialog.
+- Opening another folder clears the search box.
+- Escape inside a dialog closes only the dialog, not the selection.
+- Pressing Enter twice in the name dialog sends one request.
+- A trailing slash in the file manager address no longer breaks it.
+- After a batch upload the list reloads once, and the upload dialog starts empty the next time.
+- Previewing a file that isn't an image shows a file icon.
+- Screen readers: selected items are announced, dialogs have names, focus returns to where it was after a dialog closes, and the phone drawer keeps the keyboard inside while open. The focus ring is darker and easier to see.
+- The `callback` address parameter only calls a function on the page that opened the file manager.
+
+### Project
+- Tests run on GitHub Actions (PHP 8.1 to 8.4), and the package download no longer includes tests, docs images or the old demo files.
+- Documentation updated: address parameters, the promise helper, colors, events and config notes.
+
 ## v3.0.1
 
 Security and reliability fixes from a full review of v3.0.0. Update with `composer update alnefely/laravel-filemanager`.

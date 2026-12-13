@@ -7,7 +7,7 @@
 * type: `boolean`
 * default: `true`
 
-Use default routes or not. You will need to define routes to all controllers of this package if this is set to `false`.
+Use the package's routes or not. With `false`, register them yourself by calling `\UniSharp\LaravelFilemanager\Lfm::routes()` inside your own route group (see [customization](customization.md#routes)).
 
 Routes that change files (`delete`, `rename`, `newfolder`, `domove`, `cropimage`, `cropnewimage`, `doresize`, `doresizenew`) use `POST` and need the CSRF token.
 
@@ -44,10 +44,14 @@ Only the owner(each signed-in user) of the private can upload and manage files w
 
 ### private\_folder\_name
 
-* type: `string`
-* default: user id
+* type: `string` (class name or user attribute) or `callable`
+* default: `UniSharp\LaravelFilemanager\Handlers\ConfigHandler::class` (the user id)
 
-Each user's private folder is named by this config. By default it is the user id.
+Each user's private folder is named by this config. It can be:
+
+* a handler class with a `userField()` method (the default handler returns the user id),
+* the name of a user attribute, for example `'email'`,
+* a callable that returns the name.
 
 To name the folders another way:
 
@@ -83,6 +87,9 @@ The name of the folder that all users share. All users can upload and manage fil
         'folder_name'  => 'files',
         'startup_view' => 'list',
         'max_size'     => 50000, // size in KB
+        'thumb'        => true,
+        'thumb_width'  => 200,
+        'thumb_height' => 200,
         'valid_mime'   => [
             'image/jpeg',
             'image/pjpeg',
@@ -96,6 +103,9 @@ The name of the folder that all users share. All users can upload and manage fil
         'folder_name'  => 'photos',
         'startup_view' => 'grid',
         'max_size'     => 50000, // size in KB
+        'thumb'        => true,
+        'thumb_width'  => 200,
+        'thumb_height' => 200,
         'valid_mime'   => [
             'image/jpeg',
             'image/pjpeg',
@@ -116,7 +126,8 @@ Detail options are explained here:
 * `startup_view`: The default display mode. Available options: `list` & `grid`.
 * `max_size`: The maximum size(in KB) of of a single file to be uploaded.
 * `valid_mime`: Only files with mime types listed here are allowed to be uploaded. See the [list of common MIME types](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types/Common_types).
-* `thumb`, `thumb_width`, `thumb_height` (optional): give this category its own thumbnail size, for example `'thumb' => true, 'thumb_width' => 300, 'thumb_height' => 300`. Without them `thumb_img_width` and `thumb_img_height` are used.
+* `thumb`, `thumb_width`, `thumb_height`: this category's own thumbnail size. Both default categories set `'thumb' => true, 'thumb_width' => 200, 'thumb_height' => 200`. Remove them to use `thumb_img_width` and `thumb_img_height`.
+* `allow_private_folder`, `allow_shared_folder` (optional): override the global settings of the same name for this category.
 
 ## Pagination:
 
@@ -174,7 +185,7 @@ If `true`, an upload with the name of an existing file gets a number instead of 
 * type: `boolean`
 * default: `false`
 
-If set to `true`, non-alphanumeric file name will be replaced with `_`.
+If set to `true`, uploaded file names are converted to letters, digits and dashes (`My Photo.jpg` → `my-photo.jpg`). Renaming a file to a name with other characters is refused, unless `convert_to_alphanumeric` is on.
 
 ### alphanumeric\_directory
 
@@ -436,7 +447,7 @@ Gives description for listed file extensions.
 ],
 ```
 
-These values override your php.ini settings before uploading files. Set these to false to ingnore and apply your php.ini settings
+These values override your php.ini settings before uploading files. Set these to false to ignore them and keep your php.ini settings
 
 ⚠️ **Caveats**
 

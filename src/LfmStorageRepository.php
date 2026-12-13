@@ -58,9 +58,15 @@ class LfmStorageRepository
         ) {
             $duration = $this->helper->config('temporary_url_duration');
             return $this->disk->temporaryUrl($path, now()->addMinutes($duration));
-        } else {
-            return $this->disk->url($path);
         }
+
+        // The local disk puts the path in the URL as it is: encode each part
+        // so names with "#", "?", "%" or spaces still give a working link.
+        if (($config['driver'] ?? null) === 'local') {
+            $path = implode('/', array_map('rawurlencode', explode('/', str_replace('\\', '/', $path))));
+        }
+
+        return $this->disk->url($path);
     }
 
     public function makeDirectory()

@@ -196,7 +196,8 @@ class LfmPath
             $path = rtrim($path, Lfm::DS) . Lfm::DS . $this->helper->getThumbFolderName();
         }
 
-        if ($this->getName()) {
+        // A name such as "0" is a real name too.
+        if ($this->getName() !== null && $this->getName() !== '') {
             // Prevent if working dir is "/" normalizeWorkingDir will add double "//" that breaks S3 functionality
             $path = rtrim($path, Lfm::DS) . Lfm::DS . $this->getName();
         }
@@ -302,7 +303,7 @@ class LfmPath
         // An image with huge dimensions would use too much memory when its
         // thumbnail is made, even if the file itself is small.
         if (Str::startsWith((string) $file->getMimeType(), 'image/')
-            && $this->imageService->exceedsPixelLimit($this->imageService->dimensionsFromPath($file->getPathname()))
+            && $this->imageService->exceedsPixelBudget($this->imageService->pixelCountFromPath($file->getPathname()))
         ) {
             $this->error('image-too-large', ['max' => $this->maxMegapixels()]);
         }

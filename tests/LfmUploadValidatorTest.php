@@ -1,7 +1,7 @@
 <?php
 
 use Mockery as m;
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use UniSharp\LaravelFilemanager\Exceptions\DuplicateFileNameException;
 use UniSharp\LaravelFilemanager\Exceptions\ExcutableFileException;
@@ -137,6 +137,7 @@ class LfmUploadValidatorTest extends TestCase
     {
         $uploaded_file = m::mock(UploadedFile::class);
         $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('jpeg');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('file.jpeg');
 
         $validator = new LfmUploadValidator($uploaded_file);
 
@@ -149,6 +150,7 @@ class LfmUploadValidatorTest extends TestCase
     {
         $uploaded_file = m::mock(UploadedFile::class);
         $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('php');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('file.php');
 
         $validator = new LfmUploadValidator($uploaded_file);
 
@@ -157,10 +159,34 @@ class LfmUploadValidatorTest extends TestCase
         $validator->extensionIsNotExcutable();
     }
 
+    public function testFailsExtensionIsNotExcutableWithPhpBeforeTheLastExtension()
+    {
+        $uploaded_file = m::mock(UploadedFile::class);
+        $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('gif');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('shell.php.gif');
+
+        $validator = new LfmUploadValidator($uploaded_file);
+
+        $this->expectException(ExcutableFileException::class);
+
+        $validator->extensionIsNotExcutable();
+    }
+
+    public function testPassesNamesWithDotsThatAreNotExtensions()
+    {
+        foreach (['my.photo.v2.jpg', 'report.2024.pdf', 'archive.tar.gz'] as $name) {
+            $this->assertFalse(LfmUploadValidator::hasExecutableInnerExtension($name), $name);
+        }
+        foreach (['shell.php.gif', 'a.PHTML.png', 'x.phar.jpg', 'y.html.txt'] as $name) {
+            $this->assertTrue(LfmUploadValidator::hasExecutableInnerExtension($name), $name);
+        }
+    }
+
     public function testFailsExtensionIsNotExcutableWithHtml()
     {
         $uploaded_file = m::mock(UploadedFile::class);
         $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('html');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('file.html');
 
         $validator = new LfmUploadValidator($uploaded_file);
 
@@ -173,6 +199,7 @@ class LfmUploadValidatorTest extends TestCase
     {
         $uploaded_file = m::mock(UploadedFile::class);
         $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('Html');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('file.Html');
 
         $validator = new LfmUploadValidator($uploaded_file);
 
@@ -185,6 +212,7 @@ class LfmUploadValidatorTest extends TestCase
     {
         $uploaded_file = m::mock(UploadedFile::class);
         $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('php8');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('file.php8');
 
         $validator = new LfmUploadValidator($uploaded_file);
 
@@ -197,6 +225,7 @@ class LfmUploadValidatorTest extends TestCase
     {
         $uploaded_file = m::mock(UploadedFile::class);
         $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('dhtml');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('file.dhtml');
 
         $validator = new LfmUploadValidator($uploaded_file);
 
@@ -210,6 +239,7 @@ class LfmUploadValidatorTest extends TestCase
     {
         $uploaded_file = m::mock(UploadedFile::class);
         $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('file.');
 
         $validator = new LfmUploadValidator($uploaded_file);
 
@@ -222,6 +252,7 @@ class LfmUploadValidatorTest extends TestCase
     {
         $uploaded_file = m::mock(UploadedFile::class);
         $uploaded_file->shouldReceive('getClientOriginalExtension')->andReturn('html@');
+        $uploaded_file->shouldReceive('getClientOriginalName')->andReturn('file.html@');
 
         $validator = new LfmUploadValidator($uploaded_file);
 
