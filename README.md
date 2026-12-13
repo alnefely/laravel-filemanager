@@ -73,8 +73,7 @@ composer require alnefely/laravel-filemanager:^3.0
 
 The first line tells Composer where the package lives; the second installs it.
 
-> * If the `v3.0.0` release isn't published yet, use `dev-master` instead of `^3.0`.
-> * If the project has the original `unisharp/laravel-filemanager`, remove it first: `composer remove unisharp/laravel-filemanager`.
+> If the project has the original `unisharp/laravel-filemanager`, remove it first: `composer remove unisharp/laravel-filemanager`.
 
 ### Step 2: Publish the files
 
@@ -538,7 +537,7 @@ Work on a branch, add or update tests for behaviour changes, and update this REA
 | Problem | Fix |
 | --- | --- |
 | Not sure the package came from this repository | Run `composer show alnefely/laravel-filemanager`; the `source` line should contain `github.com/alnefely`. |
-| `Could not find a version matching ^3.0` | The `v3.0.0` release isn't published yet; install `dev-master` instead. |
+| `Could not find a version matching ^3.0` | Composer doesn't know where the package is. Run the `composer config repositories...` line from Step 1, then `composer require` again. |
 | Page loads without styles | Run `php artisan vendor:publish --tag=lfm_public --force`. |
 | Images show as broken | Run `php artisan storage:link` and set `APP_URL` correctly. |
 | Redirected to login | The routes use `auth`; sign in or change `middlewares`. |
