@@ -34,6 +34,39 @@ class ImageServiceTest extends TestCase
         $this->assertSame(720, $image->height());
     }
 
+    public function testThumbnailKeepsOriginalMediaType()
+    {
+        $image = $this->service->read($this->createDetailedPng())->cover(200, 200);
+
+        $encoded = $this->service->encodeByOriginalMediaType($image, 'image/png');
+
+        $this->assertSame('image/png', $encoded->mediaType());
+    }
+
+    public function testThumbnailTreatsProgressiveJpegAsJpeg()
+    {
+        $image = $this->service->read($this->createDetailedJpeg())->cover(200, 200);
+
+        $encoded = $this->service->encodeByOriginalMediaType($image, 'image/pjpeg');
+
+        $this->assertSame('image/jpeg', $encoded->mediaType());
+    }
+
+    public function testDecodePathReadsImageFromDisk()
+    {
+        $path = tempnam(sys_get_temp_dir(), 'lfm') . '.png';
+        file_put_contents($path, $this->createDetailedPng());
+
+        try {
+            $image = $this->service->decodePath($path)->resize(100, 50);
+
+            $this->assertSame(100, $image->width());
+            $this->assertSame(50, $image->height());
+        } finally {
+            @unlink($path);
+        }
+    }
+
     public function testCanConvertUploadsToConfiguredFormat()
     {
         $encoded = $this->service->optimizeUpload($this->createDetailedPng(), 'image/png', [

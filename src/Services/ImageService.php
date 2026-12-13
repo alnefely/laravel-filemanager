@@ -67,6 +67,19 @@ class ImageService
         return $this->imageManager->read((string) $path);
     }
 
+    /**
+     * Encode the image in the same format as the original file,
+     * on both Intervention Image v3 and v4.
+     */
+    public function encodeByOriginalMediaType($image, string $mimeType)
+    {
+        if (method_exists($image, 'encodeUsingMediaType')) {
+            return $image->encodeUsingMediaType($this->normalizeMimeType($mimeType));
+        }
+
+        return $image->encodeByMediaType();
+    }
+
     private function encodeImageByMediaType($image, string $mimeType, array $options = [])
     {
         $this->ensureEncodingSupport($mimeType);
