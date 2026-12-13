@@ -34,6 +34,38 @@ class ImageServiceTest extends TestCase
         $this->assertSame(720, $image->height());
     }
 
+    public function testRefusesImagesOverThePixelLimit()
+    {
+        $this->service->setMaxPixels(1000 * 1000);
+        $png = $this->createPngOfSize(1001, 1000);
+
+        $this->assertTrue($this->service->exceedsPixelLimit($this->service->dimensionsFromString($png)));
+
+        $this->expectException(\RuntimeException::class);
+
+        $this->service->read($png);
+    }
+
+    public function testReadsImagesUnderThePixelLimit()
+    {
+        $this->service->setMaxPixels(1000 * 1000);
+        $png = $this->createPngOfSize(1000, 1000);
+
+        $this->assertSame([1000, 1000], $this->service->dimensionsFromString($png));
+        $this->assertSame(1000, $this->service->read($png)->width());
+    }
+
+    private function createPngOfSize(int $width, int $height): string
+    {
+        $image = imagecreatetruecolor($width, $height);
+        ob_start();
+        imagepng($image);
+        $contents = ob_get_clean();
+        imagedestroy($image);
+
+        return $contents;
+    }
+
     public function testThumbnailKeepsOriginalMediaType()
     {
         $image = $this->service->read($this->createDetailedPng())->cover(200, 200);

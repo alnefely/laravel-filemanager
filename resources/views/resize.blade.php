@@ -188,11 +188,17 @@
       handle.addEventListener('pointercancel', end);
     });
 
+    var observer = null;
     if (window.ResizeObserver) {
-      new ResizeObserver(render).observe(stage);
+      observer = new ResizeObserver(render);
+      observer.observe(stage);
     } else {
-      $(window).on('resize', render);
+      $(window).on('resize.lfmResize', render);
     }
+    window.lfmEditorCleanup = function () {
+      if (observer) observer.disconnect();
+      $(window).off('resize.lfmResize');
+    };
     render();
 
     function send(route) {

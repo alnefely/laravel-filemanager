@@ -8,9 +8,71 @@ class ImageService
 {
     protected ImageManagerInterface $imageManager;
 
+    /**
+     * Largest image (width × height) that may be decoded. GD keeps decoded
+     * pixels outside PHP's memory_limit, so a small file with huge
+     * dimensions could otherwise use gigabytes of memory.
+     */
+    protected ?int $maxPixels = null;
+
     public function __construct(ImageManagerInterface $imageManager)
     {
         $this->imageManager = $imageManager;
+    }
+
+    public function setMaxPixels(?int $maxPixels): static
+    {
+        $this->maxPixels = $maxPixels !== null && $maxPixels > 0 ? $maxPixels : null;
+
+        return $this;
+    }
+
+    public function maxPixels(): ?int
+    {
+        if ($this->maxPixels !== null) {
+            return $this->maxPixels;
+        }
+
+        if (function_exists('app') && app()->bound('config')) {
+            $value = (int) config('lfm.max_image_pixels', 50000000);
+
+            return $value > 0 ? $value : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Width and height read from the file header, without decoding the image.
+     *
+     * @return array{0:int,1:int}|null
+     */
+    public function dimensionsFromString(string $contents): ?array
+    {
+        $size = @getimagesizefromstring($contents);
+
+        return $size ? [(int) $size[0], (int) $size[1]] : null;
+    }
+
+    public function dimensionsFromPath(string $path): ?array
+    {
+        $size = @getimagesize($path);
+
+        return $size ? [(int) $size[0], (int) $size[1]] : null;
+    }
+
+    public function exceedsPixelLimit(?array $dimensions): bool
+    {
+        $max = $this->maxPixels();
+
+        return $max !== null && $dimensions !== null && $dimensions[0] * $dimensions[1] > $max;
+    }
+
+    public function ensureWithinPixelLimit(?array $dimensions): void
+    {
+        if ($this->exceedsPixelLimit($dimensions)) {
+            throw new \RuntimeException('The image is larger than the allowed number of pixels.');
+        }
     }
 
     public function optimizeUpload(string $contents, string $mimeType, array $options)
@@ -46,6 +108,10 @@ class ImageService
 
     public function read($source)
     {
+        if (is_string($source)) {
+            $this->ensureWithinPixelLimit($this->dimensionsFromString($source));
+        }
+
         if (method_exists($this->imageManager, 'decode')) {
             return $this->imageManager->decode($source);
         }
@@ -60,6 +126,8 @@ class ImageService
 
     public function decodePath($path)
     {
+        $this->ensureWithinPixelLimit($this->dimensionsFromPath((string) $path));
+
         if (method_exists($this->imageManager, 'decodePath')) {
             return $this->imageManager->decodePath($path);
         }

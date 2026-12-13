@@ -8,7 +8,7 @@
 
 A file and image manager for Laravel. Users upload, browse, rename, move, crop, resize and delete files, then pick one (or several) to use in a WYSIWYG editor, a form field or your own JavaScript.
 
-This repository is a maintained fork of [UniSharp/laravel-filemanager](https://github.com/UniSharp/laravel-filemanager). It keeps the same package name, namespace and API, and adds security fixes, a redesigned responsive interface and fuller documentation.
+This repository is a maintained fork of [UniSharp/laravel-filemanager](https://github.com/UniSharp/laravel-filemanager). The package is now named `alnefely/laravel-filemanager`. It keeps the original namespace, config, routes and API, so existing code keeps working, and it adds security fixes, a redesigned responsive interface and fuller documentation.
 
 ![Desktop view](docs/images/screenshot-desktop.jpg)
 
@@ -142,12 +142,12 @@ Set `use_package_routes` to `false` and add a group in `routes/web.php`:
 ```php
 use UniSharp\LaravelFilemanager\Lfm;
 
-Route::group(['prefix' => 'laravel-filemanager', 'middleware' => ['web', 'auth']], function () {
+Route::group(['prefix' => 'media', 'middleware' => ['web', 'auth']], function () {
     Lfm::routes();
 });
 ```
 
-All examples below use `/filemanager`. If you change the prefix, change it in your editor settings too.
+Here the file manager is at `/media`. All examples below use the default `/filemanager`: if you use another prefix, use it in your editor settings too.
 
 ### Route list
 
@@ -156,7 +156,7 @@ All examples below use `/filemanager`. If you change the prefix, change it in yo
 | GET | `/` | The file manager page |
 | GET | `/jsonitems` | List items in a folder |
 | GET | `/folders` | Folder tree |
-| GET / POST | `/upload` | Upload files |
+| POST | `/upload` | Upload files |
 | POST | `/newfolder` | Create folder |
 | POST | `/rename` | Rename file or folder |
 | GET, POST | `/move`, `/domove` | Move dialog / do the move |
@@ -192,7 +192,7 @@ Fills an input with the chosen file URL and shows a preview.
 <script src="/vendor/laravel-filemanager/js/stand-alone-button.js"></script>
 <script>
   $('#lfm').filemanager('image');                         // or 'file'
-  // $('#lfm').filemanager('image', { prefix: '/laravel-filemanager' }); // custom prefix
+  // $('#lfm').filemanager('image', { prefix: '/media' }); // custom prefix
 </script>
 ```
 
@@ -326,9 +326,10 @@ Each category has:
 | `intervention_driver` | `'gd'` | `gd` or `imagick`. |
 | `should_create_thumbnails` | `true` | Create thumbnails for raster images. |
 | `thumb_folder_name` | `'thumbs'` | Folder for thumbnails. |
-| `raster_mimetypes` | jpeg, pjpeg, png | Types that get thumbnails. |
+| `raster_mimetypes` | jpeg, pjpeg, png, webp | Types that get thumbnails. Other images are shown with their own URL. |
 | `thumb_img_width` / `thumb_img_height` | `200` | Thumbnail size in px. |
 | `max_image_dimension` | `10000` | Largest width or height for crop and resize. |
+| `max_image_pixels` | `50000000` | Largest image (width × height) that is read. Bigger image uploads are refused. |
 | `optimize_uploaded_images` | disabled | Convert, compress and shrink uploads (`format`, `quality`, `max_width`, `max_height`, `progressive`, `keep_original_when_larger`, `mimetypes`). |
 
 ### Display
@@ -460,7 +461,9 @@ This fork hardens the original package. What it does for you:
 * Users can't reach folders outside their private and shared folders; names with `/`, `\`, `..` or NUL are refused.
 * Executable and script files are refused: `.php` (and its variants), `.phar`, `.html`, `.htaccess`, `.ini`, SVG, and more. Renaming to such an extension is refused too.
 * The file extension must match the real content type, so a PHP file renamed to `.jpg` is refused.
-* Crop and resize sizes are limited by `max_image_dimension` to stop memory exhaustion.
+* A rename must also fit the real content: a text file can't become `.xml`, `.svg` or `.js`.
+* Images are checked before they are read: an image over `max_image_pixels` (for example a small file that is 20000 × 20000 pixels) is refused, and crop and resize are limited by `max_image_dimension` and `max_image_pixels`.
+* Moving never replaces a file that is already in the target folder.
 * Error messages are escaped before they are shown.
 * Third-party scripts are loaded with Subresource Integrity hashes.
 

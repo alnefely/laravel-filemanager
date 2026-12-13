@@ -72,6 +72,16 @@ class LfmPathSecurityTest extends TestCase
         $path->dir('/1/../2')->path('working_dir');
     }
 
+    public function testRejectsWorkingDirWithoutLeadingSlash()
+    {
+        $path = new LfmPath($this->helper(), m::mock(ImageService::class));
+
+        $this->expectException(InvalidPathException::class);
+
+        // "x" would otherwise become the sibling folder "filesx".
+        $path->dir('x')->path('working_dir');
+    }
+
     public function testWorkingDirFromRequestIsChecked()
     {
         $helper = $this->helper('1', [], ['working_dir' => '/shares/../2']);

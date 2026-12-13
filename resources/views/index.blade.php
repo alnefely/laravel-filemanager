@@ -49,7 +49,7 @@
     <div class="lfm-backdrop" id="tree-backdrop" aria-hidden="true"></div>
 
     <header class="lfm-topbar" id="nav">
-      <button type="button" class="lfm-icon-btn d-lg-none" id="show_tree" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}">
+      <button type="button" class="lfm-icon-btn d-lg-none" id="show_tree" aria-controls="sidebar" aria-expanded="false" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}">
         <i class="fas fa-bars" aria-hidden="true"></i>
       </button>
       <button type="button" class="lfm-icon-btn d-none" id="to-previous" aria-label="{{ trans('laravel-filemanager::lfm.nav-back') }}" title="{{ trans('laravel-filemanager::lfm.nav-back') }}">

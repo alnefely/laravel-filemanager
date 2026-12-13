@@ -82,6 +82,8 @@
       }
     });
 
+    window.lfmEditorCleanup = function () { cropper.destroy(); };
+
     $(root).on('click', '[data-ratio]', function () {
       var ratio = $(this).data('ratio');
       $(root).find('[data-ratio]').attr('aria-pressed', 'false');

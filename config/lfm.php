@@ -4,7 +4,7 @@
 |--------------------------------------------------------------------------
 | Documentation for this config :
 |--------------------------------------------------------------------------
-| online  => http://unisharp.github.io/laravel-filemanager/config
+| online  => https://github.com/alnefely/laravel-filemanager/blob/master/docs/config.md
 | offline => vendor/alnefely/laravel-filemanager/docs/config.md
  */
 
@@ -38,9 +38,10 @@ return [
     'allow_private_folder'     => true,
 
     // Flexible way to customize client folders accessibility
-    // If you want to customize client folders, publish tag="lfm_handler"
-    // Then you can rewrite userField function in App\Handler\ConfigHandler class
-    // And set 'user_field' to App\Handler\ConfigHandler::class
+    // If you want to customize client folders, run
+    // php artisan vendor:publish --tag=lfm_handler
+    // Then rewrite the userField function in App\Handlers\LfmConfigHandler
+    // And set 'private_folder_name' to App\Handlers\LfmConfigHandler::class
     // Ex: The private folder of user will be named as the user id.
     'private_folder_name'      => UniSharp\LaravelFilemanager\Handlers\ConfigHandler::class,
 
@@ -151,6 +152,11 @@ return [
     // Protects the server from requests that would use all of its memory.
     'max_image_dimension' => 10000,
 
+    // Largest image, in pixels (width × height), that will be read for
+    // thumbnails, optimization, cropping or resizing. Bigger image uploads
+    // are refused. 50 million pixels is about 8660 × 5770.
+    'max_image_pixels' => 50000000,
+
     /*
     |--------------------------------------------------------------------------
     | Image Optimization
@@ -197,11 +203,13 @@ return [
 
     'thumb_folder_name'        => 'thumbs',
 
-    // Create thumbnails automatically only for listed types.
+    // Create thumbnails automatically only for listed types. Other images
+    // are shown in the list with their own URL.
     'raster_mimetypes'         => [
         'image/jpeg',
         'image/pjpeg',
         'image/png',
+        'image/webp',
     ],
 
     'thumb_img_width'          => 200, // px

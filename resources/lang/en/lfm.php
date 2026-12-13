@@ -60,6 +60,8 @@ return [
     'error-other'       => 'An error has occured: ',
     'error-too-large'   => 'Request entity too large!',
     'error-invalid-extension' => 'This file extension is not allowed.',
+    'error-image-too-large' => 'This image is too large. The limit is :max megapixels.',
+    'error-move-into-itself' => 'A folder cannot be moved into itself.',
 
     'btn-upload'        => 'Upload File(s)',
     'btn-uploading'     => 'Uploading...',

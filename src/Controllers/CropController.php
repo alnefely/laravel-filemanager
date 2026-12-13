@@ -26,7 +26,7 @@ class CropController extends LfmController
         return view('laravel-filemanager::crop')
             ->with([
                 'working_dir' => request('working_dir'),
-                'img' => $this->lfm->pretty(request('img'))
+                'img' => $this->lfm->pretty($this->requireItemName(request('img')))
             ]);
     }
 
@@ -35,19 +35,15 @@ class CropController extends LfmController
      */
     public function getCropImage($overWrite = true)
     {
-        $image_name = request('img');
-        $image_path = $this->lfm->setName($image_name)->path('absolute');
-        $crop_path = $image_path;
-
-        if (! $overWrite) {
-            $crop_path = $this->lfm->setName($this->suffixedName($image_name, '_cropped_' . time()))->path('absolute');
-        }
+        $image_name = $this->requireItemName(request('img'));
 
         if (!$this->lfm->setName($image_name)->exists()) {
             abort(404);
         }
 
-        event(new ImageIsCropping($image_path));
+        $target_name = $overWrite ? $image_name : $this->suffixedName($image_name, '_cropped_' . time());
+        $image_path = $this->lfm->setName($image_name)->path('absolute');
+        $target_path = $this->lfm->setName($target_name)->path('absolute');
 
         // Pass the values in a fixed order and keep them in a sane range.
         $max = $this->maxImageDimension();
@@ -56,19 +52,35 @@ class CropController extends LfmController
         $x = $this->clamp(request('dataX'), 0, $max);
         $y = $this->clamp(request('dataY'), 0, $max);
 
-        $this->imageService
-            ->decodePath($image_path)
-            ->crop($width, $height, $x, $y)
-            ->save($crop_path);
+        if ($response = $this->rejectTooManyPixels($width, $height)) {
+            return $response;
+        }
 
-        // make new thumbnail
-        $this->lfm->generateThumbnail($image_name);
+        $original = $this->lfm->pretty($image_name);
 
-        event(new ImageWasCropped($image_path));
+        event(new ImageIsCropping($image_path));
+
+        try {
+            $image = $this->imageService
+                ->read($original->get())
+                ->crop($width, $height, $x, $y);
+        } catch (\RuntimeException $e) {
+            return $this->imageTooLargeResponse();
+        }
+
+        $this->lfm->setName($target_name)->putContents(
+            (string) $this->imageService->encodeByOriginalMediaType($image, $original->mimeType())
+        );
+
+        $this->lfm->thumb(false)->generateThumbnail($target_name);
+
+        event(new ImageWasCropped($target_path));
+
+        return parent::$success_response;
     }
 
     public function getNewCropImage()
     {
-        $this->getCropimage(false);
+        return $this->getCropImage(false);
     }
 }

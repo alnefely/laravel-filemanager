@@ -1,114 +1,93 @@
 ## List of events
 
-* File
-  * UniSharp\LaravelFilemanager\Events\FileIsUploading
-  * UniSharp\LaravelFilemanager\Events\FileWasUploaded
-  * UniSharp\LaravelFilemanager\Events\FileIsRenaming
-  * UniSharp\LaravelFilemanager\Events\FileWasRenamed
-  * UniSharp\LaravelFilemanager\Events\FileIsMoving
-  * UniSharp\LaravelFilemanager\Events\FileWasMoving
-  * UniSharp\LaravelFilemanager\Events\FileIsDeleting
-  * UniSharp\LaravelFilemanager\Events\FileWasDeleted
-* Image
-  * UniSharp\LaravelFilemanager\Events\ImageIsUploading
-  * UniSharp\LaravelFilemanager\Events\ImageWasUploaded
-  * UniSharp\LaravelFilemanager\Events\ImageIsRenaming
-  * UniSharp\LaravelFilemanager\Events\ImageWasRenamed
-  * UniSharp\LaravelFilemanager\Events\ImageIsResizing
-  * UniSharp\LaravelFilemanager\Events\ImageWasResized
-  * UniSharp\LaravelFilemanager\Events\ImageIsCropping
-  * UniSharp\LaravelFilemanager\Events\ImageWasCropped
-  * UniSharp\LaravelFilemanager\Events\ImageIsDeleting
-  * UniSharp\LaravelFilemanager\Events\ImageWasDeleted
-* Folder
-  * UniSharp\LaravelFilemanager\Events\FolderIsCreating
-  * UniSharp\LaravelFilemanager\Events\FolderWasCreated
-  * UniSharp\LaravelFilemanager\Events\FolderIsRenaming
-  * UniSharp\LaravelFilemanager\Events\FolderWasRenamed
-  * UniSharp\LaravelFilemanager\Events\FolderIsMoving
-  * UniSharp\LaravelFilemanager\Events\FolderWasMoving
-  * UniSharp\LaravelFilemanager\Events\FolderIsDeleting
-  * UniSharp\LaravelFilemanager\Events\FolderWasDeleted
+Every change fires an event before it happens (`…Is…ing`) and after (`…Was…ed`). All classes are in `UniSharp\LaravelFilemanager\Events`.
+
+| Subject | Events | Methods |
+| --- | --- | --- |
+| File | `FileIsUploading`, `FileWasUploaded`, `FileIsDeleting`, `FileWasDeleted` | `path()` |
+| File | `FileIsRenaming`, `FileWasRenamed`, `FileIsMoving`, `FileWasMoving` | `oldPath()`, `newPath()` |
+| Image | `ImageIsUploading`, `ImageWasUploaded`, `ImageIsResizing`, `ImageWasResized`, `ImageIsCropping`, `ImageWasCropped`, `ImageIsDeleting`, `ImageWasDeleted` | `path()` |
+| Image | `ImageIsRenaming`, `ImageWasRenamed` | `oldPath()`, `newPath()` |
+| Folder | `FolderIsCreating`, `FolderWasCreated`, `FolderIsDeleting`, `FolderWasDeleted` | `path()` |
+| Folder | `FolderIsRenaming`, `FolderWasRenamed`, `FolderIsMoving`, `FolderWasMoving` | `oldPath()`, `newPath()` |
+
+What the paths look like:
+
+* Every path is absolute, for example `/var/www/app/storage/app/public/photos/1/cat.jpg`. That includes `oldPath()` and `newPath()` for rename and move.
+* On a cloud disk such as S3 the path is the file's key on that disk.
+* Crop and resize: `ImageIsCropping` / `ImageIsResizing` give the original image. `ImageWasCropped` / `ImageWasResized` give the image that was written, which is a new file when "save as new" is used.
+* `…Was…` events fire only after the change has really happened. A move that is refused (a file with the same name is already in the target folder) fires no event.
 
 ## How to use
- * Sample code : [laravel-filemanager-demo-events](https://github.com/UniSharp/laravel-filemanager-demo-events)
- * To use events you can add a listener to listen to the events.
 
-    Snippet for `EventServiceProvider`
+### One listener per event (Laravel 8+)
 
-    ```php
-    protected $listen = [
-        ImageWasUploaded::class => [
-            UploadListener::class,
-        ],
-    ];
-    ```
+In a service provider's `boot()` method:
 
-    The `UploadListener` will look like:
+```php
+use Illuminate\Support\Facades\Event;
+use UniSharp\LaravelFilemanager\Events\ImageWasUploaded;
+use UniSharp\LaravelFilemanager\Events\FileWasRenamed;
 
-    ```php
-    class UploadListener
-    {
-        public function handle($event)
-        {
-            $method = 'on'.class_basename($event);
-            if (method_exists($this, $method)) {
-                call_user_func([$this, $method], $event);
-            }
-        }
+Event::listen(function (ImageWasUploaded $event) {
+    logger()->info('Image uploaded', ['path' => $event->path()]);
+});
 
-        public function onImageWasUploaded(ImageWasUploaded $event)
-        {
-            $path = $event->path();
-            //your code, for example resizing and cropping
-        }
-    }
-    ```
+Event::listen(function (FileWasRenamed $event) {
+    logger()->info('Renamed', ['from' => $event->oldPath(), 'to' => $event->newPath()]);
+});
+```
 
- * Or by using Event Subscribers
+### A listener class
 
-    Snippet for `EventServiceProvider`
+```php
+namespace App\Listeners;
 
-    ```php
-    protected $subscribe = [
-        UploadListener::class
-    ];
-    ```
+use UniSharp\LaravelFilemanager\Events\ImageWasUploaded;
 
-    The `UploadListener` will look like:
-
-    ```php
-    public function subscribe($events)
-    {
-        $events->listen('*', UploadListener::class);
-    }
-
-    public function handle($event)
-    {
-        $method = 'on'.class_basename($event);
-        if (method_exists($this, $method)) {
-            call_user_func([$this, $method], $event);
-        }
-    }
-
-    public function onImageWasUploaded(ImageWasUploaded $event)
+class OptimizeUploadedImage
+{
+    public function handle(ImageWasUploaded $event)
     {
         $path = $event->path();
-        // your code, for example resizing and cropping
+        // your code
     }
+}
+```
 
-    public function onImageWasRenamed(ImageWasRenamed $event)
-    {
-        // image was renamed
-    }
+On Laravel 11+ a listener in `app/Listeners` with a typed `handle()` is found automatically. On older versions, register it in `EventServiceProvider`:
 
-    public function onImageWasDeleted(ImageWasDeleted $event)
-    {
-        // image was deleted
-    }
+```php
+protected $listen = [
+    \UniSharp\LaravelFilemanager\Events\ImageWasUploaded::class => [
+        \App\Listeners\OptimizeUploadedImage::class,
+    ],
+];
+```
 
-    public function onFolderWasRenamed(FolderWasRenamed $event)
+### A subscriber for several events
+
+```php
+namespace App\Listeners;
+
+use Illuminate\Events\Dispatcher;
+use UniSharp\LaravelFilemanager\Events\ImageWasUploaded;
+use UniSharp\LaravelFilemanager\Events\ImageWasDeleted;
+use UniSharp\LaravelFilemanager\Events\FolderWasRenamed;
+
+class FilemanagerSubscriber
+{
+    public function onImageWasUploaded(ImageWasUploaded $event) { /* ... */ }
+    public function onImageWasDeleted(ImageWasDeleted $event) { /* ... */ }
+    public function onFolderWasRenamed(FolderWasRenamed $event) { /* ... */ }
+
+    public function subscribe(Dispatcher $events)
     {
-        // folder was renamed
+        $events->listen(ImageWasUploaded::class, [self::class, 'onImageWasUploaded']);
+        $events->listen(ImageWasDeleted::class, [self::class, 'onImageWasDeleted']);
+        $events->listen(FolderWasRenamed::class, [self::class, 'onFolderWasRenamed']);
     }
-    ```
+}
+```
+
+Register it with `Event::subscribe(\App\Listeners\FilemanagerSubscriber::class);` in a service provider, or in `$subscribe` of `EventServiceProvider`.

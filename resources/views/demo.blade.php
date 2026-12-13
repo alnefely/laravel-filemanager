@@ -3,210 +3,179 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Laravel Filemanager</title>
-  <link rel="shortcut icon" type="image/png" href="{{ asset('vendor/laravel-filemanager/img/72px color.png') }}">
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta.2/css/bootstrap.min.css">
-  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Laravel Filemanager: integration demo</title>
+  <link rel="icon" type="image/png" href="{{ asset('vendor/laravel-filemanager/img/72px color.png') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-bs5.min.css">
+  <style>
+    .preview img { height: 5rem; margin: .5rem .5rem 0 0; border-radius: .25rem; }
+  </style>
 </head>
 <body>
-  <div class="container">
-    <h1 class="page-header">Integration Demo Page</h1>
-    <div class="row">
-      <div class="col-md-6">
-        <h2 class="mt-4">CKEditor</h2>
-        <textarea name="ce" class="form-control"></textarea>
-      </div>
-      <div class="col-md-6">
-        <h2 class="mt-4">TinyMCE</h2>
-        <textarea name="tm" class="form-control"></textarea>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-md-6">
-        <h2 class="mt-4">Summernote</h2>
-        <textarea id="summernote-editor" name="content"></textarea>
-      </div>
-      <div class="col-md-6">
-        <h2 class="mt-4">Standalone Image Button</h2>
-        <div class="input-group">
-          <span class="input-group-btn">
-            <a id="lfm" data-input="thumbnail" data-preview="holder" class="btn btn-primary text-white">
-              <i class="fa fa-picture-o"></i> Choose
-            </a>
-          </span>
-          <input id="thumbnail" class="form-control" type="text" name="filepath">
-        </div>
-        <div id="holder" style="margin-top:15px;max-height:100px;"></div>
-        <h2 class="mt-4">Standalone File Button</h2>
-        <div class="input-group">
-          <span class="input-group-btn">
-            <a id="lfm2" data-input="thumbnail2" data-preview="holder2" class="btn btn-primary text-white">
-              <i class="fa fa-picture-o"></i> Choose
-            </a>
-          </span>
-          <input id="thumbnail2" class="form-control" type="text" name="filepath">
-        </div>
-        <div id="holder2" style="margin-top:15px;max-height:100px;"></div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-md-12">
-        <h2 class="mt-4">Embed file manager</h2>
-        <iframe src="/{{config('lfm.url_prefix') ?: 'filemanager'}}" style="width: 100%; height: 500px; overflow: hidden; border: none;"></iframe>
-      </div>
-    </div>
-  </div>
+  <main class="container py-4">
+    <h1 class="h2 mb-1">Integration demo</h1>
+    <p class="text-body-secondary">Every way to use the file manager, on one page. Turn this page off in production with <code>'enable_demo' => false</code>.</p>
 
-  <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta.2/js/bootstrap.min.js"></script>
+    <div class="row g-4">
+      <section class="col-lg-6">
+        <h2 class="h5">CKEditor 4</h2>
+        <textarea name="ce" class="form-control"></textarea>
+      </section>
+      <section class="col-lg-6">
+        <h2 class="h5">TinyMCE 6</h2>
+        <textarea name="tm" class="form-control"></textarea>
+      </section>
+      <section class="col-lg-6">
+        <h2 class="h5">Summernote</h2>
+        <textarea id="summernote-editor" name="content"></textarea>
+      </section>
+      <section class="col-lg-6">
+        <h2 class="h5">Stand-alone button (jQuery)</h2>
+        <div class="input-group">
+          <button id="lfm" type="button" data-input="thumbnail" data-preview="holder" class="btn btn-primary">
+            <i class="fa-regular fa-image"></i> Choose image
+          </button>
+          <input id="thumbnail" class="form-control" type="text" name="filepath" aria-label="Chosen image URL">
+        </div>
+        <div id="holder" class="preview"></div>
+
+        <h2 class="h5 mt-4">Stand-alone button (plain JavaScript)</h2>
+        <div class="input-group">
+          <button id="lfm2" type="button" data-input="thumbnail2" data-preview="holder2" class="btn btn-primary">
+            <i class="fa-regular fa-file"></i> Choose file
+          </button>
+          <input id="thumbnail2" class="form-control" type="text" name="filepath2" aria-label="Chosen file URL">
+        </div>
+        <div id="holder2" class="preview"></div>
+      </section>
+      <section class="col-12">
+        <h2 class="h5">Embedded</h2>
+        <iframe src="{{ route('unisharp.lfm.show') }}?type=Images" title="File manager" style="width: 100%; height: 500px; border: 1px solid var(--bs-border-color); border-radius: .5rem;"></iframe>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
   <script>
-   var route_prefix = "/{{config('lfm.url_prefix') ?: 'filemanager'}}";
+    // The real address of the file manager, whatever its prefix.
+    var route_prefix = @json(route('unisharp.lfm.show'));
+    var csrf_token = document.querySelector('meta[name="csrf-token"]').content;
   </script>
 
-  <!-- CKEditor init -->
-  <script src="//cdnjs.cloudflare.com/ajax/libs/ckeditor/4.5.11/ckeditor.js"></script>
-  <script src="//cdnjs.cloudflare.com/ajax/libs/ckeditor/4.5.11/adapters/jquery.js"></script>
+  <!-- CKEditor 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.22.1/ckeditor.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ckeditor4@4.22.1/adapters/jquery.js"></script>
   <script>
     $('textarea[name=ce]').ckeditor({
-      height: 100,
+      height: 120,
+      versionCheck: false,
       filebrowserImageBrowseUrl: route_prefix + '?type=Images',
-      filebrowserImageUploadUrl: route_prefix + '/upload?type=Images&_token={{csrf_token()}}',
+      filebrowserImageUploadUrl: route_prefix + '/upload?type=Images&_token=' + encodeURIComponent(csrf_token),
       filebrowserBrowseUrl: route_prefix + '?type=Files',
-      filebrowserUploadUrl: route_prefix + '/upload?type=Files&_token={{csrf_token()}}'
+      filebrowserUploadUrl: route_prefix + '/upload?type=Files&_token=' + encodeURIComponent(csrf_token)
     });
   </script>
 
-  <!-- TinyMCE init -->
-  <script src="//cdn.tinymce.com/4/tinymce.min.js"></script>
+  <!-- TinyMCE 6 -->
+  <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.5/tinymce.min.js"></script>
   <script>
-    var editor_config = {
-      path_absolute : "",
-      selector: "textarea[name=tm]",
-      plugins: [
-        "link image"
-      ],
+    tinymce.init({
+      selector: 'textarea[name=tm]',
+      plugins: 'link image',
+      toolbar: 'undo redo | bold italic | link image',
+      menubar: false,
+      promotion: false,
       relative_urls: false,
-      height: 129,
-      file_browser_callback : function(field_name, url, type, win) {
-        var x = window.innerWidth || document.documentElement.clientWidth || document.getElementsByTagName('body')[0].clientWidth;
-        var y = window.innerHeight|| document.documentElement.clientHeight|| document.getElementsByTagName('body')[0].clientHeight;
+      height: 200,
+      file_picker_callback: function (callback, value, meta) {
+        var type = meta.filetype === 'image' ? 'Images' : 'Files';
 
-        var cmsURL = editor_config.path_absolute + route_prefix + '?field_name=' + field_name;
-        if (type == 'image') {
-          cmsURL = cmsURL + "&type=Images";
-        } else {
-          cmsURL = cmsURL + "&type=Files";
-        }
-
-        tinyMCE.activeEditor.windowManager.open({
-          file : cmsURL,
-          title : 'Filemanager',
-          width : x * 0.8,
-          height : y * 0.8,
-          resizable : "yes",
-          close_previous : "no"
+        tinymce.activeEditor.windowManager.openUrl({
+          url: route_prefix + '?editor=' + encodeURIComponent(meta.fieldname) + '&type=' + type,
+          title: 'File manager',
+          width: Math.round(window.innerWidth * 0.8),
+          height: Math.round(window.innerHeight * 0.8),
+          onMessage: function (api, message) {
+            callback(message.content);
+          }
         });
       }
-    };
-
-    tinymce.init(editor_config);
+    });
   </script>
 
+  <!-- Stand-alone button (jQuery) -->
   <script>
     {!! \UniSharp\LaravelFilemanager\Lfm::inlineAsset('js/stand-alone-button.js') !!}
   </script>
   <script>
-    $('#lfm').filemanager('image', {prefix: route_prefix});
-    // $('#lfm').filemanager('file', {prefix: route_prefix});
+    $('#lfm').filemanager('image', { prefix: route_prefix });
   </script>
 
+  <!-- Stand-alone button (plain JavaScript) -->
   <script>
-    var lfm = function(id, type, options) {
-      let button = document.getElementById(id);
+    function lfm(id, type, options) {
+      var button = document.getElementById(id);
 
       button.addEventListener('click', function () {
-        var route_prefix = (options && options.prefix) ? options.prefix : '/filemanager';
+        var prefix = (options && options.prefix) ? options.prefix : '/filemanager';
         var target_input = document.getElementById(button.getAttribute('data-input'));
         var target_preview = document.getElementById(button.getAttribute('data-preview'));
 
-        window.open(route_prefix + '?type=' + options.type || 'file', 'FileManager', 'width=900,height=600');
-        window.SetUrl = function (items) {
-          var file_path = items.map(function (item) {
-            return item.url;
-          }).join(',');
+        window.open(prefix + '?type=' + (type || 'file'), 'FileManager', 'width=900,height=600');
 
-          // set the value of the desired input to image url
-          target_input.value = file_path;
+        window.SetUrl = function (items) {
+          target_input.value = items.map(function (item) { return item.url; }).join(',');
           target_input.dispatchEvent(new Event('change'));
 
-          // clear previous preview
-          target_preview.innerHtml = '';
-
-          // set or change the preview image src
+          target_preview.innerHTML = '';
           items.forEach(function (item) {
-            let img = document.createElement('img')
-            img.setAttribute('style', 'height: 5rem')
-            img.setAttribute('src', item.thumb_url)
+            if (!item.thumb_url) {
+              return; // files without a thumbnail get no preview
+            }
+            var img = document.createElement('img');
+            img.src = item.thumb_url;
+            img.alt = '';
             target_preview.appendChild(img);
           });
-
-          // trigger change event
           target_preview.dispatchEvent(new Event('change'));
         };
       });
-    };
+    }
 
-    lfm('lfm2', 'file', {prefix: route_prefix});
+    lfm('lfm2', 'file', { prefix: route_prefix });
   </script>
 
-  <link href="http://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.8/summernote.css" rel="stylesheet">
-  <script src="http://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.8/summernote.js"></script>
-  <style>
-    .popover {
-      top: auto;
-      left: auto;
-    }
-  </style>
+  <!-- Summernote -->
+  <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-bs5.min.js"></script>
   <script>
-    $(document).ready(function(){
-
-      // Define function to open filemanager window
-      var lfm = function(options, cb) {
-        var route_prefix = (options && options.prefix) ? options.prefix : '/filemanager';
-        window.open(route_prefix + '?type=' + options.type || 'file', 'FileManager', 'width=900,height=600');
+    $(function () {
+      function openFilemanager(type, cb) {
+        window.open(route_prefix + '?type=' + type, 'FileManager', 'width=900,height=600');
         window.SetUrl = cb;
-      };
+      }
 
-      // Define LFM summernote button
-      var LFMButton = function(context) {
-        var ui = $.summernote.ui;
-        var button = ui.button({
-          contents: '<i class="note-icon-picture"></i> ',
-          tooltip: 'Insert image with filemanager',
-          click: function() {
-
-            lfm({type: 'image', prefix: route_prefix}, function(lfmItems, path) {
-              lfmItems.forEach(function (lfmItem) {
-                context.invoke('insertImage', lfmItem.url);
+      var LFMButton = function (context) {
+        return $.summernote.ui.button({
+          contents: '<i class="note-icon-picture"></i>',
+          tooltip: 'Insert image from the file manager',
+          click: function () {
+            openFilemanager('image', function (items) {
+              items.forEach(function (item) {
+                context.invoke('insertImage', item.url);
               });
             });
-
           }
-        });
-        return button.render();
+        }).render();
       };
 
-      // Initialize summernote with LFM button in the popover button group
-      // Please note that you can add this button to any other button group you'd like
       $('#summernote-editor').summernote({
-        toolbar: [
-          ['popovers', ['lfm']],
-        ],
-        buttons: {
-          lfm: LFMButton
-        }
-      })
+        height: 160,
+        toolbar: [['style', ['bold', 'italic']], ['insert', ['lfm', 'link']]],
+        buttons: { lfm: LFMButton }
+      });
     });
   </script>
 </body>

@@ -1,56 +1,60 @@
 ## Routes
-1. Edit `routes/web.php` :
 
-    Create route group to wrap package routes.
+By default the package registers its routes at `/filemanager` with the `web` and `auth` middleware. You can change both in `config/lfm.php`:
 
-    ```php
-    Route::group(['prefix' => 'laravel-filemanager', 'middleware' => ['web', 'auth']], function () {
-        \UniSharp\LaravelFilemanager\Lfm::routes();
-    });
-    ```
+```php
+'url_prefix' => 'filemanager',
+'middlewares' => ['web', 'auth'],
+```
 
-    Make sure `auth` middleware is present to :
+To register the routes yourself (for example inside another group), turn the package routes off and add your own group in `routes/web.php`:
 
-    1. prevent unauthorized uploads
-    1. work properly with multi-user mode
+```php
+// config/lfm.php
+'use_package_routes' => false,
+```
 
-1. Make sure urls below is correspond to your route (remember to include type parameter `?type=Images` or `?type=Files`) :
-  * CKEditor
-    ```javascript
-    CKEDITOR.replace('editor', {
-      filebrowserImageBrowseUrl: '/your-custom-route?type=Images',
-      filebrowserBrowseUrl: '/your-custom-route?type=Files'
-    });
-    ```
-  * TinyMCE
-    ```javascript
-    ...
-    var cmsURL = editor_config.path_absolute + 'your-custom-route?field_name='+field_name+'&lang='+ tinymce.settings.language;
-    if (type == 'image') {
-      cmsURL = cmsURL + "&type=Images";
-    } else {
-      cmsURL = cmsURL + "&type=Files";
-    }
-    ...
-    ```
+```php
+// routes/web.php
+use UniSharp\LaravelFilemanager\Lfm;
+
+Route::group(['prefix' => 'media', 'middleware' => ['web', 'auth']], function () {
+    Lfm::routes();
+});
+```
+
+Keep the `auth` middleware (or a stricter one): it stops anonymous uploads, and private folders need a signed-in user.
+
+Then use the new address in your editor settings, with the `type` parameter:
+
+```js
+CKEDITOR.replace('editor', {
+  filebrowserImageBrowseUrl: '/media?type=Images',
+  filebrowserBrowseUrl: '/media?type=Files'
+});
+```
 
 ## Views
 
-Publish views:
+Publish the views:
 
 ```bash
 php artisan vendor:publish --tag=lfm_view
 ```
 
-Edit views in `/resources/views/vendor/laravel-filemanager`.
+Then edit them in `resources/views/vendor/laravel-filemanager`. Published views are not updated when you update the package, so publish only the views you change.
 
 ## Translations
 
-Publish translations:
+Publish the translations:
 
 ```bash
 php artisan vendor:publish --tag=lfm_lang
 ```
 
-1. Copy `/resources/lang/vendor/laravel-filemanager/en` to `/resources/lang/vendor/laravel-filemanager/<LANGUAGE>`.
-1. Edit translations as you please.
+They are copied to `lang/vendor/laravel-filemanager` (on Laravel 8 and older: `resources/lang/vendor/laravel-filemanager`).
+
+* To change a text, edit it in your language's `lfm.php`.
+* To add a language, copy the `en` folder to a folder named after the language code, for example `sw`, and translate it.
+
+The file manager follows the app's language (`app()->getLocale()`). For `ar`, `fa`, `he` and `ur` it switches to right-to-left layout.

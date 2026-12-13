@@ -190,6 +190,15 @@ class LfmItem
             return false;
         }
 
+        // Only the listed types are decoded to make a thumbnail. Other
+        // images are shown with their own URL.
+        $raster_mimetypes = $this->helper->config('raster_mimetypes');
+        if (is_array($raster_mimetypes) && count($raster_mimetypes) > 0
+            && !in_array($this->mimeType(), $raster_mimetypes, true)
+        ) {
+            return false;
+        }
+
         return true;
     }
 

@@ -24,15 +24,20 @@ class ResizeController extends LfmController
     public function getResize()
     {
         $ratio = 1.0;
-        $image = request('img');
+        $image = $this->requireItemName(request('img'));
 
         if (!$this->lfm->setName($image)->exists()) {
             abort(404);
         }
 
-        $original_image = $this->imageService->decodePath($this->lfm->setName($image)->path('absolute'));
-        $original_width = $original_image->width();
-        $original_height = $original_image->height();
+        // Read the size from the file header: no need to decode the whole image.
+        $dimensions = $this->imageService->dimensionsFromString((string) $this->lfm->setName($image)->get());
+
+        if ($dimensions === null) {
+            abort(415);
+        }
+
+        [$original_width, $original_height] = $dimensions;
 
         $scaled = false;
 
@@ -66,35 +71,50 @@ class ResizeController extends LfmController
 
     public function performResize($overWrite = true)
     {
-        $image_name = request('img');
-        $image_path = $this->lfm->setName(request('img'))->path('absolute');
-        $resize_path = $image_path;
-
-        if (! $overWrite) {
-            $resize_path = $this->lfm->setName($this->suffixedName($image_name, '_resized_' . time()))->path('absolute');
-        }
+        $image_name = $this->requireItemName(request('img'));
 
         if (!$this->lfm->setName($image_name)->exists()) {
             abort(404);
         }
 
-        event(new ImageIsResizing($image_path));
+        $target_name = $overWrite ? $image_name : $this->suffixedName($image_name, '_resized_' . time());
+        $image_path = $this->lfm->setName($image_name)->path('absolute');
+        $target_path = $this->lfm->setName($target_name)->path('absolute');
 
         // Very large sizes would use all the server memory.
         $max = $this->maxImageDimension();
+        $width = $this->clamp(request('dataWidth'), 1, $max);
+        $height = $this->clamp(request('dataHeight'), 1, $max);
 
-        $this->imageService
-            ->decodePath($image_path)
-            ->resize($this->clamp(request('dataWidth'), 1, $max), $this->clamp(request('dataHeight'), 1, $max))
-            ->save($resize_path);
+        if ($response = $this->rejectTooManyPixels($width, $height)) {
+            return $response;
+        }
 
-        event(new ImageWasResized($image_path));
+        $original = $this->lfm->pretty($image_name);
+
+        event(new ImageIsResizing($image_path));
+
+        try {
+            $image = $this->imageService
+                ->read($original->get())
+                ->resize($width, $height);
+        } catch (\RuntimeException $e) {
+            return $this->imageTooLargeResponse();
+        }
+
+        $this->lfm->setName($target_name)->putContents(
+            (string) $this->imageService->encodeByOriginalMediaType($image, $original->mimeType())
+        );
+
+        $this->lfm->thumb(false)->generateThumbnail($target_name);
+
+        event(new ImageWasResized($target_path));
 
         return parent::$success_response;
     }
 
     public function performResizeNew()
     {
-        $this->performResize(false);
+        return $this->performResize(false);
     }
 }

@@ -60,6 +60,8 @@ return [
     'error-other'       => 'حدثت مشكلة: ',
     'error-too-large'   => 'الملف كبير جدا',
     'error-invalid-extension' => 'امتداد الملف غير مسموح به.',
+    'error-image-too-large' => 'الصورة كبيرة جدًا. الحد الأقصى :max ميجابكسل.',
+    'error-move-into-itself' => 'لا يمكن نقل مجلد إلى داخل نفسه.',
 
     'btn-upload'        => 'رفع الملف',
     'btn-uploading'     => 'جاري الرفع...',
