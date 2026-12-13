@@ -1,7 +1,7 @@
 <?php
 
 use Mockery as m;
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use UniSharp\LaravelFilemanager\Exceptions\DuplicateFileNameException;
 use UniSharp\LaravelFilemanager\Exceptions\ExcutableFileException;

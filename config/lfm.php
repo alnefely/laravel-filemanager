@@ -61,8 +61,8 @@ return [
             'startup_view' => 'list',
             'max_size'     => 50000, // size in KB
             'thumb' => true,
-            'thumb_width' => 80,
-            'thumb_height' => 80,
+            'thumb_width' => 200,
+            'thumb_height' => 200,
             'valid_mime'   => [
                 'image/jpeg',
                 'image/pjpeg',
@@ -77,8 +77,8 @@ return [
             'startup_view' => 'grid',
             'max_size'     => 50000, // size in KB
             'thumb' => true,
-            'thumb_width' => 80,
-            'thumb_height' => 80,
+            'thumb_width' => 200,
+            'thumb_height' => 200,
             'valid_mime'   => [
                 'image/jpeg',
                 'image/pjpeg',
@@ -243,7 +243,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | These values override your php.ini settings before uploading files
-    | Set these to false to ingnore and apply your php.ini settings
+    | Set these to false to ignore them and keep your php.ini settings
     |
     | Please note that the 'upload_max_filesize' & 'post_max_size'
     | directives are not supported.

@@ -220,6 +220,21 @@ lfm('lfm2', 'file', { prefix: route_prefix });
 
 The first argument is the id of the button and the second is the type: `image` or `file`.
 
+## Promise helper
+
+`filemanager.js` (published with `--tag=lfm_public`) opens the file manager and gives back the chosen items as a Promise:
+
+```html
+<script src="/vendor/laravel-filemanager/js/filemanager.min.js"></script>
+<script>
+  filemanager('/filemanager?type=Images').then(function (items) {
+    console.log(items.map(function (item) { return item.url; }));
+  });
+</script>
+```
+
+If the user closes the window without choosing, the Promise never resolves.
+
 ## Embed the file manager in a page
 
 ```html
@@ -235,3 +250,11 @@ When a user chooses files, the file manager:
 3. calls `window.SetUrl(items)` on the window that opened it (the stand-alone buttons above).
 
 Each item has `url`, `name`, `thumb_url` (empty for files without a thumbnail), `is_file`, `is_image` and `time`.
+
+## Address parameters
+
+| Parameter | Example | What it does |
+| --- | --- | --- |
+| `type` | `Images`, `Files` | The folder category to open. |
+| `callback` | `myPicker` | Name of the function to call with the chosen items. |
+| `editor`, `field_name`, `CKEditorFuncNum` | | Set by the editors (TinyMCE 5+, TinyMCE 4, CKEditor). |

@@ -1,7 +1,7 @@
 ## Requirements
 
 * PHP 8.1 or newer
-* Laravel 6 to 13
+* Laravel 9 to 13
 * PHP extensions: `fileinfo`, `exif`, and `gd` or `imagick`
 * A login page in your app (the routes use the `auth` middleware)
 
@@ -27,7 +27,6 @@ Sign in and open `/filemanager`.
 Notes:
 
 * If the project has the original `unisharp/laravel-filemanager`, remove it first: `composer remove unisharp/laravel-filemanager`.
-* `dev-master` instead of `^3.0` gives you unreleased changes.
 * Make sure the web server can write to `storage/app/public`.
 
 ## Using your own route group (optional)
@@ -58,4 +57,4 @@ With `enable_demo` on (it follows `APP_DEBUG` when not set), `/filemanager/demo`
 
 * [Integration](integration.md): CKEditor, TinyMCE, Summernote, a form field, JavaScript, iframe.
 * [Config](config.md): every option.
-* [Customization](customization.md): views, translations, colors.
+* [Customization](customization.md): routes, colors, views, translations.

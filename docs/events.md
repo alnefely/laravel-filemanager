@@ -11,6 +11,12 @@ Every change fires an event before it happens (`…Is…ing`) and after (`…Was
 | Folder | `FolderIsCreating`, `FolderWasCreated`, `FolderIsDeleting`, `FolderWasDeleted` | `path()` |
 | Folder | `FolderIsRenaming`, `FolderWasRenamed`, `FolderIsMoving`, `FolderWasMoving` | `oldPath()`, `newPath()` |
 
+Which events fire:
+
+* For every file, both the `File…` and the `Image…` events fire (upload, rename, delete), even for a PDF. If a listener only cares about images, check the extension, for example `in_array(strtolower(pathinfo($event->path(), PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp'])`. (After a delete the file is gone, so its content can't be checked.)
+* Moving a file fires only `FileIsMoving` / `FileWasMoving`. There are no image move events.
+* Crop and resize fire only the `Image…` events.
+
 What the paths look like:
 
 * Every path is absolute, for example `/var/www/app/storage/app/public/photos/1/cat.jpg`. That includes `oldPath()` and `newPath()` for rename and move.
