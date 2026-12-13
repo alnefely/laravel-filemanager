@@ -22,6 +22,7 @@ return [
 
     'title-page'        => 'مدير الملفات',
     'title-panel'       => 'مدير الملفات',
+    'message-selected'  => 'تم تحديد :count',
     'title-upload'      => 'رفع ملف',
     'title-view'        => 'عرض الملف',
     'title-user'        => 'الملفات',

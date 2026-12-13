@@ -22,6 +22,7 @@ return [
 
     'title-page'        => 'File Manager',
     'title-panel'       => 'Laravel FileManager',
+    'message-selected'  => ':count selected',
     'title-upload'      => 'Upload File(s)',
     'title-view'        => 'View File',
     'title-user'        => 'Files',

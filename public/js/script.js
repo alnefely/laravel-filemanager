@@ -38,72 +38,33 @@ function messagesToHtml(messages) {
   return (Array.isArray(messages) ? messages : [messages]).map(escapeHtml).join('<br>');
 }
 
-$.fn.fab = function (options) {
-  var menu = this;
-  menu.addClass('fab-wrapper');
-
-  var toggler = $('<a>')
-    .addClass('fab-button fab-toggle')
-    .append($('<i>').addClass('fas fa-plus'))
-    .click(function () {
-      menu.toggleClass('fab-expand');
-    });
-
-  menu.append(toggler);
-
-  options.buttons.forEach(function (button) {
-    toggler.before(
-      $('<a>').addClass('fab-button fab-action')
-        .attr('data-label', button.label)
-        .attr('id', button.attrs.id)
-        .append($('<i>').addClass(button.icon))
-        .click(function () {
-          menu.removeClass('fab-expand');
-        })
-    );
-  });
-};
-
 $(document).ready(function () {
-  $('#fab').fab({
-    buttons: [
-      {
-        icon: 'fas fa-upload',
-        label: lang['nav-upload'],
-        attrs: {id: 'upload'}
-      },
-      {
-        icon: 'fas fa-folder',
-        label: lang['nav-new'],
-        attrs: {id: 'add-folder'}
-      }
-    ]
-  });
-
-  actions.reverse().forEach(function (action) {
-    $('#nav-buttons > ul').prepend(
-      $('<li>').addClass('nav-item').append(
-        $('<a>').addClass('nav-link d-none')
-          .attr('data-action', action.name)
-          .attr('data-multiple', action.multiple)
-          .append($('<i>').addClass('fas fa-fw fa-' + action.icon))
-          .append($('<span>').text(action.label))
-      )
+  // Actions for selected items live in the selection tray at the bottom.
+  actions.forEach(function (action) {
+    $('#selection-actions').append(
+      $('<button type="button">').addClass('lfm-tray-btn d-none')
+        .toggleClass('lfm-tray-btn-danger', action.name === 'trash')
+        .attr('data-action', action.name)
+        .attr('data-multiple', action.multiple)
+        .append($('<i aria-hidden="true">').addClass('fas fa-' + action.icon))
+        .append($('<span>').text(action.label))
     );
   });
 
   sortings.forEach(function (sort) {
     $('#nav-buttons .dropdown-menu').append(
-      $('<a>').addClass('dropdown-item').attr('data-sortby', sort.by)
+      $('<button type="button">').addClass('dropdown-item').attr('data-sortby', sort.by)
         .append($('<i>').addClass('fas fa-fw fa-' + sort.icon))
         .append($('<span>').text(sort.label))
         .click(function() {
           sort_type = sort.by;
+          updateSortMenu();
           loadItems();
         })
     );
   });
 
+  updateSortMenu();
   loadFolders();
   performLfmRequest('errors')
     .done(function (response) {
@@ -143,19 +104,28 @@ $('#to-previous').click(function () {
 
 function toggleMobileTree(should_display) {
   if (should_display === undefined) {
-    should_display = !$('#tree').hasClass('in');
+    should_display = !$('body').hasClass('lfm-tree-open');
   }
-  $('#tree').toggleClass('in', should_display);
+  $('body').toggleClass('lfm-tree-open', should_display);
+}
+
+$('#tree-backdrop').click(function () {
+  toggleMobileTree(false);
+});
+
+function updateSortMenu() {
+  $('#nav-buttons [data-sortby]').each(function () {
+    var active = $(this).attr('data-sortby') === sort_type;
+    $(this).toggleClass('active', active).attr('aria-current', active ? 'true' : null);
+  });
 }
 
 $('#show_tree').click(function (e) {
   toggleMobileTree();
 });
 
-$('#main').click(function (e) {
-  if ($('#tree').hasClass('in')) {
-    toggleMobileTree(false);
-  }
+$(document).on('click', '[data-open-upload]', function () {
+  $('#uploadModal').modal('show');
 });
 
 $(document).on('click', '#add-folder', function () {
@@ -176,7 +146,8 @@ $(document).on('click', '#keyword-button', function() {
 });
 
 $(document).on('click', '#keyword-reset-button', function() {
-  $('#keyword').val("");
+  $('#keyword').val('').trigger('focus');
+  $('.lfm-search').removeClass('has-value');
   loadItems();
 });
 
@@ -191,12 +162,14 @@ $(document).on('keydown', '#keyword', function(e) {
     e.stopPropagation();
     clearTimeout(search_timer);
     $(this).val('');
+    $('.lfm-search').removeClass('has-value');
     loadItems();
   }
 });
 
 // Search while typing, but wait until the user pauses to avoid a request per key.
 $(document).on('input', '#keyword', function() {
+  $('.lfm-search').toggleClass('has-value', $(this).val() !== '');
   clearTimeout(search_timer);
   search_timer = setTimeout(function () {
     loadItems();
@@ -288,7 +261,10 @@ function toggleActions() {
   $('[data-action=openfolder]').toggleClass('d-none', !one_selected || only_file);
   $('#cancel_selection').toggleClass('d-none', selected.length === 0);
   $('#actions').toggleClass('d-none', selected.length === 0);
-  $('#fab').toggleClass('shifted-up', selected.length !== 0);
+  $('body').toggleClass('lfm-has-selection', selected.length !== 0);
+  $('#selection-count').text(selected.length
+    ? (lang['message-selected'] || ':count').replace(':count', selected.length)
+    : '');
 }
 
 // ======================
@@ -390,9 +366,9 @@ var refreshFoldersAndItems = function (data) {
 };
 
 var hideNavAndShowEditor = function (data) {
-  $('#nav-buttons > ul').addClass('d-none');
-  $('#content').html(data);
-  $('#pagination').removeClass('preserve_actions_space')
+  $('body').addClass('lfm-editing');
+  $('#content').html(data).removeAttr('class').addClass('lfm-editor');
+  $('#pagination').html('');
   clearSelected();
 }
 
@@ -487,6 +463,11 @@ function createPagination(paginationSetting) {
   var pageRange = 5;
   var totalPage = Math.ceil(paginationSetting.total / paginationSetting.per_page);
 
+  // One page needs no page links.
+  if (totalPage <= 1) {
+    return;
+  }
+
   var rangeStart = currentPage - pageRange;
   var rangeEnd = currentPage + pageRange;
 
@@ -542,11 +523,13 @@ function loadItems(page) {
         thumb_observer.disconnect();
       }
       $('#content').html('').removeAttr('class');
+      $('[data-display]').each(function () {
+        $(this).attr('aria-pressed', $(this).attr('data-display') === response.display ? 'true' : 'false');
+      });
       $('#pagination').html('').removeAttr('class');
 
       if (hasItems) {
         $('#content').addClass(response.display);
-        $('#pagination').addClass('preserve_actions_space');
 
         items.forEach(function (item, index) {
           var template = $('#item-template').clone()
@@ -574,6 +557,8 @@ function loadItems(page) {
 
           if (item.thumb_url) {
             var image = $('<div>').attr('data-thumb', item.thumb_url);
+          } else if (!item.is_file) {
+            var image = $('<i aria-hidden="true">').addClass('fas fa-folder lfm-folder-glyph');
           } else {
             var icon = $('<div>').addClass('ico');
             var image = $('<div>').addClass('mime-icon ico-' + item.icon).append(icon);
@@ -581,7 +566,8 @@ function loadItems(page) {
 
           template.find('.square').append(image);
           template.find('.item_name').text(item.name);
-          template.find('time').text(item.time ? (new Date(item.time * 1000)).toLocaleString() : '');
+          template.attr('title', item.name);
+          template.find('time').text(item.time ? formatTime(item.time) : '');
 
           $('#content').append(template);
 
@@ -607,7 +593,7 @@ function loadItems(page) {
         });
       }
 
-      $('#nav-buttons > ul').removeClass('d-none');
+      $('body').removeClass('lfm-editing');
 
       $('#working_dir').val(working_dir);
       var breadcrumbs = [];
@@ -641,11 +627,20 @@ function loadItems(page) {
       });
 
       var atRootFolder = getPreviousDir() == '';
-      $('#to-previous').toggleClass('d-none invisible-lg', atRootFolder);
-      $('#show_tree').toggleClass('d-none', !atRootFolder).toggleClass('d-block', atRootFolder);
+      $('#to-previous').toggleClass('d-none', atRootFolder);
       setOpenFolders();
       toggleActions();
     });
+}
+
+// Dates follow the page language (e.g. Arabic dates on an Arabic page).
+function formatTime(timestamp) {
+  var date = new Date(timestamp * 1000);
+  try {
+    return date.toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  } catch (e) {
+    return date.toLocaleString();
+  }
 }
 
 function openItem(item) {
