@@ -1,5 +1,14 @@
 (function( $ ){
 
+  // Centered, and large enough to show the folders and every action.
+  function windowFeatures() {
+    var width = Math.min(1200, Math.round(window.screen.availWidth * 0.9));
+    var height = Math.min(800, Math.round(window.screen.availHeight * 0.85));
+    var left = (window.screen.availLeft || 0) + Math.round((window.screen.availWidth - width) / 2);
+    var top = (window.screen.availTop || 0) + Math.round((window.screen.availHeight - height) / 2);
+    return 'width=' + width + ',height=' + height + ',left=' + left + ',top=' + top;
+  }
+
   $.fn.filemanager = function(type, options) {
     type = type || 'file';
 
@@ -7,7 +16,7 @@
       var route_prefix = (options && options.prefix) ? options.prefix : '/filemanager';
       var target_input = $('#' + $(this).data('input'));
       var target_preview = $('#' + $(this).data('preview'));
-      window.open(route_prefix + '?type=' + type, 'FileManager', 'width=900,height=600');
+      window.open(route_prefix + '?type=' + type, 'FileManager', (options && options.features) || windowFeatures());
       window.SetUrl = function (items) {
         var file_path = items.map(function (item) {
           return item.url;

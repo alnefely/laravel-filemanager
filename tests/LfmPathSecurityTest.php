@@ -125,6 +125,29 @@ class LfmPathSecurityTest extends TestCase
         $this->assertFalse($helper->isWorkingDirAllowed('/2'));
     }
 
+    public function testUserWithoutPrivateFolderUsesOnlyTheSharedFolder()
+    {
+        foreach (['', ' ', null, 'a/b', '..', 'shares'] as $slug) {
+            $helper = $this->helper($slug);
+
+            $this->assertFalse($helper->allowFolderType('user'));
+            $this->assertTrue($helper->allowFolderType('share'));
+            $this->assertSame('/shares', $helper->getRootFolder());
+            $this->assertTrue($helper->isWorkingDirAllowed('/shares/docs'));
+            $this->assertFalse($helper->isWorkingDirAllowed('/'));
+            $this->assertFalse($helper->isWorkingDirAllowed('/1'));
+        }
+    }
+
+    public function testUserWithoutPrivateFolderGetsNothingWhenSharedIsOff()
+    {
+        $helper = $this->helper('', ['allow_shared_folder' => false]);
+
+        $this->assertFalse($helper->usesSharedFolderOnly());
+        $this->assertFalse($helper->allowFolderType('share'));
+        $this->assertFalse($helper->isWorkingDirAllowed('/shares'));
+    }
+
     public function testRenameExtensionRules()
     {
         foreach (['php', 'PHP', 'php7', 'phtml', 'phar', 'pht', 'html', 'htm', 'xhtml', 'shtml', 'htaccess', 'ini', '', 'p-p'] as $extension) {

@@ -1,5 +1,28 @@
 # Changelog
 
+## v3.0.3
+
+A clearer, more modern interface that works in small windows. Update with `composer update alnefely/laravel-filemanager`, then run `php artisan vendor:publish --tag=lfm_public --force` for the larger picker window. If you published the views, publish them again to get the new layout.
+
+### Interface
+- "Upload" and "New folder" are large, labelled buttons above the files in every window size. Before, small windows showed only a small upload icon and hid "New folder" in a menu.
+- The folder list stays on screen from 768px wide (it was 992px), so it shows in the usual 900×600 picker window.
+- Every action for a selected file (rename, move, crop, delete...) is always visible with its name. Before, the last ones were faded out or had to be scrolled to.
+- The selection bar no longer covers the file you just selected.
+- Crop and resize fit the window, with the save buttons always in view.
+- The picker opens in a larger, centered window (up to 1200×800). `$('#lfm').filemanager('image', {features: '...'})` sets your own window features.
+- New look: one blue for main actions and selection, amber folders, card-style files, and dates in their own column in the list.
+- Ctrl/Cmd + click adds a file to the selection.
+- Clearer wording in English and Arabic, and a title on the move dialog.
+
+### Fixes
+- A user without a private folder (for example, signed in with another guard) goes straight to the shared folder when it is allowed, instead of being refused. They can open only the shared folder. With `allow_shared_folder` off they are still refused.
+- With only the shared folder on, the top level (`/`) opens the shared folder directly.
+- Crop works when pictures are on another domain, such as S3 or a CDN.
+
+### Requirements
+- PHP 8.2 or newer.
+
 ## v3.0.2
 
 Fixes from a second full review. Update with `composer update alnefely/laravel-filemanager`.

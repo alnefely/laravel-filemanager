@@ -201,7 +201,7 @@ When several files are chosen, their URLs are joined with commas and a preview i
 
 ```js
 function openFilemanager(type, onPick) {
-  window.open('/filemanager?type=' + type, 'FileManager', 'width=900,height=600');
+  window.open('/filemanager?type=' + type, 'FileManager', 'width=1200,height=800');
   window.SetUrl = function (items) {      // called when the user confirms
     onPick(items);                        // items: [{ url, name, thumb_url, ... }]
   };
@@ -281,7 +281,7 @@ All options live in `config/lfm.php`. If your published file is missing a key, t
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `allow_private_folder` | `true` | Give each user a private folder. |
+| `allow_private_folder` | `true` | Give each user a private folder. A user without one goes straight to the shared folder, if it is allowed. |
 | `private_folder_name` | `ConfigHandler::class` | Class whose `userField()` returns the private folder name (user id by default). |
 | `allow_shared_folder` | `true` | Show a shared folder for all users. |
 | `shared_folder_name` | `'shares'` | Name of the shared folder. |
@@ -407,12 +407,13 @@ Colors are CSS variables defined in the package's `public/css/lfm.css`. That fil
 
 ```css
 :root {
-  --lfm-surface: #E9EDF1;   /* page background */
+  --lfm-surface: #F3F5F8;   /* page background */
   --lfm-paper:   #FFFFFF;   /* panels and cards */
-  --lfm-ink:     #1E2A36;   /* main text, primary buttons */
-  --lfm-slate:   #5D6B79;   /* secondary text */
-  --lfm-rule:    #D3DAE1;   /* borders */
-  --lfm-marker:  #F2A007;   /* selection and confirm */
+  --lfm-ink:     #1B2430;   /* main text */
+  --lfm-slate:   #586576;   /* secondary text */
+  --lfm-rule:    #DFE4EA;   /* borders */
+  --lfm-accent:  #2457D6;   /* main buttons, selection, focus */
+  --lfm-marker:  #F2A007;   /* warnings and crop handles */
   --lfm-danger:  #B8402D;   /* delete */
 }
 ```

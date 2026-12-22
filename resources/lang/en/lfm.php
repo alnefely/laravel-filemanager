@@ -7,8 +7,8 @@ return [
     'nav-thumbnails'    => 'Thumbnails',
     'nav-list'          => 'List',
     'nav-sort'          => 'Sort',
-    'nav-sort-alphabetic'=> 'Sort By Alphabets',
-    'nav-sort-time'     => 'Sort By Time',
+    'nav-sort-alphabetic'=> 'Sort by name',
+    'nav-sort-time'     => 'Sort by date',
 
     'menu-rename'       => 'Rename',
     'menu-delete'       => 'Delete',
@@ -77,7 +77,7 @@ return [
     'btn-search'        => 'Search',
     'btn-reset'         => 'Reset',
 
-    'placeholder-keyword' => 'Keyword',
+    'placeholder-keyword' => 'Search by name',
 
     'resize-ratio'      => 'Ratio:',
     'resize-scaled'     => 'Image scaled:',

@@ -124,7 +124,7 @@
         var target_input = document.getElementById(button.getAttribute('data-input'));
         var target_preview = document.getElementById(button.getAttribute('data-preview'));
 
-        window.open(prefix + '?type=' + (type || 'file'), 'FileManager', 'width=900,height=600');
+        window.open(prefix + '?type=' + (type || 'file'), 'FileManager', 'width=1200,height=800');
 
         window.SetUrl = function (items) {
           target_input.value = items.map(function (item) { return item.url; }).join(',');
@@ -153,7 +153,7 @@
   <script>
     $(function () {
       function openFilemanager(type, cb) {
-        window.open(route_prefix + '?type=' + type, 'FileManager', 'width=900,height=600');
+        window.open(route_prefix + '?type=' + type, 'FileManager', 'width=1200,height=800');
         window.SetUrl = cb;
       }
 

@@ -115,7 +115,7 @@ Summernote needs jQuery. This example uses the Bootstrap 5 build of Summernote:
     function lfm(options, cb) {
       var route_prefix = (options && options.prefix) ? options.prefix : '/filemanager';
       var type = (options && options.type) || 'file';
-      window.open(route_prefix + '?type=' + type, 'FileManager', 'width=900,height=600');
+      window.open(route_prefix + '?type=' + type, 'FileManager', 'width=1200,height=800');
       window.SetUrl = cb;
     }
 
@@ -193,7 +193,7 @@ function lfm(id, type, options) {
     var target_input = document.getElementById(button.getAttribute('data-input'));
     var target_preview = document.getElementById(button.getAttribute('data-preview'));
 
-    window.open(route_prefix + '?type=' + (type || 'file'), 'FileManager', 'width=900,height=600');
+    window.open(route_prefix + '?type=' + (type || 'file'), 'FileManager', 'width=1200,height=800');
 
     window.SetUrl = function (items) {
       target_input.value = items.map(function (item) { return item.url; }).join(',');

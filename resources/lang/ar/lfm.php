@@ -3,7 +3,7 @@
 return [
     'nav-back'          => 'الخلف',
     'nav-new'           => 'مجلد جديد',
-    'nav-upload'        => 'رفع',
+    'nav-upload'        => 'رفع ملفات',
     'nav-thumbnails'    => 'مصغرات',
     'nav-list'          => 'قائمة',
     'nav-sort'          => 'ترتيب',
@@ -65,11 +65,11 @@ return [
 
     'btn-upload'        => 'رفع الملف',
     'btn-uploading'     => 'جاري الرفع...',
-    'btn-close'         => 'اغلاق',
+    'btn-close'         => 'إغلاق',
     'btn-crop'          => 'قص',
     'btn-copy-crop'     => 'نسخ وقص',
     'btn-crop-free'     => 'حر',
-    'btn-cancel'        => 'الغاء',
+    'btn-cancel'        => 'إلغاء',
     'btn-confirm'       => 'تأكيد',
     'btn-resize'        => 'تغيير الحجم',
     'btn-resize-copy'   => 'نسخ وتغيير الحجم',
@@ -77,7 +77,7 @@ return [
     'btn-search'        => 'بحث',
     'btn-reset'         => 'إعادة تعيين',
 
-    'placeholder-keyword' => 'كلمة مفتاحية',
+    'placeholder-keyword' => 'بحث بالاسم',
 
     'resize-ratio'      => 'النسبة:',
     'resize-scaled'     => 'تم تغيير حجم الصورة:',

@@ -203,7 +203,7 @@ Route::group(['prefix' => 'media', 'middleware' => ['web', 'auth']], function ()
 
 ```js
 function openFilemanager(type, onPick) {
-  window.open('/filemanager?type=' + type, 'FileManager', 'width=900,height=600');
+  window.open('/filemanager?type=' + type, 'FileManager', 'width=1200,height=800');
   window.SetUrl = function (items) {      // بتتنفذ لما المستخدم يضغط تأكيد
     onPick(items);                        // items: [{ url, name, thumb_url, ... }]
   };
@@ -283,7 +283,7 @@ openFilemanager('Images', function (items) {
 
 | المفتاح | الافتراضي | المعنى |
 | --- | --- | --- |
-| `allow_private_folder` | `true` | مجلد خاص لكل مستخدم. |
+| `allow_private_folder` | `true` | مجلد خاص لكل مستخدم. اللي ملوش مجلد خاص بيفتح على المجلد المشترك على طول لو كان مسموح. |
 | `private_folder_name` | `ConfigHandler::class` | الكلاس اللي الدالة `userField()` فيه بترجع اسم المجلد الخاص (رقم المستخدم افتراضيًا). |
 | `allow_shared_folder` | `true` | إظهار مجلد مشترك للجميع. |
 | `shared_folder_name` | `'shares'` | اسم المجلد المشترك. |
@@ -409,12 +409,13 @@ Event::listen(function (ImageWasUploaded $event) {
 
 ```css
 :root {
-  --lfm-surface: #E9EDF1;   /* خلفية الصفحة */
+  --lfm-surface: #F3F5F8;   /* خلفية الصفحة */
   --lfm-paper:   #FFFFFF;   /* اللوحات والكروت */
-  --lfm-ink:     #1E2A36;   /* النص الأساسي والزرار الرئيسي */
-  --lfm-slate:   #5D6B79;   /* النص الثانوي */
-  --lfm-rule:    #D3DAE1;   /* الحدود */
-  --lfm-marker:  #F2A007;   /* التحديد وزرار التأكيد */
+  --lfm-ink:     #1B2430;   /* النص الأساسي */
+  --lfm-slate:   #586576;   /* النص الثانوي */
+  --lfm-rule:    #DFE4EA;   /* الحدود */
+  --lfm-accent:  #2457D6;   /* الزرار الرئيسي والتحديد */
+  --lfm-marker:  #F2A007;   /* التنبيهات ومقابض القص */
   --lfm-danger:  #B8402D;   /* الحذف */
 }
 ```
