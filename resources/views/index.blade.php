@@ -34,14 +34,10 @@
 <body>
   <div class="lfm-app">
     <aside class="lfm-sidebar" id="sidebar" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}">
-      <div class="lfm-sidebar-actions">
-        <button type="button" class="btn btn-primary lfm-btn-block" id="upload">
-          <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
-          <span>{{ trans('laravel-filemanager::lfm.nav-upload') }}</span>
-        </button>
-        <button type="button" class="btn btn-secondary lfm-btn-block" id="add-folder">
-          <i class="fas fa-folder-plus" aria-hidden="true"></i>
-          <span>{{ trans('laravel-filemanager::lfm.nav-new') }}</span>
+      <div class="lfm-sidebar-head">
+        <span class="lfm-sidebar-title">{{ trans('laravel-filemanager::lfm.title-page') }}</span>
+        <button type="button" class="lfm-icon-btn lfm-drawer-only" id="close_tree" aria-label="{{ trans('laravel-filemanager::lfm.btn-close') }}" title="{{ trans('laravel-filemanager::lfm.btn-close') }}">
+          <i class="fas fa-times" aria-hidden="true"></i>
         </button>
       </div>
       <nav id="tree" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}"></nav>
@@ -49,7 +45,7 @@
     <div class="lfm-backdrop" id="tree-backdrop" aria-hidden="true"></div>
 
     <header class="lfm-topbar" id="nav">
-      <button type="button" class="lfm-icon-btn d-lg-none" id="show_tree" aria-controls="sidebar" aria-expanded="false" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}">
+      <button type="button" class="lfm-icon-btn lfm-drawer-only" id="show_tree" aria-controls="sidebar" aria-expanded="false" aria-label="{{ trans('laravel-filemanager::lfm.title-panel') }}">
         <i class="fas fa-bars" aria-hidden="true"></i>
       </button>
       <button type="button" class="lfm-icon-btn d-none" id="to-previous" aria-label="{{ trans('laravel-filemanager::lfm.nav-back') }}" title="{{ trans('laravel-filemanager::lfm.nav-back') }}">
@@ -57,54 +53,62 @@
       </button>
 
       <div class="lfm-location">
-        <nav aria-label="breadcrumb" class="d-none d-lg-block" id="breadcrumbs">
+        <nav aria-label="breadcrumb" id="breadcrumbs">
           <ol class="breadcrumb"></ol>
         </nav>
-        <span class="d-lg-none" id="current_folder"></span>
+        <span id="current_folder"></span>
       </div>
 
       <span class="lfm-spinner" id="loading" role="status" aria-label="Loading"></span>
 
-      <button type="button" class="lfm-icon-btn d-lg-none" data-open-upload aria-label="{{ trans('laravel-filemanager::lfm.nav-upload') }}" title="{{ trans('laravel-filemanager::lfm.nav-upload') }}">
-        <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
-      </button>
-
-      <div class="lfm-tools" id="nav-buttons">
-        <div class="lfm-search" role="search">
-          <i class="fas fa-search" aria-hidden="true"></i>
-          <input type="search" name="keyword" id="keyword" autocomplete="off" aria-label="{{ trans('laravel-filemanager::lfm.placeholder-keyword') }}" placeholder="{{ trans('laravel-filemanager::lfm.placeholder-keyword') }}">
-          <button type="button" class="lfm-search-clear" id="keyword-reset-button" aria-label="{{ trans('laravel-filemanager::lfm.btn-reset') }}" title="{{ trans('laravel-filemanager::lfm.btn-reset') }}">
-            <i class="fas fa-times" aria-hidden="true"></i>
-          </button>
-        </div>
-
-        <div class="lfm-segmented" role="group" aria-label="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }} / {{ trans('laravel-filemanager::lfm.nav-list') }}">
-          <button type="button" data-display="grid" aria-pressed="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }}" title="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }}">
-            <i class="fas fa-th-large" aria-hidden="true"></i>
-          </button>
-          <button type="button" data-display="list" aria-pressed="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-list') }}" title="{{ trans('laravel-filemanager::lfm.nav-list') }}">
-            <i class="fas fa-list-ul" aria-hidden="true"></i>
-          </button>
-        </div>
-
-        <div class="dropdown">
-          <button type="button" class="lfm-icon-btn" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-sort') }}" title="{{ trans('laravel-filemanager::lfm.nav-sort') }}">
-            <i class="fas fa-sort-amount-down" aria-hidden="true"></i>
-          </button>
-          <div class="dropdown-menu dropdown-menu-end"></div>
-        </div>
+      <div class="lfm-search" role="search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="search" name="keyword" id="keyword" autocomplete="off" aria-label="{{ trans('laravel-filemanager::lfm.placeholder-keyword') }}" placeholder="{{ trans('laravel-filemanager::lfm.placeholder-keyword') }}">
+        <button type="button" class="lfm-search-clear" id="keyword-reset-button" aria-label="{{ trans('laravel-filemanager::lfm.btn-reset') }}" title="{{ trans('laravel-filemanager::lfm.btn-reset') }}">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
       </div>
     </header>
 
     <main class="lfm-main" id="main">
       <div id="alerts"></div>
 
-      <div class="lfm-content-head">
-        <label class="lfm-switch multiple-selection-toggle-label">
-          <input type="checkbox" id="multiple-selection-toggle">
-          <span class="lfm-switch-track" aria-hidden="true"></span>
-          <span>{{ trans('laravel-filemanager::lfm.menu-multiple') }}</span>
-        </label>
+      <div class="lfm-toolbar">
+        <div class="lfm-toolbar-main">
+          <button type="button" class="btn btn-primary" id="upload">
+            <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+            <span>{{ trans('laravel-filemanager::lfm.nav-upload') }}</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="add-folder">
+            <i class="fas fa-folder-plus" aria-hidden="true"></i>
+            <span>{{ trans('laravel-filemanager::lfm.nav-new') }}</span>
+          </button>
+        </div>
+
+        <div class="lfm-tools" id="nav-buttons">
+          <label class="lfm-switch multiple-selection-toggle-label">
+            <input type="checkbox" id="multiple-selection-toggle">
+            <span class="lfm-switch-track" aria-hidden="true"></span>
+            <span>{{ trans('laravel-filemanager::lfm.menu-multiple') }}</span>
+          </label>
+
+          <div class="lfm-segmented" role="group" aria-label="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }} / {{ trans('laravel-filemanager::lfm.nav-list') }}">
+            <button type="button" data-display="grid" aria-pressed="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }}" title="{{ trans('laravel-filemanager::lfm.nav-thumbnails') }}">
+              <i class="fas fa-th-large" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-display="list" aria-pressed="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-list') }}" title="{{ trans('laravel-filemanager::lfm.nav-list') }}">
+              <i class="fas fa-list-ul" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="dropdown">
+            <button type="button" class="lfm-sort-btn" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ trans('laravel-filemanager::lfm.nav-sort') }}" title="{{ trans('laravel-filemanager::lfm.nav-sort') }}">
+              <i class="fas fa-sort-amount-down" aria-hidden="true"></i>
+              <span class="lfm-sort-label"></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end"></div>
+          </div>
+        </div>
       </div>
 
       <div id="empty" class="d-none">

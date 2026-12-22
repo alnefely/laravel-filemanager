@@ -201,14 +201,27 @@ $(document).on('hidden.bs.modal', '.modal', function () {
   }
 });
 
-$('#tree-backdrop').click(function () {
+$('#tree-backdrop, #close_tree').click(function () {
   toggleMobileTree(false);
 });
+
+// The folders stay on screen in a wide window: a drawer left open would keep
+// holding the keyboard.
+if (window.matchMedia) {
+  $(window).on('resize', function () {
+    if ($('body').hasClass('lfm-tree-open') && window.matchMedia('(min-width: 768px)').matches) {
+      toggleMobileTree(false);
+    }
+  });
+}
 
 function updateSortMenu() {
   $('#nav-buttons [data-sortby]').each(function () {
     var active = $(this).attr('data-sortby') === sort_type;
     $(this).toggleClass('active', active).attr('aria-current', active ? 'true' : null);
+    if (active) {
+      $('.lfm-sort-label').text($(this).text());
+    }
   });
 }
 
@@ -297,7 +310,9 @@ function toggleSelected (e) {
     return;
   }
 
-  if (!multi_selection_enabled) {
+  // Ctrl/Cmd + click adds to the selection, as in a desktop file browser.
+  var add_to_selection = (e.ctrlKey || e.metaKey) && !usingWysiwygEditor();
+  if (!multi_selection_enabled && !add_to_selection) {
     selected = [];
   }
 
@@ -365,6 +380,24 @@ function toggleActions() {
   $('#selection-count').text(selected.length
     ? (lang['message-selected'] || ':count').replace(':count', selected.length)
     : '');
+  makeRoomForTray();
+}
+
+// The tray covers the bottom of the page: leave space for it under the files,
+// and keep the item that was just selected in view.
+function makeRoomForTray() {
+  if (!selected.length) return;
+
+  // Measured without its position on screen: the tray may still be sliding in.
+  var tray = $('#actions')[0];
+  var tray_top = window.innerHeight - tray.offsetHeight - (parseFloat(getComputedStyle(tray).bottom) || 0);
+  document.documentElement.style.setProperty('--lfm-tray-height', tray.offsetHeight + 'px');
+
+  var item = $('#content > [data-id=' + selected[selected.length - 1] + ']')[0];
+  var hidden = item ? item.getBoundingClientRect().bottom + 12 - tray_top : 0;
+  if (hidden > 0) {
+    window.scrollBy(0, hidden);
+  }
 }
 
 // ======================
@@ -484,6 +517,7 @@ var hideNavAndShowEditor = function (data) {
   $('#content').html(data).removeAttr('class').addClass('lfm-editor');
   $('#pagination').html('');
   clearSelected();
+  window.scrollTo(0, 0);
 }
 
 function loadFolders() {

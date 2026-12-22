@@ -52,10 +52,14 @@ class LfmTest extends TestCase
     public function testAllowFolderType()
     {
         $config = m::mock(Config::class);
-        $config->shouldReceive('get')->with('lfm.allow_private_folder')->once()->andReturn(true);
-        $config->shouldReceive('get')->with('lfm.allow_private_folder')->once()->andReturn(false);
-        $config->shouldReceive('get')->with('lfm.allow_private_folder')->once()->andReturn(true);
-        $config->shouldReceive('get')->with('lfm.allow_shared_folder')->once()->andReturn(false);
+        $private = true;
+        $shared = false;
+        $config->shouldReceive('get')->with('lfm.allow_private_folder')->andReturnUsing(function () use (&$private) {
+            return $private;
+        });
+        $config->shouldReceive('get')->with('lfm.allow_shared_folder')->andReturnUsing(function () use (&$shared) {
+            return $shared;
+        });
         $config->shouldReceive('get')->with('lfm.folder_categories')->andReturn([]);
         $config->shouldReceive('has')->andReturn(false);
 
@@ -65,8 +69,12 @@ class LfmTest extends TestCase
         $lfm = new Lfm($config, $request);
 
         $this->assertTrue($lfm->allowFolderType('user'));
-        $this->assertTrue($lfm->allowFolderType('shared'));
         $this->assertFalse($lfm->allowFolderType('shared'));
+
+        // The shared folder can't be off when it is the only one.
+        $private = false;
+        $this->assertFalse($lfm->allowFolderType('user'));
+        $this->assertTrue($lfm->allowFolderType('shared'));
     }
 
     public function testGetCategoryName()

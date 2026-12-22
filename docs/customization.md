@@ -43,12 +43,13 @@ To change them, publish the views (below) and add a `<style>` block right after 
 ```html
 <style>
   :root {
-    --lfm-surface: #E9EDF1;   /* page background */
+    --lfm-surface: #F3F5F8;   /* page background */
     --lfm-paper:   #FFFFFF;   /* panels and cards */
-    --lfm-ink:     #1E2A36;   /* main text, primary buttons */
-    --lfm-slate:   #5D6B79;   /* secondary text */
-    --lfm-rule:    #D3DAE1;   /* borders */
-    --lfm-marker:  #F2A007;   /* selection and confirm */
+    --lfm-ink:     #1B2430;   /* main text */
+    --lfm-slate:   #586576;   /* secondary text */
+    --lfm-rule:    #DFE4EA;   /* borders */
+    --lfm-accent:  #2457D6;   /* main buttons, selection, focus */
+    --lfm-marker:  #F2A007;   /* warnings and crop handles */
     --lfm-danger:  #B8402D;   /* delete */
   }
 </style>

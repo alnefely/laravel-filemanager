@@ -88,7 +88,7 @@ class Lfm
     public function allowFolderType($type)
     {
         if ($type == 'user') {
-            return $this->allowMultiUser();
+            return $this->allowMultiUser() && ! $this->usesSharedFolderOnly();
         } else {
             return $this->allowShareFolder();
         }
@@ -152,6 +152,35 @@ class Lfm
     }
 
     /**
+     * Check if the current user has a name that can be used for a private folder.
+     * Without one, "/" would become their private folder: the parent of every
+     * user's folder.
+     *
+     * @return bool
+     */
+    public function hasUsableUserFolder()
+    {
+        $slug = $this->getUserSlug();
+        $slug = is_int($slug) ? (string) $slug : $slug;
+
+        return is_string($slug)
+            && trim($slug) !== ''
+            && $this->isValidItemName($slug)
+            && $slug !== (string) $this->config->get('lfm.shared_folder_name');
+    }
+
+    /**
+     * Private folders are on, but this user has none (e.g. signed in with
+     * another guard): the shared folder, when allowed, is all they can use.
+     *
+     * @return bool
+     */
+    public function usesSharedFolderOnly()
+    {
+        return $this->allowMultiUser() && $this->allowShareFolder() && ! $this->hasUsableUserFolder();
+    }
+
+    /**
      * A file or folder name must be a single path segment:
      * no "/" or "\\", no null byte, and not "." or "..".
      */
@@ -203,14 +232,14 @@ class Lfm
             return false;
         }
 
-        if (!$this->allowFolderType('user')) {
+        if (!$this->allowMultiUser()) {
             return true;
         }
 
         $dir = rtrim($dir, '/');
 
         foreach (['user', 'share'] as $type) {
-            if ($type === 'share' && !$this->allowFolderType('share')) {
+            if (!$this->allowFolderType($type)) {
                 continue;
             }
 

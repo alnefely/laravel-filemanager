@@ -1,9 +1,9 @@
 /*
  * Laravel File Manager
  *
- * Visual idea: a photographer's light table. Files sit as framed slides on a
- * cool surface, and the chosen ones are marked in amber, like a grease pencil
- * on a contact sheet. Amber is reserved for selection and keyboard focus.
+ * One blue leads the page: the main action, the current folder and the
+ * selected files. Everything else stays white, ink and cool grey, and folders
+ * are amber so they stand out from files.
  */
 
 /* Fonts: IBM Plex Sans (Latin) and IBM Plex Sans Arabic. Each file is only
@@ -48,20 +48,24 @@
 /* Tokens */
 
 :root {
-  --lfm-surface: #E9EDF1;   /* the light table */
-  --lfm-paper: #FFFFFF;     /* panels, frames */
-  --lfm-ink: #1E2A36;       /* text, primary actions */
+  --lfm-surface: #F3F5F8;   /* page background */
+  --lfm-paper: #FFFFFF;     /* panels, cards */
+  --lfm-ink: #1B2430;       /* text */
   --lfm-ink-hover: #2E3E4E;
-  --lfm-slate: #5D6B79;     /* secondary text, icons */
-  --lfm-rule: #D3DAE1;      /* borders */
-  --lfm-marker: #F2A007;    /* selection */
-  --lfm-focus: #1E2A36;     /* keyboard focus ring (amber is too faint on white) */
+  --lfm-slate: #586576;     /* secondary text, icons */
+  --lfm-rule: #DFE4EA;      /* dividers */
+  --lfm-line: #B8C2CE;      /* borders of buttons and fields */
+  --lfm-accent: #2457D6;    /* main action, current folder, selection, focus */
+  --lfm-accent-hover: #1B45B0;
+  --lfm-accent-soft: #E8EEFC;
+  --lfm-marker: #F2A007;    /* warnings, crop handles */
   --lfm-marker-soft: #FFF1D1;
+  --lfm-focus: var(--lfm-accent);
   --lfm-danger: #B8402D;
 
-  --lfm-sidebar-width: 264px;
+  --lfm-sidebar-width: 256px;
   --lfm-topbar-height: 60px;
-  --lfm-radius-frame: 4px;
+  --lfm-radius-frame: 8px;
   --lfm-radius-control: 8px;
   --lfm-radius-panel: 14px;
 
@@ -115,13 +119,16 @@ button {
 
 /* App layout
  *
- *  desktop                          mobile
+ *  768px and wider                  phone
  *  +---------+------------------+   +----------------------+
  *  | sidebar | topbar           |   | topbar               |
  *  |         +------------------+   +----------------------+
- *  |         | main             |   | main                 |
+ *  |         | toolbar          |   | toolbar              |
+ *  |         | files            |   | files                |
  *  +---------+------------------+   +----------------------+
- *  selection tray floats at the bottom when items are selected
+ *  The selection tray floats at the bottom when items are selected. The
+ *  window the file manager opens in is often small (900 x 600), so nothing
+ *  is hidden there: every action keeps its name.
  */
 
 .lfm-app {
@@ -163,11 +170,11 @@ button {
 .lfm-main {
   grid-area: main;
   min-width: 0;
-  padding: 16px 24px 32px;
+  padding: 0 24px 32px;
 }
 
 body.lfm-has-selection .lfm-main {
-  padding-bottom: 110px;
+  padding-bottom: calc(var(--lfm-tray-height, 80px) + 40px);
 }
 
 .lfm-backdrop {
@@ -175,6 +182,23 @@ body.lfm-has-selection .lfm-main {
 }
 
 /* Sidebar */
+
+.lfm-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  min-height: var(--lfm-topbar-height);
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--lfm-rule);
+}
+
+.lfm-sidebar-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Kept for published views that still have the buttons in the sidebar */
 
 .lfm-sidebar-actions {
   display: grid;
@@ -218,17 +242,17 @@ body.lfm-has-selection .lfm-main {
 }
 
 #tree .nav-item.active > .nav-link {
-  background: var(--lfm-surface);
+  background: var(--lfm-accent-soft);
+  color: var(--lfm-accent-hover);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--lfm-ink);
-}
-
-[dir="rtl"] #tree .nav-item.active > .nav-link {
-  box-shadow: inset -3px 0 0 var(--lfm-ink);
 }
 
 #tree .nav-item.active > .nav-link > i {
-  color: var(--lfm-ink);
+  color: var(--lfm-accent);
+}
+
+.lfm-icon-btn.lfm-drawer-only {
+  display: none;
 }
 
 /* Top bar */
@@ -324,10 +348,76 @@ body.lfm-has-selection .lfm-main {
   text-overflow: ellipsis;
 }
 
+#current_folder {
+  display: none;
+}
+
 .lfm-tools {
   display: flex;
   align-items: center;
+  gap: 10px;
+}
+
+/* Toolbar: the two main actions first, then how the files are shown */
+
+.lfm-toolbar {
+  position: sticky;
+  top: var(--lfm-topbar-height);
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 -24px 6px;
+  padding: 14px 24px 12px;
+  background: var(--lfm-surface);
+}
+
+.lfm-toolbar-main {
+  display: flex;
+  gap: 10px;
+}
+
+.lfm-toolbar-main .btn {
+  --bs-btn-font-size: 15px;
+  --bs-btn-padding-x: 18px;
+  min-height: 42px;
+  white-space: nowrap;
+}
+
+.lfm-toolbar-main .btn-secondary > i {
+  color: var(--lfm-accent);
+}
+
+.lfm-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--lfm-rule);
+  border-radius: var(--lfm-radius-control);
+  background: var(--lfm-paper);
+  color: var(--lfm-ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.lfm-sort-btn:hover {
+  border-color: var(--lfm-line);
+}
+
+.lfm-sort-label {
+  display: none;
+}
+
+@media screen and (min-width: 1200px) {
+  .lfm-sort-label {
+    display: inline;
+  }
 }
 
 /* Search */
@@ -370,8 +460,8 @@ body.lfm-has-selection .lfm-main {
 .lfm-search input:focus {
   outline: none;
   background: var(--lfm-paper);
-  border-color: var(--lfm-marker);
-  box-shadow: 0 0 0 3px var(--lfm-marker-soft);
+  border-color: var(--lfm-accent);
+  box-shadow: 0 0 0 3px var(--lfm-accent-soft);
 }
 
 .lfm-search-clear {
@@ -403,8 +493,9 @@ body.lfm-has-selection .lfm-main {
 .lfm-segmented {
   display: inline-flex;
   padding: 3px;
+  border: 1px solid var(--lfm-rule);
   border-radius: var(--lfm-radius-control);
-  background: var(--lfm-surface);
+  background: var(--lfm-paper);
 }
 
 .lfm-segmented > button {
@@ -417,10 +508,13 @@ body.lfm-has-selection .lfm-main {
   cursor: pointer;
 }
 
-.lfm-segmented > button[aria-pressed="true"] {
-  background: var(--lfm-paper);
+.lfm-segmented > button:hover {
   color: var(--lfm-ink);
-  box-shadow: 0 1px 2px rgba(30, 42, 54, .18);
+}
+
+.lfm-segmented > button[aria-pressed="true"] {
+  background: var(--lfm-accent-soft);
+  color: var(--lfm-accent);
 }
 
 /* Sort menu */
@@ -489,6 +583,12 @@ body.lfm-has-selection .lfm-main {
 /* Editing (crop / resize) hides the browsing tools */
 
 body.lfm-editing .lfm-tools,
+body.lfm-editing .lfm-main {
+  padding-top: 20px;
+}
+
+body.lfm-editing .lfm-search,
+body.lfm-editing .lfm-toolbar,
 body.lfm-editing .lfm-content-head {
   display: none;
 }
@@ -524,7 +624,7 @@ body.lfm-editing .lfm-content-head {
   width: 34px;
   height: 20px;
   border-radius: 10px;
-  background: var(--lfm-rule);
+  background: var(--lfm-line);
   transition: background-color .15s;
 }
 
@@ -542,7 +642,7 @@ body.lfm-editing .lfm-content-head {
 }
 
 .lfm-switch input:checked + .lfm-switch-track {
-  background: var(--lfm-ink);
+  background: var(--lfm-accent);
 }
 
 .lfm-switch input:checked + .lfm-switch-track::after {
@@ -563,6 +663,7 @@ body.lfm-editing .lfm-content-head {
 }
 
 #alerts .alert {
+  margin: 14px 0 0;
   display: flex;
   gap: 10px;
   align-items: baseline;
@@ -587,7 +688,7 @@ body.lfm-editing .lfm-content-head {
 
 #empty > i {
   font-size: 56px;
-  color: var(--lfm-rule);
+  color: var(--lfm-line);
 }
 
 #empty > p {
@@ -614,15 +715,14 @@ body.lfm-editing .lfm-content-head {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--lfm-paper);
-  border: 1px solid var(--lfm-rule);
+  overflow: hidden;
+  background: var(--lfm-surface);
   border-radius: var(--lfm-radius-frame);
 }
 
 .square > div:not(.mime-icon) {
   width: 100%;
   height: 100%;
-  border-radius: 2px;
   background-color: var(--lfm-surface);
   background-size: cover;
   background-position: center;
@@ -630,40 +730,29 @@ body.lfm-editing .lfm-content-head {
 }
 
 .lfm-folder-glyph {
-  color: #8FA0B1;
+  color: #F0B13A;
 }
 
-#content > a:hover .square {
-  border-color: var(--lfm-slate);
-}
-
-#content > a:focus-visible .square {
+#content > a:focus-visible {
   outline: 2px solid var(--lfm-focus);
-  outline-offset: 3px;
-}
-
-/* The amber mark on a chosen frame */
-
-.square.selected {
-  border-color: var(--lfm-marker);
-  box-shadow: 0 0 0 3px var(--lfm-marker);
+  outline-offset: 2px;
 }
 
 .square.selected::after {
   content: "\f00c";
   position: absolute;
-  top: -10px;
-  inset-inline-end: -10px;
+  top: 6px;
+  inset-inline-end: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border: 2px solid var(--lfm-paper);
   border-radius: 50%;
-  background: var(--lfm-marker);
-  color: var(--lfm-ink);
-  font-family: "Font Awesome 5 Free";
+  background: var(--lfm-accent);
+  color: var(--lfm-paper);
+  font-family: "Font Awesome 6 Free";
   font-weight: 900;
   font-size: 11px;
 }
@@ -690,30 +779,45 @@ time,
   text-align: right;
 }
 
-/* Items: grid (contact sheet) */
+/* Items: grid */
 
 #content.grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 24px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
 }
 
 .grid > a {
   flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--lfm-rule);
+  border-radius: 12px;
+  background: var(--lfm-paper);
+  transition: border-color .12s, box-shadow .12s;
+}
+
+.grid > a:hover {
+  border-color: var(--lfm-line);
+  box-shadow: 0 4px 14px rgba(27, 36, 48, .09);
+}
+
+.grid > a[aria-pressed="true"] {
+  border-color: var(--lfm-accent);
+  background: var(--lfm-accent-soft);
+  box-shadow: 0 0 0 1px var(--lfm-accent);
 }
 
 .grid .square {
   width: 100%;
   aspect-ratio: 1 / 1;
-  padding: 6px;
 }
 
 .grid .lfm-folder-glyph {
-  font-size: 64px;
+  font-size: 60px;
 }
 
 .grid .info {
-  padding: 8px 2px 0;
+  padding: 8px 4px 2px;
   min-width: 0;
 }
 
@@ -728,7 +832,7 @@ time,
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--lfm-rule);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--lfm-paper);
 }
 
@@ -744,25 +848,30 @@ time,
 }
 
 .list > a:hover {
-  background: #F5F7F9;
+  background: var(--lfm-surface);
 }
 
-.list > a:has(.square.selected) {
-  background: var(--lfm-marker-soft);
+.list > a[aria-pressed="true"] {
+  background: var(--lfm-accent-soft);
+}
+
+.list > a:focus-visible {
+  outline-offset: -2px;
 }
 
 .list .square {
-  width: 52px;
-  height: 52px;
-  padding: 3px;
+  width: 48px;
+  height: 48px;
 }
 
 .list .square.selected::after {
-  top: -8px;
-  inset-inline-end: -8px;
-  width: 20px;
-  height: 20px;
-  font-size: 9px;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: rgba(36, 87, 214, .72);
+  font-size: 18px;
 }
 
 .list .lfm-folder-glyph {
@@ -777,6 +886,20 @@ time,
 
 .list .item_name {
   font-size: 15px;
+}
+
+@media screen and (min-width: 768px) {
+  .list .info {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .list time {
+    flex-shrink: 0;
+  }
 }
 
 /* Mime icons inside frames */
@@ -844,7 +967,7 @@ time,
 }
 
 .page-item.active .page-link {
-  background: var(--lfm-ink);
+  background: var(--lfm-accent);
   color: var(--lfm-paper);
 }
 
@@ -908,33 +1031,14 @@ time,
   flex: 1 1 auto;
   gap: 2px;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.lfm-tray-actions::-webkit-scrollbar {
-  display: none;
-}
-
-@media screen and (max-width: 991px) {
-  /* Fade the end edge to show that more actions can be scrolled into view */
-  .lfm-tray-actions {
-    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-    mask-image: linear-gradient(to right, #000 85%, transparent);
-  }
-
-  [dir="rtl"] .lfm-tray-actions {
-    -webkit-mask-image: linear-gradient(to left, #000 85%, transparent);
-    mask-image: linear-gradient(to left, #000 85%, transparent);
-  }
 }
 
 .lfm-tray-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  flex-shrink: 0;
-  height: 40px;
+  height: 44px;
   padding: 0 12px;
   border: 0;
   border-radius: var(--lfm-radius-control);
@@ -968,14 +1072,14 @@ time,
   flex-shrink: 0;
   height: 40px;
   border: 0;
-  background: var(--lfm-marker);
-  color: var(--lfm-ink);
+  background: var(--lfm-accent);
+  color: var(--lfm-paper);
   font-weight: 600;
 }
 
 .lfm-btn-marker:hover {
-  background: #FFB524;
-  color: var(--lfm-ink);
+  background: #3A6BE6;
+  color: var(--lfm-paper);
 }
 
 .lfm-btn-marker.d-none {
@@ -1001,14 +1105,14 @@ time,
 
 .btn-primary {
   --bs-btn-color: var(--lfm-paper);
-  --bs-btn-bg: var(--lfm-ink);
-  --bs-btn-border-color: var(--lfm-ink);
+  --bs-btn-bg: var(--lfm-accent);
+  --bs-btn-border-color: var(--lfm-accent);
   --bs-btn-hover-color: var(--lfm-paper);
-  --bs-btn-hover-bg: var(--lfm-ink-hover);
-  --bs-btn-hover-border-color: var(--lfm-ink-hover);
+  --bs-btn-hover-bg: var(--lfm-accent-hover);
+  --bs-btn-hover-border-color: var(--lfm-accent-hover);
   --bs-btn-active-color: var(--lfm-paper);
-  --bs-btn-active-bg: var(--lfm-ink-hover);
-  --bs-btn-active-border-color: var(--lfm-ink-hover);
+  --bs-btn-active-bg: var(--lfm-accent-hover);
+  --bs-btn-active-border-color: var(--lfm-accent-hover);
   --bs-btn-disabled-color: var(--lfm-paper);
   --bs-btn-disabled-bg: var(--lfm-slate);
   --bs-btn-disabled-border-color: var(--lfm-slate);
@@ -1018,9 +1122,9 @@ time,
 .btn-info {
   --bs-btn-color: var(--lfm-ink);
   --bs-btn-bg: var(--lfm-paper);
-  --bs-btn-border-color: var(--lfm-rule);
+  --bs-btn-border-color: var(--lfm-line);
   --bs-btn-hover-color: var(--lfm-ink);
-  --bs-btn-hover-bg: var(--lfm-paper);
+  --bs-btn-hover-bg: var(--lfm-surface);
   --bs-btn-hover-border-color: var(--lfm-slate);
   --bs-btn-active-color: var(--lfm-paper);
   --bs-btn-active-bg: var(--lfm-ink);
@@ -1066,8 +1170,8 @@ time,
 }
 
 .form-control:focus {
-  border-color: var(--lfm-marker);
-  box-shadow: 0 0 0 3px var(--lfm-marker-soft);
+  border-color: var(--lfm-accent);
+  box-shadow: 0 0 0 3px var(--lfm-accent-soft);
 }
 
 /* Dialogs */
@@ -1131,6 +1235,12 @@ time,
 
 /* Move dialog reuses the tree look */
 
+.lfm-dialog-title {
+  margin: 4px 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
 #notify .nav-pills .nav-link {
   display: flex;
   align-items: center;
@@ -1160,15 +1270,15 @@ time,
 #uploadForm > .dz-default.dz-message {
   margin: 12px 0 0;
   padding: 40px 16px;
-  border: 2px dashed var(--lfm-rule);
+  border: 2px dashed var(--lfm-line);
   border-radius: 12px;
   background: var(--lfm-surface);
   color: var(--lfm-slate);
 }
 
 #uploadForm.dz-drag-hover > .dz-default.dz-message {
-  border-color: var(--lfm-marker);
-  background: var(--lfm-marker-soft);
+  border-color: var(--lfm-accent);
+  background: var(--lfm-accent-soft);
   color: var(--lfm-ink);
 }
 
@@ -1244,6 +1354,9 @@ time,
 .lfm-edit {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
+  /* Fits the window, so the save buttons are always in view */
+  height: calc(100vh - var(--lfm-topbar-height) - 48px);
+  min-height: 420px;
   overflow: hidden;
   border: 1px solid var(--lfm-rule);
   border-radius: var(--lfm-radius-panel);
@@ -1256,7 +1369,7 @@ time,
   align-items: center;
   justify-content: center;
   align-self: stretch;
-  min-height: min(72vh, 680px);
+  min-height: 0;
   padding: 24px;
   overflow: hidden;
   background-color: #2A3541;
@@ -1310,7 +1423,8 @@ time,
   display: flex;
   flex-direction: column;
   gap: 22px;
-  padding: 22px;
+  padding: 22px 22px 0;
+  overflow-y: auto;
   border-inline-start: 1px solid var(--lfm-rule);
   min-width: 0;
 }
@@ -1398,8 +1512,8 @@ time,
 }
 
 .lfm-chip[aria-pressed="true"] {
-  border-color: var(--lfm-ink);
-  background: var(--lfm-ink);
+  border-color: var(--lfm-accent);
+  background: var(--lfm-accent);
   color: var(--lfm-paper);
 }
 
@@ -1473,7 +1587,12 @@ time,
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  margin: auto -22px 0;
+  padding: 14px 22px 16px;
+  border-top: 1px solid var(--lfm-rule);
+  background: var(--lfm-paper);
 }
 
 .lfm-edit-actions .btn {
@@ -1524,14 +1643,42 @@ time,
   inset: -14px;
 }
 
-@media screen and (max-width: 991px) {
+/* Short windows: drop the extra preview, the picture itself shows the result */
+@media screen and (max-height: 760px) {
+  .lfm-crop-preview-wrap {
+    display: none;
+  }
+
+  .lfm-edit-panel {
+    gap: 16px;
+  }
+}
+
+/* Editing takes the whole window until there is room for the folders too */
+@media screen and (max-width: 1199px) {
+  body.lfm-editing .lfm-app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "topbar"
+      "main";
+  }
+
+  body.lfm-editing .lfm-sidebar {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 767px) {
   .lfm-edit {
     grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    overflow: visible;
   }
 
   .lfm-edit-stage {
-    min-height: max(52vh, 260px);
+    min-height: max(46vh, 240px);
     padding: 16px;
+    border-radius: var(--lfm-radius-panel) var(--lfm-radius-panel) 0 0;
   }
 
   .lfm-crop-box {
@@ -1539,17 +1686,19 @@ time,
   }
 
   .lfm-edit-panel {
+    overflow: visible;
     border-inline-start: 0;
-    border-top: 1px solid var(--lfm-rule);
+    border-radius: 0 0 var(--lfm-radius-panel) var(--lfm-radius-panel);
   }
 
   .lfm-edit-actions {
     flex-direction: row;
     flex-wrap: wrap;
+    border-radius: 0 0 var(--lfm-radius-panel) var(--lfm-radius-panel);
   }
 
   .lfm-edit-actions .btn {
-    flex: 1 1 140px;
+    flex: 1 1 130px;
     width: auto;
   }
 
@@ -1573,14 +1722,86 @@ time,
   text-align: center;
 }
 
-/* Tablet and phone */
+/* Beside the sidebar, the tray is centered under the files */
+@media screen and (min-width: 768px) {
+  .lfm-tray {
+    inset-inline-start: var(--lfm-sidebar-width);
+    width: min(980px, calc(100% - var(--lfm-sidebar-width) - 32px));
+  }
+}
 
-@media screen and (max-width: 991px) {
+/* Small windows: the size the file manager usually opens in */
+@media screen and (max-width: 1279px) {
+  :root {
+    --lfm-sidebar-width: 212px;
+  }
+
+  .lfm-main {
+    padding-inline: 16px;
+  }
+
+  .lfm-toolbar {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .lfm-search {
+    width: 230px;
+  }
+
+  #content.grid {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 12px;
+  }
+
+  /* Name under icon, so every action fits without scrolling */
+  .lfm-tray-btn {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    height: 48px;
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+}
+
+/* The actions get a row of their own when one row is too narrow for the names */
+@media screen and (max-width: 879px) {
+  .lfm-tray {
+    flex-wrap: wrap;
+  }
+
+  .lfm-tray-info {
+    border-inline-end: 0;
+  }
+
+  .lfm-tray .lfm-btn-marker {
+    margin-inline-start: auto;
+  }
+
+  .lfm-tray-actions {
+    order: 3;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+    flex-basis: 100%;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, .16);
+  }
+}
+
+/* Phone */
+@media screen and (max-width: 767px) {
   .lfm-app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "topbar"
       "main";
+  }
+
+  .lfm-icon-btn.lfm-drawer-only {
+    display: inline-flex;
   }
 
   .lfm-sidebar {
@@ -1618,26 +1839,50 @@ time,
 
   .lfm-topbar {
     flex-wrap: wrap;
-    padding: 8px 12px;
+    padding: 8px 12px 10px;
   }
 
-  .lfm-tools {
-    order: 10;
-    flex: 1 0 100%;
+  #breadcrumbs {
+    display: none;
+  }
+
+  #current_folder {
+    display: block;
   }
 
   .lfm-search {
-    flex: 1 1 auto;
+    order: 10;
+    flex: 1 0 100%;
     width: auto;
   }
 
   .lfm-main {
-    padding: 14px 14px 28px;
+    padding: 0 12px 28px;
+  }
+
+  .lfm-toolbar {
+    position: static;
+    margin-inline: 0;
+    padding: 12px 0 10px;
+  }
+
+  .lfm-toolbar-main,
+  .lfm-tools {
+    flex: 1 1 280px;
+  }
+
+  .lfm-toolbar-main .btn {
+    flex: 1 1 0;
+    --bs-btn-padding-x: 10px;
+  }
+
+  .lfm-tools .lfm-switch {
+    margin-inline-end: auto;
   }
 
   #content.grid {
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: 18px 12px;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 10px;
   }
 
   .lfm-tray {
@@ -1649,29 +1894,6 @@ time,
 }
 
 @media screen and (max-width: 575px) {
-  #content.grid {
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  }
-
-  .lfm-tray {
-    flex-wrap: wrap;
-  }
-
-  .lfm-tray-info {
-    border-inline-end: 0;
-  }
-
-  .lfm-tray .lfm-btn-marker {
-    margin-inline-start: auto;
-  }
-
-  .lfm-tray-actions {
-    order: 3;
-    flex-basis: 100%;
-    padding-top: 6px;
-    border-top: 1px solid rgba(255, 255, 255, .16);
-  }
-
   .modal-footer > .btn {
     flex: 1 1 0;
   }

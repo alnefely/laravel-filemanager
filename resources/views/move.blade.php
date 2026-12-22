@@ -1,3 +1,5 @@
+<h2 class="lfm-dialog-title">{{ trans('laravel-filemanager::lfm.menu-move') }}</h2>
+
 <ul class="nav nav-pills flex-column" id="move-folders">
   @foreach($root_folders as $root_folder)
     <li class="nav-item">

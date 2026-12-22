@@ -65,7 +65,13 @@
       height: document.getElementById('dataHeight')
     };
 
+    // Pictures on another domain (S3, a CDN) can be shown but not read by the
+    // page. The server does the cropping, so reading them isn't needed.
+    var same_origin = new URL(image.src, location.href).origin === location.origin;
+
     var cropper = new Cropper(image, {
+      checkCrossOrigin: same_origin,
+      checkOrientation: same_origin,
       viewMode: 1,
       autoCropArea: 0.85,
       responsive: true,
