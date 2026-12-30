@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Ordenatu',
     'nav-sort-alphabetic'=> 'Ordenatu alfabetikoki',
     'nav-sort-time'     => 'Ordenatu denboraren arabera',
+    'nav-refresh'       => 'Freskatu',
 
     'menu-rename'       => 'Aldatu izena',
     'menu-delete'       => 'Ezabatu',
@@ -39,6 +40,7 @@ return [
     'message-empty'     => 'Karpeta hutsik dago.',
     'message-choose'    => 'Aukeratu fitxategia(k)',
     'message-delete'    => 'Ziur zaude elementu hau ezabatu nahi duzula?',
+    'message-deleted'   => 'Ezabatuta: :count',
     'message-name'      => 'Karpetaren izena:',
     'message-rename'    => 'Izen berria:',
     'message-extension_not_found' => 'Mesedez, instalatu gd edo imagick hedapena irudiak moztu, tamainaz aldatu eta koadro txikiak sortzeko.',

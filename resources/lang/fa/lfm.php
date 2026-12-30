@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'مرتب سازی',
     'nav-sort-alphabetic'=> 'مرتب سازی الفبایی',
     'nav-sort-time'     => 'مرتب سازی زمانی',
+    'nav-refresh'       => 'بازخوانی',
 
     'menu-rename'       => 'تغییر نام',
     'menu-delete'       => 'حذف',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'پوشه خالی است.',
     'message-choose'    => 'انتخاب فایل',
     'message-delete'    => 'آیا از حذف این آیتم مطمئن هستید؟',
+    'message-deleted'   => 'حذف شد: :count',
     'message-name'      => 'نام پوشه:',
     'message-rename'    => 'تغییر نام به:',
     'message-extension_not_found' => 'لطفا gd یا imagick را برای برش، تغییر اندازه و ایجاد تصویرک نصب کنید.',

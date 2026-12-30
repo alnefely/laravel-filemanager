@@ -9,6 +9,7 @@ return [
     'nav-sort'          => '排序',
     'nav-sort-alphabetic'=> '按字母排序',
     'nav-sort-time'     => '按时间排序',
+    'nav-refresh'       => '刷新',
 
     'menu-rename'       => '重命名',
     'menu-delete'       => '删除',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => '空的文件夹',
     'message-choose'    => '选择档案',
     'message-delete'    => '确定要删除此项目吗？',
+    'message-deleted'   => '已删除：:count',
     'message-name'      => '文件夹名称:',
     'message-rename'    => '重命名为:',
     'message-extension_not_found' => '请安装 gd 或 imagick 以使用缩放、裁剪、及缩图功能',

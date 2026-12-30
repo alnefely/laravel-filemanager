@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Сортировать',
     'nav-sort-alphabetic'=> 'Сортировать по алфавиту',
     'nav-sort-time'     => 'Сортировать по времени',
+    'nav-refresh'       => 'Обновить',
 
     'menu-rename'       => 'Переименовать',
     'menu-delete'       => 'Удалить',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Папка пуста.',
     'message-choose'    => 'Выберите файл',
     'message-delete'    => 'Вы уверены что хотите это удалить?',
+    'message-deleted'   => 'Удалено: :count',
     'message-name'      => 'Название папки:',
     'message-rename'    => 'Переименовать в:',
     'message-extension_not_found' => 'Требуется установка GD или Imagick расширения для обрезания, масштабирования и создания миниатюр изображений.',

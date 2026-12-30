@@ -40,7 +40,7 @@ class DeleteController extends LfmController
 
             if ($this->lfm->setName($name_to_delete)->isDirectory()) {
                 if (! $this->lfm->setName($name_to_delete)->directoryIsEmpty()) {
-                    array_push($errors, parent::error('delete-folder'));
+                    array_push($errors, parent::error('delete-folder') . ' (' . $name_to_delete . ')');
                     continue;
                 }
 

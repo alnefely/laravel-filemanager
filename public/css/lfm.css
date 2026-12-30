@@ -420,6 +420,20 @@ body.lfm-has-selection .lfm-main {
   }
 }
 
+.lfm-refresh-btn {
+  width: 40px;
+  padding: 0;
+}
+
+.lfm-refresh-btn.is-loading {
+  border-color: var(--lfm-accent);
+  color: var(--lfm-accent);
+}
+
+.lfm-refresh-btn.is-loading > i {
+  animation: lfm-spin .7s linear infinite;
+}
+
 /* Search */
 
 .lfm-search {
@@ -1256,6 +1270,46 @@ time,
 
 #notify .nav-pills .sub-item .nav-link {
   padding-inline-start: 34px;
+}
+
+/* Outcome of an action */
+
+.lfm-result {
+  display: grid;
+  gap: 8px;
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lfm-result > li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+.lfm-result > li > span {
+  min-width: 0;
+}
+
+.lfm-result-ok {
+  background: #E6F5EC;
+}
+
+.lfm-result-ok > i {
+  color: #1D7F47;
+}
+
+.lfm-result-error {
+  background: #FCEDEA;
+}
+
+.lfm-result-error > i {
+  color: var(--lfm-danger);
 }
 
 /* Upload */

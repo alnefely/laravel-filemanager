@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Sortează',
     'nav-sort-alphabetic'=> 'După Alfabet',
     'nav-sort-time'     => 'După timp',
+    'nav-refresh'       => 'Reîmprospătare',
 
     'menu-rename'       => 'Redenumește',
     'menu-delete'       => 'Șterge',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Folderul este gol.',
     'message-choose'    => 'Alege fișier(e)',
     'message-delete'    => 'Ești sigur că vrei să ștergi acest element?',
+    'message-deleted'   => 'Șterse: :count',
     'message-name'      => 'Nume folder:',
     'message-rename'    => 'Redenumește în:',
     'message-extension_not_found' => 'Te rog instalează extensia gd sau imagick ca să poți tăia, redimensiona sau genera miniaturi ale imaginilor.',

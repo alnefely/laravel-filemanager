@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Järjestä',
     'nav-sort-alphabetic' => 'Lajittele aakkosten mukaan',
     'nav-sort-time'     => 'Lajittele ajan mukaan ',
+    'nav-refresh'       => 'Päivitä',
 
     'menu-rename'       => 'Nimeä uudestaan',
     'menu-delete'       => 'Poista',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Kansio on tyhjä.',
     'message-choose'    => 'Valitse tiedosto(t)',
     'message-delete'    => 'Oletko varma että haluat poistaa tämän kohteen?',
+    'message-deleted'   => 'Poistettu: :count',
     'message-name'      => 'Kansion nimi:',
     'message-rename'    => 'Uusi nimi:',
     'message-extension_not_found' => 'Asenna gd tai imagick -laajennos rajausta, koon muuttamista ja esikatselukuvien luomiseen.',

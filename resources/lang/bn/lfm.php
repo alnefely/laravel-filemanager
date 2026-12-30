@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'সাজান',
     'nav-sort-alphabetic'=> 'বর্ণানুক্রমিক সাজান',
     'nav-sort-time'     => 'সময় অনুযায়ী সাজান',
+    'nav-refresh'       => 'রিফ্রেশ',
 
     'menu-rename'       => 'পুনঃনামকরণ',
     'menu-delete'       => 'মুছুন',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'ফোল্ডার খালি।',
     'message-choose'    => 'ফাইল নির্বাচন করুন',
     'message-delete'    => 'আপনি কি নিশ্চিত যে এই আইটেমটি মুছে ফেলতে চান?',
+    'message-deleted'   => 'মুছে ফেলা হয়েছে: :count',
     'message-name'      => 'ফোল্ডারের নাম:',
     'message-rename'    => 'নাম পরিবর্তন করুন:',
     'message-extension_not_found' => 'অনুগ্রহ করে ছবি ক্রপ, রিসাইজ এবং থাম্বনেইল তৈরি করতে gd অথবা imagick এক্সটেনশন ইনস্টল করুন।',

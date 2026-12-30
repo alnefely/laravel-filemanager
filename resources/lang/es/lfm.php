@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Ordenar',
     'nav-sort-alphabetic'=> 'Ordenar Alfabéticamente',
     'nav-sort-time'     => 'Ordenar por Fecha',
+    'nav-refresh'       => 'Actualizar',
 
     'menu-rename'       => 'Cambiar Nombre',
     'menu-delete'       => 'Eliminar',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Carpeta está vacía.',
     'message-choose'    => 'Seleccione Archivo',
     'message-delete'    => '¿Está seguro que desea eliminar este item?',
+    'message-deleted'   => 'Eliminados: :count',
     'message-name'      => 'Nombre de Carpeta:',
     'message-rename'    => 'Renombrar a:',
     'message-extension_not_found' => 'Por favor instale la extensión gd o imagick para recortar, redimensionar y hacer miniaturas de imágenes.',

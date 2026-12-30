@@ -9,6 +9,7 @@ return [
     'nav-sort'                    => 'Sortierung',
     'nav-sort-alphabetic'         => 'Alphabetisch',
     'nav-sort-time'               => 'Datum',
+    'nav-refresh'                 => 'Aktualisieren',
 
     'menu-rename'                 => 'Umbenennen',
     'menu-delete'                 => 'Löschen',
@@ -36,6 +37,7 @@ return [
     'message-empty'               => 'Ordner ist leer.',
     'message-choose'              => 'Datei wählen',
     'message-delete'              => 'Sind Sie sicher, dass Sie dieses Einzelteil löschen möchten?',
+    'message-deleted'             => 'Gelöscht: :count',
     'message-name'                => 'Ordnernamen:',
     'message-rename'              => 'Umbenennen in:',
     'message-extension_not_found' => 'Installieren Sie gd oder imagick Erweiterung um Bilder zuzuschneiden, Größe ändern und Thumbnails zu erstellen.',

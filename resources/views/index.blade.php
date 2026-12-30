@@ -108,6 +108,10 @@
             </button>
             <div class="dropdown-menu dropdown-menu-end"></div>
           </div>
+
+          <button type="button" class="lfm-sort-btn lfm-refresh-btn" id="refresh" aria-label="{{ trans('laravel-filemanager::lfm.nav-refresh') }}" title="{{ trans('laravel-filemanager::lfm.nav-refresh') }}">
+            <i class="fas fa-rotate-right" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
 

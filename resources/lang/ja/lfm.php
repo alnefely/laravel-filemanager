@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'ソート',
     'nav-sort-alphabetic'=> 'ファイル名順',
     'nav-sort-time'     => '日付順',
+    'nav-refresh'       => '更新',
 
     'menu-rename'       => 'ファイル名変更',
     'menu-delete'       => '削除',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'このフォルダは空です。',
     'message-choose'    => 'ファイル選択',
     'message-delete'    => 'このアイテムを削除してもよろしいですか？',
+    'message-deleted'   => '削除済み: :count',
     'message-name'      => 'フォルダ名',
     'message-rename'    => 'ファイル名変更',
     'message-extension_not_found' => '画像の切り抜き、リサイズ、サムネイル作成には、gdまたはimagickの拡張機能をインストールしてください',

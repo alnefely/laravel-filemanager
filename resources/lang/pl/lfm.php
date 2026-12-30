@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Sortuj',
     'nav-sort-alphabetic'=> 'Sortuj alfabetycznie',
     'nav-sort-time'     => 'Sortuj według czasu',
+    'nav-refresh'       => 'Odśwież',
 
     'menu-rename'       => 'Zmień nazwę',
     'menu-delete'       => 'Usuń',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Przepraszamy, ten folder jest pusty.',
     'message-choose'    => 'Wybierz plik',
     'message-delete'    => 'Czy na pewno chcesz usunąć ten plik?',
+    'message-deleted'   => 'Usunięto: :count',
     'message-name'      => 'Nazwa folderu:',
     'message-rename'    => 'Zmień nazwę:',
     'message-extension_not_found' => 'Niestety, nie znaleziono wymaganych rozszerzeń. Zainstaluj gd lub imagick aby manipulować grafiką',

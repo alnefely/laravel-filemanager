@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Sorter',
     'nav-sort-alphabetic'=> 'Sorter alfabetisk',
     'nav-sort-time'     => 'Sort efter dato',
+    'nav-refresh'       => 'Opdater',
 
     'menu-rename'       => 'Omdøb',
     'menu-delete'       => 'Slet',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Mappen er tom.',
     'message-choose'    => 'Vælg File(r)',
     'message-delete'    => 'Er du sikker på, at du vil slette filen?',
+    'message-deleted'   => 'Slettet: :count',
     'message-name'      => 'Mappe navn:',
     'message-rename'    => 'Omdøb til:',
     'message-extension_not_found' => 'Installer gd eller imagick udvidelsen for at beskære, ændre størrelse og lave thumbnails af billeder.',

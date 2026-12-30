@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'ترتيب',
     'nav-sort-alphabetic'=> 'ترتيب أبجدي',
     'nav-sort-time'     => 'ترتيب حسب الوقت',
+    'nav-refresh'       => 'تحديث',
 
     'menu-rename'       => 'إعادة تسمية',
     'menu-delete'       => 'حذف',
@@ -37,7 +38,8 @@ return [
 
     'message-empty'     => 'المجلد فارغ',
     'message-choose'    => 'اختر ملف',
-    'message-delete'    => 'هل انت متاكد من حذف هذا الملف',
+    'message-delete'    => 'هل أنت متأكد من الحذف؟',
+    'message-deleted'   => 'تم حذف: :count',
     'message-name'      => 'اسم المجلد:',
     'message-rename'    => 'اعادة تسمية الى:',
     'message-extension_not_found' => 'يجب تثبيت gd او imagick لقص او تغيير حجم الصورة.',
@@ -48,7 +50,7 @@ return [
     'error-file-empty'  => 'يجب اختيارملف!',
     'error-file-exist'  => 'يوجد ملف سابق بنفس الاسم!',
     'error-file-size'   => 'File size exceeds server limit! (maximum size: :max)',
-    'error-delete-folder'=> 'لا يمكن حذف هذا المجلد لانه غير فارغ!',
+    'error-delete-folder'=> 'لا يمكن حذف المجلد لأنه غير فارغ',
     'error-folder-name' => 'اسم المجلد لا يمكن ان يكون فاغ!',
     'error-folder-exist'=> 'اسم المجلد مستخدما مسبقا!',
     'error-folder-alnum'=> 'Only alphanumeric folder names are allowed!',

@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Sort',
     'nav-sort-alphabetic'=> 'Sort by name',
     'nav-sort-time'     => 'Sort by date',
+    'nav-refresh'       => 'Refresh',
 
     'menu-rename'       => 'Rename',
     'menu-delete'       => 'Delete',
@@ -38,6 +39,7 @@ return [
     'message-empty'     => 'Folder is empty.',
     'message-choose'    => 'Choose File(s)',
     'message-delete'    => 'Are you sure you want to delete this item?',
+    'message-deleted'   => 'Deleted: :count',
     'message-name'      => 'Folder name:',
     'message-rename'    => 'Rename to:',
     'message-extension_not_found' => 'Please install gd or imagick extension to crop, resize, and make thumbnails of images.',

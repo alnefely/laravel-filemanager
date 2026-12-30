@@ -10,6 +10,7 @@ return [
     'nav-sort'          => 'Ordinare',
     'nav-sort-alphabetic'=> 'Ordine Alfabetico',
     'nav-sort-time'     => 'Ordine Temporale',
+    'nav-refresh'       => 'Aggiorna',
 
     'menu-rename'       => 'Rinomina',
     'menu-delete'       => 'Elimina',
@@ -38,6 +39,7 @@ return [
     'message-empty'     => 'La cartella è vuota.',
     'message-choose'    => 'Scegli i File(s)',
     'message-delete'    => 'Sei sicuro di voler cancellare questa voce?',
+    'message-deleted'   => 'Eliminati: :count',
     'message-name'      => 'Nome Cartella:',
     'message-rename'    => 'Rinomina:',
     'message-extension_not_found' => 'Per favore installa gd oppure la estensione di imagick per tagliare, ridimensionare e creare anteprime delle immagini.',

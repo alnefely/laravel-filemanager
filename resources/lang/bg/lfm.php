@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Сортирай',
     'nav-sort-alphabetic'=> 'Сортирай по азбука',
     'nav-sort-time'     => 'Сортирай по време',
+    'nav-refresh'       => 'Обновяване',
 
     'menu-rename'       => 'Преименувай',
     'menu-delete'       => 'Изтрии',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Папката е празна.',
     'message-choose'    => 'Избери файл',
     'message-delete'    => 'Сигурни ли сте, че изкате да изтриете този елемент ?',
+    'message-deleted'   => 'Изтрити: :count',
     'message-name'      => 'Име на папка:',
     'message-rename'    => 'Преименувай на:',
     'message-extension_not_found' => 'Моля, инсталирайте разширението gd или imagick, за да изрязвате, преоразмерявате и създавате миниатюри на изображения.',

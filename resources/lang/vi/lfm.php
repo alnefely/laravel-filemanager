@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Sắp xếp',
     'nav-sort-alphabetic'=> 'Sắp xếp theo bảng chữ cái',
     'nav-sort-time'     => 'Sắp xếp theo thời gian',
+    'nav-refresh'       => 'Làm mới',
 
     'menu-rename'       => 'Đổi tên',
     'menu-delete'       => 'Xóa bỏ',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Thư mục rỗng.',
     'message-choose'    => 'Chọn tập tin',
     'message-delete'    => 'Bạn có chắc bạn muốn xóa mục này?',
+    'message-deleted'   => 'Đã xóa: :count',
     'message-name'      => 'Tên thư mục:',
     'message-rename'    => 'Đổi tên thành:',
     'message-extension_not_found' => 'Vui lòng cài đặt gd hoặc extension imagick để cắt, thay đổi kích thước và tạo hình thu nhỏ của hình ảnh.',

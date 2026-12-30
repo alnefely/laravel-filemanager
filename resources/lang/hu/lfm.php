@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Rendezés',
     'nav-sort-alphabetic'=> 'ABC szerint',
     'nav-sort-time'     => 'Idő szerint',
+    'nav-refresh'       => 'Frissítés',
 
     'menu-rename'       => 'Átnevezés',
     'menu-delete'       => 'Törlés',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'A mappa üres.',
     'message-choose'    => 'Fájl kiválasztása',
     'message-delete'    => 'Biztos vagy benne, hogy törölni akarod az elemet?',
+    'message-deleted'   => 'Törölve: :count',
     'message-name'      => 'Mappa neve:',
     'message-rename'    => 'Átnevezés erre:',
     'message-extension_not_found' => 'Kérlek telepítsd a gd vagy az imagick kiterjesztést a vágáshoz, átméretezéshez, és a képek miniatűr elemeinek elkészítéséhez.',

@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Trier',
     'nav-sort-alphabetic'=> 'Trier par ordre alphabétique',
     'nav-sort-time'     => 'Trier par date',
+    'nav-refresh'       => 'Actualiser',
 
     'menu-rename'       => 'Renommer',
     'menu-delete'       => 'Effacer',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Dossier est vide',
     'message-choose'    => 'Choisir un/des fichier(s)',
     'message-delete'    => 'Êtes-vous sûr de vouloir supprimer ce fichier ?',
+    'message-deleted'   => 'Supprimés : :count',
     'message-name'      => 'Nom du dossier :',
     'message-rename'    => 'Renommer le dossier :',
     'message-extension_not_found' => 'Extension inconnue',

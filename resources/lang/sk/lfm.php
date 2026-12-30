@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Zoradiť',
     'nav-sort-alphabetic'=> 'Zoradiť podľa abecedy',
     'nav-sort-time'     => 'Zoradiť podľa času',
+    'nav-refresh'       => 'Obnoviť',
 
     'menu-rename'       => 'Premenovať',
     'menu-delete'       => 'Zmazať',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Priečinok je prázdny.',
     'message-choose'    => 'Vyberte súbor(y)',
     'message-delete'    => 'Naozaj chcete zmazať túto položku?',
+    'message-deleted'   => 'Vymazané: :count',
     'message-name'      => 'Názov priečinku:',
     'message-rename'    => 'Premenovať na:',
     'message-extension_not_found' => 'Prosíme nainštalujte gd alebo imagick rozšírenie pre orezávanie, zmenšovanie, alebo vytváranie zmenšenín obrázkov.',

@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Urutkan',
     'nav-sort-alphabetic'=> 'Urutkan Abjad',
     'nav-sort-time'     => 'Urutkan Waktu',
+    'nav-refresh'       => 'Segarkan',
 
     'menu-rename'       => 'Ganti Nama',
     'menu-delete'       => 'Hapus',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Direktori kosong.',
     'message-choose'    => 'Pilih berkas',
     'message-delete'    => 'Anda yakin ingin menghapus item ini?',
+    'message-deleted'   => 'Dihapus: :count',
     'message-name'      => 'Nama Direktori:',
     'message-rename'    => 'Ubah Menjadi:',
     'message-extension_not_found' => 'Silakan instal ekstensi gd atau imagick untuk memotong, mengubah ukuran, dan membuat thumbnail gambar.',

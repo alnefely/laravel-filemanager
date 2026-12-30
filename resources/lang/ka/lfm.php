@@ -9,6 +9,7 @@ return [
     'nav-sort' => 'სორტირება',
     'nav-sort-alphabetic' => 'სორტირება ანბანის მიხედვით',
     'nav-sort-time' => 'სორტირება დროის მიხედვით',
+    'nav-refresh'   => 'განახლება',
 
     'menu-rename' => 'სახელის შეცვლა',
     'menu-delete' => 'წაშლა',
@@ -39,6 +40,7 @@ return [
     'message-empty' => 'საქაღალდე ცარიელია.',
     'message-choose' => 'ფაილ(ებ)ის არჩევა',
     'message-delete' => 'ნამდვილად გსურთ აღნიშნულის წაშლა?',
+    'message-deleted'=> 'წაშლილია: :count',
     'message-name' => 'საქაღალდის დასახელება:',
     'message-rename' => 'სახელის შეცვლა:',
     'message-extension_not_found' => 'გთხოვთ დააყენოთ gd ან imagick გაფართოებები რათა ამოჭრათ, ზომა შეუცვალოთ და გააკეთოთ გამოსახულების ესკიზი.',

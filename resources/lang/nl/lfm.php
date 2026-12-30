@@ -9,6 +9,7 @@ return [
     'nav-sort'            => 'Sorteren',
     'nav-sort-alphabetic' => 'Sorteer op naam',
     'nav-sort-time'       => 'Sorteer op tijd',
+    'nav-refresh'         => 'Vernieuwen',
 
     'menu-rename'         => 'Hernoemen',
     'menu-delete'         => 'Verwijderen',
@@ -37,6 +38,7 @@ return [
     'message-empty'       => 'De map is leeg.',
     'message-choose'      => 'Kies bestand',
     'message-delete'      => 'Weet u zeker dat u dit bestand wilt verwijderen?',
+    'message-deleted'     => 'Verwijderd: :count',
     'message-name'        => 'Mapnaam:',
     'message-rename'      => 'Hernoemen naar:',
     'message-extension_not_found' => 'Installeer de GD of Imagick extensie om afbeeldingen te kunnen bewerken.',

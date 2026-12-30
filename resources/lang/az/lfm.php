@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Sırala',
     'nav-sort-alphabetic'=> 'A-Z Sırala',
     'nav-sort-time'     => 'Zamana Görə Sırala',
+    'nav-refresh'       => 'Yenilə',
 
     'menu-rename'       => 'Ad dəyişmək',
     'menu-delete'       => 'Sil',
@@ -39,6 +40,7 @@ return [
     'message-empty'     => 'Qovluq boşdur',
     'message-choose'    => 'Fayl seç',
     'message-delete'    => 'Bu faylı silmək istədiyinizə əminsiniz?',
+    'message-deleted'   => 'Silindi: :count',
     'message-name'      => 'Qovluq adı:',
     'message-rename'    => 'Yeni ad:',
     'message-extension_not_found' => 'Xahiş olunur , Şəkilləri kəsmək və ya yenidən ölçü vermək istəyirsinizsə gd və ya imagick genişlənmələriniz serverinizdə aktiov edin.',

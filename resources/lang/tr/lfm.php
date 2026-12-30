@@ -9,6 +9,7 @@ return [
     'nav-sort'          => 'Sırala',
     'nav-sort-alphabetic'=> 'A-Z Sırala',
     'nav-sort-time'     => 'Zamana Göre Sırala',
+    'nav-refresh'       => 'Yenile',
 
     'menu-rename'       => 'Ad değiştir',
     'menu-delete'       => 'Sil',
@@ -37,6 +38,7 @@ return [
     'message-empty'     => 'Klasör boş.',
     'message-choose'    => 'Dosya seç',
     'message-delete'    => 'Bu dosyayı silmek istediğinizden emin misiniz?',
+    'message-deleted'   => 'Silindi: :count',
     'message-name'      => 'Klasör adı:',
     'message-rename'    => 'Yeni ad:',
     'message-extension_not_found' => 'Lütfen resimleri kesmek, yeniden boyutlandırmak ve küçük resimler oluşturmak için gd veya imagick eklentisini yükleyin',

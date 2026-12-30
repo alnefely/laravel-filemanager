@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.0.4
+
+Update with `composer update alnefely/laravel-filemanager`. If you published the views, publish them again to get the refresh button.
+
+### Interface
+- New refresh button beside the sort menu: it reads the folder list and the current folder again, and keeps your page and search.
+- After an action, a tidy dialog says what worked and what didn't, for example "Deleted: 3" and the name of the folder that was refused.
+- After a delete you stay on the same page of files (or the page before it, if that page is now empty).
+
+### Fixes
+- Deleting files together with a folder that isn't empty now updates the list. The files were deleted but stayed on screen, because the refused folder made the whole request count as failed.
+
 ## v3.0.3
 
 A clearer, more modern interface that works in small windows. Update with `composer update alnefely/laravel-filemanager`, then run `php artisan vendor:publish --tag=lfm_public --force` for the larger picker window. If you published the views, publish them again to get the new layout.

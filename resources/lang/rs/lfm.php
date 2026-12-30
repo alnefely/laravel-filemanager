@@ -9,6 +9,7 @@ return [
     'nav-sort' => 'Poredaj',
     'nav-sort-alphabetic' => 'Poredaj po abecedi',
     'nav-sort-time' => 'Poredaj po vremenu',
+    'nav-refresh'   => 'Osveži',
 
     'menu-rename' => 'Preimenuj',
     'menu-delete' => 'Izbriši',
@@ -37,6 +38,7 @@ return [
     'message-empty' => 'Mapa je prazna.',
     'message-choose' => 'Odaberite datoteke',
     'message-delete' => 'Da li ste sigurni da želite da izbrišete ovu stavku?',
+    'message-deleted'=> 'Obrisano: :count',
     'message-name' => 'Ime fascikle:',
     'message-rename' => 'Preimenuj u:',
     'message-extension_not_found' => 'Instalirajte dodatak gd ili imagick da biste odrezali, promenili veličinu i napravili sličice slika.',
