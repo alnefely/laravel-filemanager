@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Trier',
     'nav-sort-alphabetic'=> 'Trier par ordre alphabétique',
     'nav-sort-time'     => 'Trier par date',
+    'nav-sort-size'     => 'Trier par taille',
+    'nav-sort-asc'      => 'Croissant',
+    'nav-sort-desc'     => 'Décroissant',
     'nav-refresh'       => 'Actualiser',
 
     'menu-rename'       => 'Renommer',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Choisir un/des fichier(s)',
     'message-delete'    => 'Êtes-vous sûr de vouloir supprimer ce fichier ?',
     'message-deleted'   => 'Supprimés : :count',
+    'message-delete-folder'=> 'Les dossiers non vides n\'ont pas été supprimés. Les supprimer avec tout leur contenu ?',
+    'btn-delete-all'    => 'Supprimer avec le contenu',
     'message-name'      => 'Nom du dossier :',
     'message-rename'    => 'Renommer le dossier :',
     'message-extension_not_found' => 'Extension inconnue',

@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Sırala',
     'nav-sort-alphabetic'=> 'A-Z Sırala',
     'nav-sort-time'     => 'Zamana Göre Sırala',
+    'nav-sort-size'     => 'Boyuta göre sırala',
+    'nav-sort-asc'      => 'Artan',
+    'nav-sort-desc'     => 'Azalan',
     'nav-refresh'       => 'Yenile',
 
     'menu-rename'       => 'Ad değiştir',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Dosya seç',
     'message-delete'    => 'Bu dosyayı silmek istediğinizden emin misiniz?',
     'message-deleted'   => 'Silindi: :count',
+    'message-delete-folder'=> 'Boş olmayan klasörler silinmedi. İçindeki her şeyle birlikte silinsin mi?',
+    'btn-delete-all'    => 'İçeriğiyle birlikte sil',
     'message-name'      => 'Klasör adı:',
     'message-rename'    => 'Yeni ad:',
     'message-extension_not_found' => 'Lütfen resimleri kesmek, yeniden boyutlandırmak ve küçük resimler oluşturmak için gd veya imagick eklentisini yükleyin',

@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Ordenar',
     'nav-sort-alphabetic'=> 'Ordenar Alfabéticamente',
     'nav-sort-time'     => 'Ordenar por Fecha',
+    'nav-sort-size'     => 'Ordenar por tamaño',
+    'nav-sort-asc'      => 'Ascendente',
+    'nav-sort-desc'     => 'Descendente',
     'nav-refresh'       => 'Actualizar',
 
     'menu-rename'       => 'Cambiar Nombre',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Seleccione Archivo',
     'message-delete'    => '¿Está seguro que desea eliminar este item?',
     'message-deleted'   => 'Eliminados: :count',
+    'message-delete-folder'=> 'Las carpetas que no están vacías no se eliminaron. ¿Eliminarlas con todo su contenido?',
+    'btn-delete-all'    => 'Eliminar con su contenido',
     'message-name'      => 'Nombre de Carpeta:',
     'message-rename'    => 'Renombrar a:',
     'message-extension_not_found' => 'Por favor instale la extensión gd o imagick para recortar, redimensionar y hacer miniaturas de imágenes.',

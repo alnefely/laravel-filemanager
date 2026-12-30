@@ -143,7 +143,7 @@ return [
     'should_validate_extension_matches_mime' => true,
 
     // Item Columns
-    'item_columns' => ['name', 'url', 'time', 'icon', 'is_file', 'is_image', 'thumb_url'],
+    'item_columns' => ['name', 'url', 'time', 'size', 'icon', 'is_file', 'is_image', 'thumb_url'],
 
     // Output files in reverse
     'is_reverse_view' => false,

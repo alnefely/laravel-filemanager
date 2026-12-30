@@ -132,7 +132,10 @@
 
         <div class="info">
           <div class="item_name text-truncate"></div>
-          <time class="text-truncate"></time>
+          <div class="item_meta">
+            <span class="item_size" dir="ltr"></span>
+            <time class="text-truncate"></time>
+          </div>
         </div>
       </a>
     </main>
@@ -316,6 +319,11 @@
         by: 'time',
         icon: 'clock',
         label: lang['nav-sort-time']
+      },
+      {
+        by: 'size',
+        icon: 'weight-hanging',
+        label: lang['nav-sort-size']
       }
     ];
   </script>

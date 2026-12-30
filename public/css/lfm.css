@@ -775,9 +775,32 @@ body.lfm-editing .lfm-content-head {
   font-size: 14px;
 }
 
-time {
+time,
+.item_size {
   color: var(--lfm-slate);
   font-size: 13px;
+  white-space: nowrap;
+}
+
+.item_meta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.item_size {
+  font-variant-numeric: tabular-nums;
+}
+
+.item_size:empty {
+  display: none;
+}
+
+@media screen and (min-width: 768px) {
+  .list .item_size:empty {
+    display: block;
+  }
 }
 
 /* File names and dates keep their own direction ("photo.jpg" in an Arabic page) */
@@ -835,7 +858,7 @@ time,
   min-width: 0;
 }
 
-.grid time {
+.grid .item_meta {
   display: none;
 }
 
@@ -911,8 +934,25 @@ time,
     gap: 24px;
   }
 
-  .list time {
+  .list .item_meta {
     flex-shrink: 0;
+    gap: 20px;
+  }
+
+  /* Fixed widths keep sizes and dates in straight columns */
+  .list .item_size {
+    min-width: 76px;
+    text-align: right;
+  }
+
+  .list time {
+    min-width: 172px;
+    text-align: right;
+  }
+
+  [dir="rtl"] .list .item_size,
+  [dir="rtl"] .list time {
+    text-align: left;
   }
 }
 
@@ -1310,6 +1350,85 @@ time,
 
 .lfm-result-error > i {
   color: var(--lfm-danger);
+}
+
+/* Folders that were kept because they still hold files */
+
+.lfm-report {
+  display: grid;
+  gap: 12px;
+}
+
+.lfm-ask {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #F3CFC8;
+  border-radius: 12px;
+  background: #FFF8F6;
+}
+
+.lfm-ask > p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.lfm-ask-list {
+  display: grid;
+  gap: 6px;
+  max-height: 30vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lfm-ask-list > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--lfm-paper);
+}
+
+.lfm-ask-list > li > .fa-folder {
+  color: #F0B13A;
+}
+
+.lfm-ask-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* The name stays beside its folder icon, whatever language the name is in */
+[dir="rtl"] .lfm-ask-name {
+  text-align: right;
+}
+
+.lfm-ask-count {
+  flex-shrink: 0;
+  color: var(--lfm-slate);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lfm-ask > .btn {
+  justify-self: start;
+}
+
+.btn-danger {
+  --bs-btn-color: var(--lfm-paper);
+  --bs-btn-bg: var(--lfm-danger);
+  --bs-btn-border-color: var(--lfm-danger);
+  --bs-btn-hover-color: var(--lfm-paper);
+  --bs-btn-hover-bg: #9C3524;
+  --bs-btn-hover-border-color: #9C3524;
+  --bs-btn-active-color: var(--lfm-paper);
+  --bs-btn-active-bg: #9C3524;
+  --bs-btn-active-border-color: #9C3524;
 }
 
 /* Upload */

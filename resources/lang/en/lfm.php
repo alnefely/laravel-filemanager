@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Sort',
     'nav-sort-alphabetic'=> 'Sort by name',
     'nav-sort-time'     => 'Sort by date',
+    'nav-sort-size'     => 'Sort by size',
+    'nav-sort-asc'      => 'Ascending',
+    'nav-sort-desc'     => 'Descending',
     'nav-refresh'       => 'Refresh',
 
     'menu-rename'       => 'Rename',
@@ -40,6 +43,8 @@ return [
     'message-choose'    => 'Choose File(s)',
     'message-delete'    => 'Are you sure you want to delete this item?',
     'message-deleted'   => 'Deleted: :count',
+    'message-delete-folder'=> 'Folders that are not empty were kept. Delete them with everything inside?',
+    'btn-delete-all'    => 'Delete with contents',
     'message-name'      => 'Folder name:',
     'message-rename'    => 'Rename to:',
     'message-extension_not_found' => 'Please install gd or imagick extension to crop, resize, and make thumbnails of images.',

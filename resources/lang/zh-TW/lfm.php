@@ -9,6 +9,9 @@ return [
     'nav-sort'          => '排序',
     'nav-sort-alphabetic'=> '依字母排序',
     'nav-sort-time'     => '依時間排序',
+    'nav-sort-size'     => '依大小排序',
+    'nav-sort-asc'      => '遞增',
+    'nav-sort-desc'     => '遞減',
     'nav-refresh'       => '重新整理',
 
     'menu-rename'       => '重新命名',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => '選擇檔案',
     'message-delete'    => '確定要刪除此項目嗎？',
     'message-deleted'   => '已刪除：:count',
+    'message-delete-folder'=> '非空資料夾未被刪除。要連同其中所有內容一起刪除嗎？',
+    'btn-delete-all'    => '連同內容一起刪除',
     'message-name'      => '資料夾名稱:',
     'message-rename'    => '重新命名為:',
     'message-extension_not_found' => '請安裝 gd 或 imagick 以使用縮放、裁剪、及縮圖功能',

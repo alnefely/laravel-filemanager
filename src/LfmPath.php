@@ -118,11 +118,56 @@ class LfmPath
 
     public function files()
     {
-        $files = array_map(function ($file_path) {
-            return $this->pretty($file_path);
-        }, $this->storage->files());
+        $listed = $this->listedFiles();
+
+        if ($listed === null) {
+            $files = array_map(function ($file_path) {
+                return $this->pretty($file_path);
+            }, $this->storage->files());
+        } else {
+            $files = [];
+            foreach ($listed as $file_path => $meta) {
+                $files[] = $this->pretty($file_path)->listedAs($meta['bytes'], $meta['time']);
+            }
+        }
 
         return $this->sortByColumn($files);
+    }
+
+    /**
+     * The files of this folder with the size and date the listing already
+     * holds: one request for the folder instead of two for each file.
+     *
+     * @return array|null  path => [bytes, time], or null when the disk can't list this way
+     */
+    private function listedFiles()
+    {
+        $files = [];
+
+        try {
+            $listing = $this->storage->listContents(false);
+
+            if (!is_iterable($listing)) {
+                return null;
+            }
+
+            // The listing may be read from the disk only while it is walked.
+            foreach ($listing as $entry) {
+                if (!$entry instanceof \League\Flysystem\StorageAttributes) {
+                    return null;
+                }
+
+                if ($entry->isFile()) {
+                    $files[$entry->path()] = ['bytes' => $entry->fileSize(), 'time' => $entry->lastModified()];
+                }
+            }
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        ksort($files, SORT_STRING);
+
+        return $files;
     }
 
     public function pretty($item_path, $isDirectory = false)
@@ -214,21 +259,30 @@ class LfmPath
     public function sortByColumn($arr_items)
     {
         $sort_by = $this->helper->input('sort_type');
-        if (in_array($sort_by, ['name', 'time'])) {
-            $key_to_sort = $sort_by;
+
+        if ($sort_by === 'time') {
+            $compare = function ($a, $b) {
+                return ((int) $a->time <=> (int) $b->time) ?: strcasecmp($a->name, $b->name);
+            };
+        } elseif ($sort_by === 'size') {
+            $compare = function ($a, $b) {
+                return ($a->bytes() <=> $b->bytes()) ?: strcasecmp($a->name, $b->name);
+            };
         } else {
-            $key_to_sort = 'name';
+            $compare = function ($a, $b) {
+                return strcasecmp($a->name, $b->name);
+            };
         }
 
-        uasort($arr_items, function ($a, $b) use ($key_to_sort) {
-            return strcasecmp($a->{$key_to_sort}, $b->{$key_to_sort});
-        });
+        uasort($arr_items, $compare);
 
+        // "sort_dir=desc" turns the order around, and so does is_reverse_view.
+        $reverse = $this->helper->input('sort_dir') === 'desc';
         if (config('lfm.is_reverse_view', false)) {
-            return array_reverse($arr_items);
+            $reverse = !$reverse;
         }
 
-        return $arr_items;
+        return $reverse ? array_reverse($arr_items) : $arr_items;
     }
 
     public function error($error_type, $variables = [])

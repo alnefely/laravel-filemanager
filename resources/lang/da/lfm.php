@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Sorter',
     'nav-sort-alphabetic'=> 'Sorter alfabetisk',
     'nav-sort-time'     => 'Sort efter dato',
+    'nav-sort-size'     => 'Sortér efter størrelse',
+    'nav-sort-asc'      => 'Stigende',
+    'nav-sort-desc'     => 'Faldende',
     'nav-refresh'       => 'Opdater',
 
     'menu-rename'       => 'Omdøb',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Vælg File(r)',
     'message-delete'    => 'Er du sikker på, at du vil slette filen?',
     'message-deleted'   => 'Slettet: :count',
+    'message-delete-folder'=> 'Mapper, der ikke er tomme, blev ikke slettet. Vil du slette dem med alt indhold?',
+    'btn-delete-all'    => 'Slet med indhold',
     'message-name'      => 'Mappe navn:',
     'message-rename'    => 'Omdøb til:',
     'message-extension_not_found' => 'Installer gd eller imagick udvidelsen for at beskære, ændre størrelse og lave thumbnails af billeder.',

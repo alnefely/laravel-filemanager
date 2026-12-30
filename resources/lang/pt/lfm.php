@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Ordenar',
     'nav-sort-alphabetic'=> 'Ordenar alfabeticamente',
     'nav-sort-time'     => 'Ordenar por data',
+    'nav-sort-size'     => 'Ordenar por tamanho',
+    'nav-sort-asc'      => 'Ascendente',
+    'nav-sort-desc'     => 'Descendente',
     'nav-refresh'       => 'Atualizar',
 
     'menu-rename'       => 'Renomear',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Escolha um arquivo',
     'message-delete'    => 'Tem a certeza que deseja apagar este arquivo?',
     'message-deleted'   => 'Eliminados: :count',
+    'message-delete-folder'=> 'As pastas que não estão vazias não foram eliminadas. Eliminá-las com todo o conteúdo?',
+    'btn-delete-all'    => 'Eliminar com o conteúdo',
     'message-name'      => 'Nome da pasta:',
     'message-rename'    => 'Renomear para:',
     'message-extension_not_found' => 'Por favor instale a extenção gd ou imagick para recortar, redimensionar e criar miniaturas das imagens.',

@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Sortera',
     'nav-sort-alphabetic'=> 'Sortera efter alfabetet',
     'nav-sort-time'     => 'Sortera efter tid',
+    'nav-sort-size'     => 'Sortera efter storlek',
+    'nav-sort-asc'      => 'Stigande',
+    'nav-sort-desc'     => 'Fallande',
     'nav-refresh'       => 'Uppdatera',
 
     'menu-rename'       => 'Byt namn',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Välj fil(er)',
     'message-delete'    => 'Är du säker på att du vill radera det här objektet?',
     'message-deleted'   => 'Borttagna: :count',
+    'message-delete-folder'=> 'Mappar som inte är tomma togs inte bort. Ta bort dem med allt innehåll?',
+    'btn-delete-all'    => 'Ta bort med innehåll',
     'message-name'      => 'Mappnamn:',
     'message-rename'    => 'Byt namn till:',
     'message-extension_not_found' => 'Vänligen installera gd- eller imagick-tillägget för att beskära, ändra storlek och göra miniatyrer av bilder.',

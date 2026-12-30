@@ -9,6 +9,9 @@ return [
     'nav-sort' => 'სორტირება',
     'nav-sort-alphabetic' => 'სორტირება ანბანის მიხედვით',
     'nav-sort-time' => 'სორტირება დროის მიხედვით',
+    'nav-sort-size' => 'ზომის მიხედვით დალაგება',
+    'nav-sort-asc'  => 'ზრდადობით',
+    'nav-sort-desc' => 'კლებადობით',
     'nav-refresh'   => 'განახლება',
 
     'menu-rename' => 'სახელის შეცვლა',
@@ -41,6 +44,8 @@ return [
     'message-choose' => 'ფაილ(ებ)ის არჩევა',
     'message-delete' => 'ნამდვილად გსურთ აღნიშნულის წაშლა?',
     'message-deleted'=> 'წაშლილია: :count',
+    'message-delete-folder'=> 'არაცარიელი საქაღალდეები არ წაიშალა. წაიშალოს მთელი შიგთავსით?',
+    'btn-delete-all' => 'შიგთავსით წაშლა',
     'message-name' => 'საქაღალდის დასახელება:',
     'message-rename' => 'სახელის შეცვლა:',
     'message-extension_not_found' => 'გთხოვთ დააყენოთ gd ან imagick გაფართოებები რათა ამოჭრათ, ზომა შეუცვალოთ და გააკეთოთ გამოსახულების ესკიზი.',

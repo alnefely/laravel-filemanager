@@ -9,6 +9,9 @@ return [
     'nav-sort'            => 'Saralash',
     'nav-sort-alphabetic' => 'Alifbo tartibida saralash',
     'nav-sort-time'       => 'Vaqt bo`yicha saralash',
+    'nav-sort-size'       => 'Hajmi boʻyicha saralash',
+    'nav-sort-asc'        => 'Oʻsish boʻyicha',
+    'nav-sort-desc'       => 'Kamayish boʻyicha',
     'nav-refresh'         => 'Yangilash',
 
     'menu-rename'   => 'Qayta nomlash',
@@ -39,6 +42,8 @@ return [
     'message-choose'              => 'Faylni tanlash',
     'message-delete'              => 'Haqiqatan ham bu elementni oʻchirib tashlamoqchimisiz?',
     'message-deleted'             => 'Oʻchirildi: :count',
+    'message-delete-folder'       => 'Boʻsh boʻlmagan jildlar oʻchirilmadi. Ularni ichidagi hamma narsa bilan oʻchirasizmi?',
+    'btn-delete-all'              => 'Ichidagilari bilan oʻchirish',
     'message-name'                => 'Jild nomi:',
     'message-rename'              => 'Nomni o`zgartirish:',
     'message-extension_not_found' => 'Tasvirlarni kesish, o‘lchamini o‘zgartirish va eskizlarini yaratish uchun gd yoki imagick kengaytmasini o‘rnating.',

@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'מיין',
     'nav-sort-alphabetic'=> 'מיין לפי א-ב',
     'nav-sort-time'     => 'מיין לפי זמן',
+    'nav-sort-size'     => 'מיין לפי גודל',
+    'nav-sort-asc'      => 'סדר עולה',
+    'nav-sort-desc'     => 'סדר יורד',
     'nav-refresh'       => 'רענון',
 
     'menu-rename'       => 'שנה שם',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'בחר קובץ',
     'message-delete'    => 'האם אתה בטוח שברצונך למחוק פריט זה?',
     'message-deleted'   => 'נמחקו: :count',
+    'message-delete-folder'=> 'תיקיות שאינן ריקות לא נמחקו. למחוק אותן עם כל התוכן?',
+    'btn-delete-all'    => 'מחק עם התוכן',
     'message-name'      => 'שם התיקייה:',
     'message-rename'    => 'שם חדש:',
     'message-extension_not_found' => 'אנא התקן את תוסף gd או imagick כדי לחתוך, לשנות גודל וליצור תמונות ממוזערות.',

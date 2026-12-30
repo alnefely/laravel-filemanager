@@ -9,6 +9,9 @@ return [
     'nav-sort'                    => 'Sortierung',
     'nav-sort-alphabetic'         => 'Alphabetisch',
     'nav-sort-time'               => 'Datum',
+    'nav-sort-size'               => 'Größe',
+    'nav-sort-asc'                => 'Aufsteigend',
+    'nav-sort-desc'               => 'Absteigend',
     'nav-refresh'                 => 'Aktualisieren',
 
     'menu-rename'                 => 'Umbenennen',
@@ -38,6 +41,8 @@ return [
     'message-choose'              => 'Datei wählen',
     'message-delete'              => 'Sind Sie sicher, dass Sie dieses Einzelteil löschen möchten?',
     'message-deleted'             => 'Gelöscht: :count',
+    'message-delete-folder'       => 'Nicht leere Ordner wurden nicht gelöscht. Mit dem gesamten Inhalt löschen?',
+    'btn-delete-all'              => 'Mit Inhalt löschen',
     'message-name'                => 'Ordnernamen:',
     'message-rename'              => 'Umbenennen in:',
     'message-extension_not_found' => 'Installieren Sie gd oder imagick Erweiterung um Bilder zuzuschneiden, Größe ändern und Thumbnails zu erstellen.',

@@ -9,6 +9,9 @@ return [
     'nav-sort' => 'Poredaj',
     'nav-sort-alphabetic' => 'Poredaj po abecedi',
     'nav-sort-time' => 'Poredaj po vremenu',
+    'nav-sort-size' => 'Sortiraj po veličini',
+    'nav-sort-asc'  => 'Rastuće',
+    'nav-sort-desc' => 'Opadajuće',
     'nav-refresh'   => 'Osveži',
 
     'menu-rename' => 'Preimenuj',
@@ -39,6 +42,8 @@ return [
     'message-choose' => 'Odaberite datoteke',
     'message-delete' => 'Da li ste sigurni da želite da izbrišete ovu stavku?',
     'message-deleted'=> 'Obrisano: :count',
+    'message-delete-folder'=> 'Folderi koji nisu prazni nisu obrisani. Obrisati ih sa svim sadržajem?',
+    'btn-delete-all' => 'Obriši sa sadržajem',
     'message-name' => 'Ime fascikle:',
     'message-rename' => 'Preimenuj u:',
     'message-extension_not_found' => 'Instalirajte dodatak gd ili imagick da biste odrezali, promenili veličinu i napravili sličice slika.',

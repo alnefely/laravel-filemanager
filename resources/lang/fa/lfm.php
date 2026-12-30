@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'مرتب سازی',
     'nav-sort-alphabetic'=> 'مرتب سازی الفبایی',
     'nav-sort-time'     => 'مرتب سازی زمانی',
+    'nav-sort-size'     => 'مرتب‌سازی بر اساس اندازه',
+    'nav-sort-asc'      => 'صعودی',
+    'nav-sort-desc'     => 'نزولی',
     'nav-refresh'       => 'بازخوانی',
 
     'menu-rename'       => 'تغییر نام',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'انتخاب فایل',
     'message-delete'    => 'آیا از حذف این آیتم مطمئن هستید؟',
     'message-deleted'   => 'حذف شد: :count',
+    'message-delete-folder'=> 'پوشه‌هایی که خالی نیستند حذف نشدند. با همه محتویاتشان حذف شوند؟',
+    'btn-delete-all'    => 'حذف با محتویات',
     'message-name'      => 'نام پوشه:',
     'message-rename'    => 'تغییر نام به:',
     'message-extension_not_found' => 'لطفا gd یا imagick را برای برش، تغییر اندازه و ایجاد تصویرک نصب کنید.',

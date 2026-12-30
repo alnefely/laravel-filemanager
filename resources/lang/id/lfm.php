@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Urutkan',
     'nav-sort-alphabetic'=> 'Urutkan Abjad',
     'nav-sort-time'     => 'Urutkan Waktu',
+    'nav-sort-size'     => 'Urutkan berdasarkan ukuran',
+    'nav-sort-asc'      => 'Naik',
+    'nav-sort-desc'     => 'Turun',
     'nav-refresh'       => 'Segarkan',
 
     'menu-rename'       => 'Ganti Nama',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Pilih berkas',
     'message-delete'    => 'Anda yakin ingin menghapus item ini?',
     'message-deleted'   => 'Dihapus: :count',
+    'message-delete-folder'=> 'Folder yang tidak kosong tidak dihapus. Hapus beserta seluruh isinya?',
+    'btn-delete-all'    => 'Hapus beserta isinya',
     'message-name'      => 'Nama Direktori:',
     'message-rename'    => 'Ubah Menjadi:',
     'message-extension_not_found' => 'Silakan instal ekstensi gd atau imagick untuk memotong, mengubah ukuran, dan membuat thumbnail gambar.',

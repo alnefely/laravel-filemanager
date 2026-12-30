@@ -20,7 +20,11 @@ class DeleteController extends LfmController
     public function getDelete()
     {
         $item_names = (array) request('items');
+        // Folders the user confirmed to delete with everything inside.
+        $recursive = array_filter((array) request('recursive'), 'is_string');
         $errors = [];
+        $not_empty = [];
+        $deleted = 0;
 
         foreach ($item_names as $name_to_delete) {
             if (!is_string($name_to_delete) || trim($name_to_delete) === '') {
@@ -40,7 +44,19 @@ class DeleteController extends LfmController
 
             if ($this->lfm->setName($name_to_delete)->isDirectory()) {
                 if (! $this->lfm->setName($name_to_delete)->directoryIsEmpty()) {
-                    array_push($errors, parent::error('delete-folder') . ' (' . $name_to_delete . ')');
+                    if (in_array($name_to_delete, $recursive, true)) {
+                        if ($this->deleteFolderWithContents($name_to_delete, $file_path)) {
+                            $deleted++;
+                        } else {
+                            $errors[] = parent::error('other') . $name_to_delete;
+                        }
+                        continue;
+                    }
+
+                    $not_empty[] = [
+                        'name' => $name_to_delete,
+                        'files' => count($this->contentsOf($name_to_delete)['files']),
+                    ];
                     continue;
                 }
 
@@ -62,6 +78,17 @@ class DeleteController extends LfmController
                 event(new FileWasDeleted($file_path));
                 event(new ImageWasDeleted($file_path));
             }
+
+            $deleted++;
+        }
+
+        // The file manager asks for the outcome of each part of the request.
+        if (request('details')) {
+            return response()->json(compact('deleted', 'errors', 'not_empty'));
+        }
+
+        foreach ($not_empty as $folder) {
+            $errors[] = parent::error('delete-folder') . ' (' . $folder['name'] . ')';
         }
 
         if (count($errors) > 0) {
@@ -69,5 +96,69 @@ class DeleteController extends LfmController
         }
 
         return parent::$success_response;
+    }
+
+    /**
+     * Files and folders inside a folder, at any depth, as disk paths.
+     * Thumbnail folders are left out: they are not items of their own.
+     *
+     * @param  string  $folder_name
+     * @return array  ['files' => [...], 'folders' => [...]]
+     */
+    private function contentsOf($folder_name)
+    {
+        $disk = Storage::disk($this->helper->config('disk'));
+        $folder = $this->lfm->thumb(false)->setName($folder_name)->path('storage');
+        $thumbs = $this->helper->getThumbFolderName();
+
+        $visible = function ($path) use ($folder, $thumbs) {
+            $inside = str_replace('\\', '/', substr($path, strlen($folder)));
+
+            return !in_array($thumbs, explode('/', $inside), true);
+        };
+
+        return [
+            'files' => array_values(array_filter($disk->allFiles($folder), $visible)),
+            'folders' => array_values(array_filter($disk->allDirectories($folder), $visible)),
+        ];
+    }
+
+    /**
+     * Delete a folder with everything inside it. Events fire for every file
+     * and folder inside, as if each had been deleted on its own.
+     *
+     * @param  string  $folder_name
+     * @param  string  $folder_path  Absolute path of the folder.
+     * @return bool
+     */
+    private function deleteFolderWithContents($folder_name, $folder_path)
+    {
+        $disk = Storage::disk($this->helper->config('disk'));
+        $contents = $this->contentsOf($folder_name);
+        $files = array_map([$disk, 'path'], $contents['files']);
+        // Deepest folders first, the folder itself last.
+        $folders = array_merge(array_reverse(array_map([$disk, 'path'], $contents['folders'])), [$folder_path]);
+
+        foreach ($files as $path) {
+            event(new FileIsDeleting($path));
+            event(new ImageIsDeleting($path));
+        }
+        foreach ($folders as $path) {
+            event(new FolderIsDeleting($path));
+        }
+
+        if ($this->lfm->thumb(false)->setName($folder_name)->delete() === false) {
+            return false;
+        }
+
+        foreach ($files as $path) {
+            event(new FileWasDeleted($path));
+            event(new ImageWasDeleted($path));
+        }
+        foreach ($folders as $path) {
+            event(new FolderWasDeleted($path));
+        }
+
+        return true;
     }
 }

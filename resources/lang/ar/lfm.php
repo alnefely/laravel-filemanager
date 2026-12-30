@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'ترتيب',
     'nav-sort-alphabetic'=> 'ترتيب أبجدي',
     'nav-sort-time'     => 'ترتيب حسب الوقت',
+    'nav-sort-size'     => 'ترتيب حسب الحجم',
+    'nav-sort-asc'      => 'تصاعدي',
+    'nav-sort-desc'     => 'تنازلي',
     'nav-refresh'       => 'تحديث',
 
     'menu-rename'       => 'إعادة تسمية',
@@ -40,6 +43,8 @@ return [
     'message-choose'    => 'اختر ملف',
     'message-delete'    => 'هل أنت متأكد من الحذف؟',
     'message-deleted'   => 'تم حذف: :count',
+    'message-delete-folder'=> 'المجلدات غير الفارغة لم تُحذف. هل تريد حذفها بكل ما فيها؟',
+    'btn-delete-all'    => 'حذف بكل المحتويات',
     'message-name'      => 'اسم المجلد:',
     'message-rename'    => 'اعادة تسمية الى:',
     'message-extension_not_found' => 'يجب تثبيت gd او imagick لقص او تغيير حجم الصورة.',

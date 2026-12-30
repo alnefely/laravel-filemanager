@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Сортувати',
     'nav-sort-alphabetic'=> 'Сортувати за алфавітом',
     'nav-sort-time'     => 'Сортувати за часом',
+    'nav-sort-size'     => 'Сортувати за розміром',
+    'nav-sort-asc'      => 'За зростанням',
+    'nav-sort-desc'     => 'За спаданням',
     'nav-refresh'       => 'Оновити',
 
     'menu-rename'       => 'Перейменувати',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Виберіть файл(-и)',
     'message-delete'    => 'Ви впевнені, що хочете вилучити цей елемент?',
     'message-deleted'   => 'Видалено: :count',
+    'message-delete-folder'=> 'Непорожні папки не було видалено. Видалити їх разом з усім вмістом?',
+    'btn-delete-all'    => 'Видалити з вмістом',
     'message-name'      => 'Назва папки:',
     'message-rename'    => 'Перейменувати в:',
     'message-extension_not_found' => 'Інсталюйте, будь ласка, розширення GD чи ImageMagick щоб мати можливість кадрувати, змінювати розміри чи створювати ескізи зображень.',

@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Sortuj',
     'nav-sort-alphabetic'=> 'Sortuj alfabetycznie',
     'nav-sort-time'     => 'Sortuj według czasu',
+    'nav-sort-size'     => 'Sortuj według rozmiaru',
+    'nav-sort-asc'      => 'Rosnąco',
+    'nav-sort-desc'     => 'Malejąco',
     'nav-refresh'       => 'Odśwież',
 
     'menu-rename'       => 'Zmień nazwę',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Wybierz plik',
     'message-delete'    => 'Czy na pewno chcesz usunąć ten plik?',
     'message-deleted'   => 'Usunięto: :count',
+    'message-delete-folder'=> 'Foldery, które nie są puste, nie zostały usunięte. Usunąć je razem z zawartością?',
+    'btn-delete-all'    => 'Usuń z zawartością',
     'message-name'      => 'Nazwa folderu:',
     'message-rename'    => 'Zmień nazwę:',
     'message-extension_not_found' => 'Niestety, nie znaleziono wymaganych rozszerzeń. Zainstaluj gd lub imagick aby manipulować grafiką',

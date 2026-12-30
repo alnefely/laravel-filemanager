@@ -11,6 +11,8 @@ class LfmItem
     private $helper;
     private $isDirectory;
     private $mimeType = null;
+    private $bytes = null;
+    private $listed = [];
 
     private $columns = [];
     public $attributes = [];
@@ -21,7 +23,13 @@ class LfmItem
         $this->helper = $helper;
         $this->isDirectory = $isDirectory;
         $this->columns = $helper->config('item_columns') ?:
-            ['name', 'url', 'time', 'icon', 'is_file', 'is_image', 'thumb_url'];
+            ['name', 'url', 'time', 'size', 'icon', 'is_file', 'is_image', 'thumb_url'];
+
+        // A config file published before sizes were shown still has the old
+        // default list: treat it as the new default. Any other list is kept.
+        if ($this->columns === ['name', 'url', 'time', 'icon', 'is_file', 'is_image', 'thumb_url']) {
+            array_splice($this->columns, 3, 0, 'size');
+        }
     }
 
     public function __get($var_name)
@@ -103,9 +111,42 @@ class LfmItem
         return $this->lfm->url();
     }
 
+    /**
+     * Size and date already known from the folder listing, so they are not
+     * requested again for each file.
+     *
+     * @param  int|null  $bytes
+     * @param  int|null  $time
+     * @return $this
+     */
+    public function listedAs($bytes, $time)
+    {
+        $this->listed = ['bytes' => $bytes, 'time' => $time];
+
+        return $this;
+    }
+
     public function size()
     {
-        return $this->isFile() ? $this->humanFilesize($this->lfm->size()) : '';
+        return $this->isFile() ? $this->humanFilesize($this->bytes()) : '';
+    }
+
+    /**
+     * File size in bytes (0 for folders).
+     *
+     * @return int
+     */
+    public function bytes()
+    {
+        if ($this->isDirectory()) {
+            return 0;
+        }
+
+        if (is_null($this->bytes)) {
+            $this->bytes = (int) ($this->listed['bytes'] ?? $this->lfm->size());
+        }
+
+        return $this->bytes;
     }
 
     public function time()
@@ -114,6 +155,10 @@ class LfmItem
         // because folders are virtual and may not have an object key.
         if ($this->isDirectory()) {
             return null;
+        }
+
+        if (isset($this->listed['time'])) {
+            return $this->listed['time'];
         }
 
         try {

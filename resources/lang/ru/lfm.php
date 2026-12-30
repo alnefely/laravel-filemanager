@@ -9,6 +9,9 @@ return [
     'nav-sort'          => 'Сортировать',
     'nav-sort-alphabetic'=> 'Сортировать по алфавиту',
     'nav-sort-time'     => 'Сортировать по времени',
+    'nav-sort-size'     => 'Сортировать по размеру',
+    'nav-sort-asc'      => 'По возрастанию',
+    'nav-sort-desc'     => 'По убыванию',
     'nav-refresh'       => 'Обновить',
 
     'menu-rename'       => 'Переименовать',
@@ -39,6 +42,8 @@ return [
     'message-choose'    => 'Выберите файл',
     'message-delete'    => 'Вы уверены что хотите это удалить?',
     'message-deleted'   => 'Удалено: :count',
+    'message-delete-folder'=> 'Непустые папки не были удалены. Удалить их вместе со всем содержимым?',
+    'btn-delete-all'    => 'Удалить с содержимым',
     'message-name'      => 'Название папки:',
     'message-rename'    => 'Переименовать в:',
     'message-extension_not_found' => 'Требуется установка GD или Imagick расширения для обрезания, масштабирования и создания миниатюр изображений.',
