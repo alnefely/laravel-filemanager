@@ -154,7 +154,7 @@ class Lfm
     /**
      * Check if the current user has a name that can be used for a private folder.
      * Without one, "/" would become their private folder: the parent of every
-     * user's folder.
+     * user's folder. The name may have several levels, such as "admins/3".
      *
      * @return bool
      */
@@ -163,10 +163,22 @@ class Lfm
         $slug = $this->getUserSlug();
         $slug = is_int($slug) ? (string) $slug : $slug;
 
-        return is_string($slug)
-            && trim($slug) !== ''
-            && $this->isValidItemName($slug)
-            && $slug !== (string) $this->config->get('lfm.shared_folder_name');
+        if (!is_string($slug) || !$this->isValidWorkingDir('/' . $slug)) {
+            return false;
+        }
+
+        $slug = trim($slug, '/');
+
+        foreach (explode('/', $slug) as $segment) {
+            if (trim($segment) === '') {
+                return false;
+            }
+        }
+
+        // The shared folder, or a folder inside it, would not be private.
+        $shared = trim((string) $this->config->get('lfm.shared_folder_name'), '/');
+
+        return $shared === '' || strpos($slug . '/', $shared . '/') !== 0;
     }
 
     /**
@@ -272,7 +284,7 @@ class Lfm
         }
 
         if ($type === 'user') {
-            $folder = $this->getUserSlug();
+            $folder = trim((string) $this->getUserSlug(), '/');
         } else {
             $folder = $this->config->get('lfm.shared_folder_name');
         }

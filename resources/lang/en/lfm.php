@@ -65,6 +65,8 @@ return [
     'error-instance'    => 'The uploaded file should be an instance of UploadedFile',
     'error-invalid'     => 'Invalid upload request',
     'error-other'       => 'An error has occured: ',
+    'error-forbidden'   => 'You are not allowed to open this folder or do this action.',
+    'error-session'     => 'Your session has ended. Reload the page and sign in again.',
     'error-too-large'   => 'Request entity too large!',
     'error-invalid-extension' => 'This file extension is not allowed.',
     'error-image-too-large' => 'This image is too large. The limit is :max megapixels.',

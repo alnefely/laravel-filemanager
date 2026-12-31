@@ -43,7 +43,10 @@ class DeleteController extends LfmController
             $file_path = $this->lfm->setName($name_to_delete)->path('absolute');
 
             if ($this->lfm->setName($name_to_delete)->isDirectory()) {
-                if (! $this->lfm->setName($name_to_delete)->directoryIsEmpty()) {
+                // Leftover thumbnails don't count: the folder looks empty to the user.
+                $files_inside = count($this->contentsOf($name_to_delete)['files']);
+
+                if ($files_inside > 0) {
                     if (in_array($name_to_delete, $recursive, true)) {
                         if ($this->deleteFolderWithContents($name_to_delete, $file_path)) {
                             $deleted++;
@@ -55,7 +58,7 @@ class DeleteController extends LfmController
 
                     $not_empty[] = [
                         'name' => $name_to_delete,
-                        'files' => count($this->contentsOf($name_to_delete)['files']),
+                        'files' => $files_inside,
                     ];
                     continue;
                 }

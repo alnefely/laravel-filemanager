@@ -284,7 +284,7 @@ openFilemanager('Images', function (items) {
 | المفتاح | الافتراضي | المعنى |
 | --- | --- | --- |
 | `allow_private_folder` | `true` | مجلد خاص لكل مستخدم. اللي ملوش مجلد خاص بيفتح على المجلد المشترك على طول لو كان مسموح. |
-| `private_folder_name` | `ConfigHandler::class` | الكلاس اللي الدالة `userField()` فيه بترجع اسم المجلد الخاص (رقم المستخدم افتراضيًا). |
+| `private_folder_name` | `ConfigHandler::class` | الكلاس اللي الدالة `userField()` فيه بترجع اسم المجلد الخاص (رقم المستخدم افتراضيًا). ممكن يكون أكتر من مستوى زي `admins/3`. |
 | `allow_shared_folder` | `true` | إظهار مجلد مشترك للجميع. لو المجلدات الخاصة مقفولة، هو المجلد الوحيد اللي بيتفتح. |
 | `shared_folder_name` | `'shares'` | اسم المجلد المشترك. |
 | `folder_categories` | `file` و`image` | الأقسام، شرحها تحت. |
