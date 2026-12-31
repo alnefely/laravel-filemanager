@@ -124,14 +124,17 @@ class ItemsController extends LfmController
             }
 
             $old_item = $this->lfm->pretty($item);
-            if (!$is_directory && $old_item->hasThumb()) {
-                $thumb_destination = (clone $this->lfm)->dir($target)->setName($item)->thumb();
-                (clone $this->lfm)->setName($item)->thumb()->move($thumb_destination);
-            }
+            $has_thumb = !$is_directory && $old_item->hasThumb();
 
             if ($source->move($destination) === false) {
                 $errors[] = parent::error('other') . $item;
                 continue;
+            }
+
+            // After the file itself: a failed move keeps its thumbnail.
+            if ($has_thumb) {
+                $thumb_destination = (clone $this->lfm)->dir($target)->setName($item)->thumb();
+                (clone $this->lfm)->setName($item)->thumb()->move($thumb_destination);
             }
 
             if ($is_directory) {

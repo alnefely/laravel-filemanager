@@ -101,15 +101,18 @@ class RenameController extends LfmController
 
         $old_path = $old_file->path();
 
-        if ($old_file->hasThumb()) {
-            $this->lfm->setName($old_name)->thumb()
-                ->move($this->lfm->setName($new_name)->thumb());
-        }
+        $has_thumb = $old_file->hasThumb();
 
         // A cloud disk may refuse to move a folder (it is only a key prefix
         // there): report that instead of a success that changed nothing.
         if ($this->lfm->thumb(false)->setName($old_name)->move($this->lfm->setName($new_name)) === false) {
-            return response()->json(parent::error('other') . 'rename', 500);
+            return response()->json(parent::error('other') . $old_name, 500);
+        }
+
+        // After the file itself: a failed rename keeps its thumbnail.
+        if ($has_thumb) {
+            $this->lfm->setName($old_name)->thumb()
+                ->move($this->lfm->setName($new_name)->thumb());
         }
 
         if ($is_directory) {

@@ -27,8 +27,10 @@ function cssUrl(url) {
 // Add the file's change time to an address used for display, so a picture that
 // was just cropped or resized isn't shown from the browser cache.
 function versionedUrl(url, time) {
-  if (!url || !time) return url;
-  return url + (String(url).indexOf('?') === -1 ? '?' : '&') + 'v=' + encodeURIComponent(time);
+  // A signed address (S3) stops working when anything is added to it, and it
+  // is new on every request anyway.
+  if (!url || !time || String(url).indexOf('?') !== -1) return url;
+  return url + '?v=' + encodeURIComponent(time);
 }
 
 // Thumbnails are loaded only when they are about to scroll into view.

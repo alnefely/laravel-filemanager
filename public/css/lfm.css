@@ -609,9 +609,11 @@ body.lfm-editing .lfm-content-head {
 
 /* Main area */
 
+/* Kept for published views from before the toolbar */
 .lfm-content-head {
   display: flex;
   justify-content: flex-end;
+  padding-top: 14px;
   margin-bottom: 14px;
 }
 
@@ -858,7 +860,9 @@ time,
   min-width: 0;
 }
 
-.grid .item_meta {
+/* "time" on its own is for published views without .item_meta */
+.grid .item_meta,
+.grid time {
   display: none;
 }
 
