@@ -12,6 +12,7 @@ var is_deleting = false
 var items_request = null;
 var search_timer = null;
 var current_page = 1;
+var loaded_dir = null;
 
 // Escape text before it is inserted as HTML (server messages can contain file names).
 function escapeHtml(text) {
@@ -463,8 +464,22 @@ function goTo(new_dir) {
   loadItems();
 }
 
+// The top folder (own or shared) that holds a folder. A user's own folder can
+// be several levels deep, such as "/admins/3": what is above it is closed.
+function getRootDir(dir) {
+  var root = '';
+  $('#tree .nav-item:not(.sub-item) > [data-path]').each(function () {
+    var path = $(this).attr('data-path');
+    if ((dir + '/').indexOf(path + '/') === 0 && path.length > root.length) {
+      root = path;
+    }
+  });
+  return root;
+}
+
 function getPreviousDir() {
   var working_dir = $('#working_dir').val();
+  if (working_dir === getRootDir(working_dir)) return '';
   return working_dir.substring(0, working_dir.lastIndexOf('/'));
 }
 
@@ -534,7 +549,13 @@ function displayErrorResponse(jqXHR) {
     message = jqXHR.responseText || jqXHR.statusText;
   }
   if (typeof message === 'object' && !Array.isArray(message) && message !== null) {
-    message = message.message || JSON.stringify(message);
+    message = message.message;
+  }
+  // An error page (HTML) or an empty answer says nothing useful to the user.
+  if (!message || (typeof message === 'string' && /^\s*<(!doctype|html)/i.test(message))) {
+    var known = { 401: 'error-session', 403: 'error-forbidden', 419: 'error-session' };
+    message = lang[known[jqXHR.status]]
+      || (lang['error-other'] || '') + [jqXHR.status || '', jqXHR.statusText].join(' ').trim();
   }
   notify(resultHtml(message));
 }
@@ -730,6 +751,13 @@ function loadItems(page, from_pagination) {
         loading(false);
       }
     })
+    .fail(function (jqXHR, textStatus) {
+      // The folder didn't open: stay in the one that is on the screen, so an
+      // upload or a new folder doesn't go to the wrong place.
+      if (textStatus !== 'abort' && loaded_dir !== null) {
+        $('#working_dir').val(loaded_dir);
+      }
+    })
     .done(function (data) {
       selected = [];
       var response = JSON.parse(data);
@@ -846,17 +874,22 @@ function loadItems(page, from_pagination) {
       }
 
       $('#working_dir').val(working_dir);
+      loaded_dir = working_dir;
       var breadcrumbs = [];
-      var validSegments = working_dir.split('/').filter(function (e) { return e; });
-      validSegments.forEach(function (segment, index) {
-        if (index === 0) {
-          // set root folder name as the first breadcrumb
-          breadcrumbs.push($('#tree [data-path]').filter(function () {
-            return $(this).attr('data-path') === '/' + segment;
-          }).first().text().trim() || segment);
-        } else {
-          breadcrumbs.push(segment);
-        }
+      var breadcrumb_dirs = [];
+      var root_dir = getRootDir(working_dir);
+      if (root_dir) {
+        // The top folder is one step with its own name, however deep it is.
+        breadcrumbs.push($('#tree [data-path]').filter(function () {
+          return $(this).attr('data-path') === root_dir;
+        }).first().text().trim());
+        breadcrumb_dirs.push(root_dir);
+      }
+      var inner_dir = root_dir;
+      working_dir.slice(root_dir.length).split('/').filter(function (e) { return e; }).forEach(function (segment) {
+        inner_dir += '/' + segment;
+        breadcrumbs.push(segment);
+        breadcrumb_dirs.push(inner_dir);
       });
 
       $('#current_folder').text(breadcrumbs[breadcrumbs.length - 1]);
@@ -869,7 +902,7 @@ function loadItems(page, from_pagination) {
         } else {
           // A real button, so the path can be used from the keyboard too.
           li.append($('<button type="button">').text(breadcrumb).click(function () {
-            goTo('/' + validSegments.slice(0, 1 + index).join('/'));
+            goTo(breadcrumb_dirs[index]);
           }));
         }
 

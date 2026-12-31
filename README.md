@@ -282,7 +282,7 @@ All options live in `config/lfm.php`. If your published file is missing a key, t
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `allow_private_folder` | `true` | Give each user a private folder. A user without one goes straight to the shared folder, if it is allowed. |
-| `private_folder_name` | `ConfigHandler::class` | Class whose `userField()` returns the private folder name (user id by default). |
+| `private_folder_name` | `ConfigHandler::class` | Class whose `userField()` returns the private folder name (user id by default). It may have several levels, such as `admins/3`. |
 | `allow_shared_folder` | `true` | Show a shared folder for all users. With private folders off, it is the only folder that can be opened. |
 | `shared_folder_name` | `'shares'` | Name of the shared folder. |
 | `folder_categories` | `file`, `image` | Categories, see below. |

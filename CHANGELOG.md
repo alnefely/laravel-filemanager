@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.0.5
+
+Update with `composer update alnefely/laravel-filemanager`.
+
+### Fixes
+- A private folder with several levels, such as `admins/3`, works again (v3.0.2 to v3.0.4 treated it as missing). The back button and the path at the top stop at the user's own folder instead of trying to open the closed folder above it.
+- When a folder can't be opened, the file manager stays in the folder on screen, so the next upload goes to the right place.
+- An error page from the server is shown as one clear sentence, not as raw HTML.
+
 ## v3.0.4
 
 Update with `composer update alnefely/laravel-filemanager`. If you published the views, publish them again to get the new buttons, file sizes and sort options.

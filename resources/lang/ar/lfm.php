@@ -65,6 +65,8 @@ return [
     'error-instance'    => 'The uploaded file should be an instance of UploadedFile',
     'error-invalid'     => 'طلب رفع غير صالح',
     'error-other'       => 'حدثت مشكلة: ',
+    'error-forbidden'   => 'غير مسموح لك بفتح هذا المجلد أو تنفيذ هذا الإجراء',
+    'error-session'     => 'انتهت الجلسة. أعد تحميل الصفحة وسجّل الدخول من جديد',
     'error-too-large'   => 'الملف كبير جدا',
     'error-invalid-extension' => 'امتداد الملف غير مسموح به.',
     'error-image-too-large' => 'الصورة كبيرة جدًا. الحد الأقصى :max ميجابكسل.',

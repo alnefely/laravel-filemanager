@@ -127,7 +127,7 @@ class LfmPathSecurityTest extends TestCase
 
     public function testUserWithoutPrivateFolderUsesOnlyTheSharedFolder()
     {
-        foreach (['', ' ', null, 'a/b', '..', 'shares'] as $slug) {
+        foreach (['', ' ', '/', null, 'a/../b', 'a//b', 'a\\b', '..', 'shares', 'shares/1'] as $slug) {
             $helper = $this->helper($slug);
 
             $this->assertFalse($helper->allowFolderType('user'));
@@ -136,6 +136,23 @@ class LfmPathSecurityTest extends TestCase
             $this->assertTrue($helper->isWorkingDirAllowed('/shares/docs'));
             $this->assertFalse($helper->isWorkingDirAllowed('/'));
             $this->assertFalse($helper->isWorkingDirAllowed('/1'));
+        }
+    }
+
+    public function testPrivateFolderCanHaveSeveralLevels()
+    {
+        foreach (['admins/3', '/admins/3/'] as $slug) {
+            $helper = $this->helper($slug);
+
+            $this->assertTrue($helper->allowFolderType('user'));
+            $this->assertSame('/admins/3', $helper->getRootFolder());
+            $this->assertTrue($helper->isWorkingDirAllowed('/admins/3'));
+            $this->assertTrue($helper->isWorkingDirAllowed('/admins/3/photos'));
+            $this->assertTrue($helper->isWorkingDirAllowed('/shares'));
+
+            $this->assertFalse($helper->isWorkingDirAllowed('/admins'));
+            $this->assertFalse($helper->isWorkingDirAllowed('/admins/4'));
+            $this->assertFalse($helper->isWorkingDirAllowed('/admins/33'));
         }
     }
 
