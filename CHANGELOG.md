@@ -1,5 +1,31 @@
 # Changelog
 
+## v3.0.4
+
+Update with `composer update alnefely/laravel-filemanager`. If you published the views, publish them again to get the new buttons, file sizes and sort options.
+
+### Security
+- With private folders off (`allow_private_folder` set to `false`), only the shared folder can be opened. Before, a signed-in user could reach other folders of the same category, such as private folders left from an earlier setup, by typing their path.
+
+### Interface
+- New refresh button beside the sort menu: it reads the folder list and the current folder again, and keeps your page and search.
+- A folder that still has files in it can be deleted with its contents. The file manager first shows the folder's name and how many files it holds, and deletes only after you press "Delete with contents".
+- The list view shows each file's size.
+- Sort by size, and choose ascending or descending. Picking a sort starts with the usual direction: A to Z, newest first, largest first.
+- After an action, a tidy dialog says what worked and what didn't, for example "Deleted: 3".
+- After a delete you stay on the same page of files (or the page before it, if that page is now empty).
+
+### Fixes
+- Deleting files together with a folder that isn't empty now updates the list. The files were deleted but stayed on screen, because the refused folder made the whole request count as failed.
+- Sorting by date compares the dates as numbers.
+
+### For developers
+- `item_columns` now includes `size` by default. A published config that still has the old default list gets `size` too; a list you changed is kept as it is.
+- File sizes and dates are read from the folder listing, with no extra request per file (useful on S3).
+- Deleting a folder with its contents fires the delete events for every file and folder inside it. Thumbnails are removed without events of their own, as before.
+- `POST delete` accepts `recursive[]` (folder names to delete with their contents) and `details=1` (answer with `deleted`, `errors` and `not_empty`). Without them it answers as before.
+- `jsonitems` accepts `sort_type=size` and `sort_dir=desc`.
+
 ## v3.0.3
 
 A clearer, more modern interface that works in small windows. Update with `composer update alnefely/laravel-filemanager`, then run `php artisan vendor:publish --tag=lfm_public --force` for the larger picker window. If you published the views, publish them again to get the new layout.

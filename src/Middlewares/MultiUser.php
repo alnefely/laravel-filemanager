@@ -32,8 +32,8 @@ class MultiUser
             // No folder or the top level ("/"): open the user's own folder, or
             // the shared folder when that is the only one available.
             $request->merge(['working_dir' => $this->helper->getRootFolder()]);
-        } elseif ($private_folders && (! is_string($previous_dir) || ! $this->validDir($previous_dir))) {
-            // A folder outside the user's own and shared folders.
+        } elseif (! is_string($previous_dir) || ! $this->validDir($previous_dir)) {
+            // A folder outside the ones this user may open.
             abort(403);
         }
 

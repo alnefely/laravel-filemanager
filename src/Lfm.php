@@ -232,11 +232,15 @@ class Lfm
             return false;
         }
 
-        if (!$this->allowMultiUser()) {
-            return true;
-        }
-
         $dir = rtrim($dir, '/');
+
+        if (!$this->allowMultiUser()) {
+            // Only the shared folder is in use. Folders beside it (for
+            // example private folders from an earlier setup) stay closed.
+            $root = rtrim($this->getRootFolder('share'), '/');
+
+            return $root === '' || $dir === $root || strpos($dir, $root . '/') === 0;
+        }
 
         foreach (['user', 'share'] as $type) {
             if (!$this->allowFolderType($type)) {

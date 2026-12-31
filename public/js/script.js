@@ -2,12 +2,16 @@
 var lfm_route = location.origin + location.pathname.replace(/\/+$/, '');
 var show_list;
 var sort_type = 'alphabetic';
+var sort_dir = 'asc';
+// The direction people expect first: A to Z, newest first, largest first.
+var natural_sort_dir = { alphabetic: 'asc', time: 'desc', size: 'desc' };
 var multi_selection_enabled = false;
 var selected = [];
 var items = [];
 var is_deleting = false
 var items_request = null;
 var search_timer = null;
+var current_page = 1;
 
 // Escape text before it is inserted as HTML (server messages can contain file names).
 function escapeHtml(text) {
@@ -42,8 +46,21 @@ function showThumb(element) {
   element.style.backgroundImage = cssUrl(element.getAttribute('data-thumb'));
 }
 
-function messagesToHtml(messages) {
-  return (Array.isArray(messages) ? messages : [messages]).map(escapeHtml).join('<br>');
+// One look for the outcome of an action: what worked, then what didn't.
+function resultHtml(errors, success) {
+  var line = function (type, icon, text) {
+    return $('<li>').addClass('lfm-result-' + type)
+      .append($('<i aria-hidden="true">').addClass('fas fa-' + icon))
+      .append($('<span dir="auto">').text(text));
+  };
+  var list = $('<ul class="lfm-result">');
+  if (success) {
+    list.append(line('ok', 'circle-check', success));
+  }
+  (Array.isArray(errors) ? errors : [errors]).forEach(function (error) {
+    list.append(line('error', 'circle-exclamation', error));
+  });
+  return list;
 }
 
 $(document).ready(function () {
@@ -66,6 +83,24 @@ $(document).ready(function () {
         .append($('<span>').text(sort.label))
         .click(function() {
           sort_type = sort.by;
+          sort_dir = natural_sort_dir[sort.by] || 'asc';
+          updateSortMenu();
+          loadItems();
+        })
+    );
+  });
+
+  $('#nav-buttons .dropdown-menu').append($('<div class="dropdown-divider">'));
+  [
+    { dir: 'asc', icon: 'arrow-down-short-wide', label: lang['nav-sort-asc'] || '↑' },
+    { dir: 'desc', icon: 'arrow-down-wide-short', label: lang['nav-sort-desc'] || '↓' }
+  ].forEach(function (direction) {
+    $('#nav-buttons .dropdown-menu').append(
+      $('<button type="button">').addClass('dropdown-item').attr('data-sortdir', direction.dir)
+        .append($('<i>').addClass('fas fa-fw fa-' + direction.icon))
+        .append($('<span>').text(direction.label))
+        .click(function () {
+          sort_dir = direction.dir;
           updateSortMenu();
           loadItems();
         })
@@ -223,7 +258,16 @@ function updateSortMenu() {
       $('.lfm-sort-label').text($(this).text());
     }
   });
+  $('#nav-buttons [data-sortdir]').each(function () {
+    var active = $(this).attr('data-sortdir') === sort_dir;
+    $(this).toggleClass('active', active).attr('aria-current', active ? 'true' : null);
+  });
+  $('#nav-buttons .dropdown > button > i')
+    .removeClass('fa-sort-amount-down fa-arrow-down-short-wide fa-arrow-down-wide-short')
+    .addClass(sort_dir === 'desc' ? 'fa-arrow-down-wide-short' : 'fa-arrow-down-short-wide');
 }
+
+$('#refresh').click(refresh);
 
 $('#show_tree').click(function (e) {
   toggleMobileTree();
@@ -492,13 +536,13 @@ function displayErrorResponse(jqXHR) {
   if (typeof message === 'object' && !Array.isArray(message) && message !== null) {
     message = message.message || JSON.stringify(message);
   }
-  notify('<div style="max-height:50vh;overflow: auto;">' + messagesToHtml(message) + '</div>');
+  notify(resultHtml(message));
 }
 
 var refreshFoldersAndItems = function (data) {
   loadFolders();
   if (data != 'OK') {
-    notify(messagesToHtml(data));
+    notify(resultHtml(parseMessages(data)));
   }
 };
 
@@ -520,11 +564,36 @@ var hideNavAndShowEditor = function (data) {
   window.scrollTo(0, 0);
 }
 
-function loadFolders() {
-  performLfmRequest('folders', {}, 'html')
-    .done(function (data) {
+// The server sends one message or a JSON list of them.
+function parseMessages(data) {
+  try {
+    var parsed = JSON.parse(data);
+    return Array.isArray(parsed) || typeof parsed === 'string' ? parsed : data;
+  } catch (e) {
+    return data;
+  }
+}
+
+// Read the folders and the current folder again, keeping the page and search.
+function refresh() {
+  var button = $('#refresh');
+  if (button.hasClass('is-loading')) return;
+
+  button.addClass('is-loading').attr('aria-busy', 'true');
+  var started = Date.now();
+  loadFolders(current_page).always(function () {
+    // Long enough to be seen, even when the answer is instant.
+    setTimeout(function () {
+      button.removeClass('is-loading').removeAttr('aria-busy');
+    }, Math.max(0, 600 - (Date.now() - started)));
+  });
+}
+
+function loadFolders(page) {
+  return performLfmRequest('folders', {}, 'html')
+    .then(function (data) {
       $('#tree').html(data);
-      loadItems();
+      return loadItems(page);
     });
 }
 
@@ -652,7 +721,8 @@ function loadItems(page, from_pagination) {
     items_request.abort();
   }
 
-  items_request = performLfmRequest('jsonitems', { show_list: show_list, sort_type: sort_type, page: page || 1, keyword: keyword }, 'html');
+  current_page = Number(page) || 1;
+  items_request = performLfmRequest('jsonitems', { show_list: show_list, sort_type: sort_type, sort_dir: sort_dir, page: page || 1, keyword: keyword }, 'html');
   items_request
     .always(function (data, textStatus) {
       if (textStatus !== 'abort') {
@@ -665,6 +735,13 @@ function loadItems(page, from_pagination) {
       var response = JSON.parse(data);
       var working_dir = response.working_dir;
       items = response.items;
+
+      // Everything on the last page was deleted: show the page before it.
+      if (!items.length && response.paginator && response.paginator.total > 0 && current_page > 1) {
+        loadItems(Math.ceil(response.paginator.total / response.paginator.per_page));
+        return;
+      }
+
       var hasItems = items.length !== 0;
       var hasPaginator = !!response.paginator;
       $('#empty').toggleClass('d-none', hasItems);
@@ -729,6 +806,8 @@ function loadItems(page, from_pagination) {
           template.find('.item_name').text(item.name);
           template.attr('title', item.name);
           template.find('time').text(item.time ? formatTime(item.time) : '');
+          // "1.00 kB" reads better as "1 kB".
+          template.find('.item_size').text(item.is_file && item.size ? String(item.size).replace(/\.00(?= )/, '') : '');
 
           $('#content').append(template);
 
@@ -802,6 +881,8 @@ function loadItems(page, from_pagination) {
       setOpenFolders();
       toggleActions();
     });
+
+  return items_request;
 }
 
 // Dates follow the page language (e.g. Arabic dates on an Arabic page).
@@ -846,20 +927,87 @@ function rename(item) {
 
 function trash(items) {
   confirm(lang['message-delete'], function () {
-    if (window.is_deleting) {
-      return
-    }
-    window.is_deleting = true
-    $('#confirm-button-yes').toggleClass('disabled', is_deleting)
-    performLfmPost('delete', {
-      items: items.map(function (item) { return item.name; })
-    }).done(function (response) {
-      refreshFoldersAndItems(response)
-    }).always(function () {
-      window.is_deleting = false
-      $('#confirm-button-yes').toggleClass('disabled', is_deleting)
-    })
+    deleteItems(items.map(function (item) { return item.name; }));
   });
+}
+
+// "recursive" lists the folders the user agreed to delete with their contents.
+function deleteItems(names, recursive) {
+  if (window.is_deleting) {
+    return
+  }
+  window.is_deleting = true
+  $('#confirm-button-yes').toggleClass('disabled', is_deleting)
+  performLfmPost('delete', {
+    items: names,
+    recursive: recursive || [],
+    details: 1
+  }).done(function (data) {
+    if (data == 'OK') return;
+
+    var report = null;
+    try { report = JSON.parse(data); } catch (e) {}
+    if (report && !Array.isArray(report) && typeof report === 'object') {
+      showDeleteReport(report);
+    } else {
+      notify(resultHtml(parseMessages(data)));
+    }
+  }).fail(function (jqXHR) {
+    // An older server answer: a list of messages for the refused items.
+    var errors = parseMessages(jqXHR.responseText);
+    if (Array.isArray(errors)) {
+      var deleted = names.length - errors.length;
+      notify(resultHtml(errors, deleted > 0
+        ? (lang['message-deleted'] || ':count').replace(':count', deleted)
+        : null));
+    }
+  }).always(function () {
+    // Always show the real state, also after an error.
+    loadFolders(current_page);
+    window.is_deleting = false
+    $('#confirm-button-yes').toggleClass('disabled', is_deleting)
+  })
+}
+
+// Says what was deleted and what wasn't. Folders that still hold files are
+// listed by name, with one clear button to delete them and their contents.
+function showDeleteReport(report) {
+  var errors = report.errors || [];
+  var kept = report.not_empty || [];
+  if (!errors.length && !kept.length) return;
+
+  var body = $('<div class="lfm-report">');
+  if (errors.length || report.deleted > 0) {
+    body.append(resultHtml(errors, report.deleted > 0
+      ? (lang['message-deleted'] || ':count').replace(':count', report.deleted)
+      : null));
+  }
+
+  if (kept.length) {
+    var folders = $('<ul class="lfm-ask-list">');
+    kept.forEach(function (folder) {
+      folders.append($('<li>')
+        .append($('<i class="fas fa-folder" aria-hidden="true">'))
+        .append($('<span class="lfm-ask-name" dir="auto">').text(folder.name))
+        .append($('<span class="lfm-ask-count">')
+          .append($('<i class="far fa-file" aria-hidden="true">'))
+          .append(document.createTextNode(' ' + folder.files))));
+    });
+
+    var kept_names = kept.map(function (folder) { return folder.name; });
+    body.append($('<div class="lfm-ask">')
+      .append($('<p>').text(lang['message-delete-folder'] || lang['error-delete-folder']))
+      .append(folders)
+      .append($('<button type="button" class="btn btn-danger">')
+        .append($('<i class="fas fa-trash-alt" aria-hidden="true">'))
+        .append($('<span>').text(lang['btn-delete-all'] || lang['menu-delete']))
+        .click(function () {
+          hideModal('#notify');
+          deleteItems(kept_names, kept_names);
+        })));
+  }
+
+  notify(body);
 }
 
 function crop(item) {

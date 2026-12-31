@@ -285,7 +285,7 @@ openFilemanager('Images', function (items) {
 | --- | --- | --- |
 | `allow_private_folder` | `true` | مجلد خاص لكل مستخدم. اللي ملوش مجلد خاص بيفتح على المجلد المشترك على طول لو كان مسموح. |
 | `private_folder_name` | `ConfigHandler::class` | الكلاس اللي الدالة `userField()` فيه بترجع اسم المجلد الخاص (رقم المستخدم افتراضيًا). |
-| `allow_shared_folder` | `true` | إظهار مجلد مشترك للجميع. |
+| `allow_shared_folder` | `true` | إظهار مجلد مشترك للجميع. لو المجلدات الخاصة مقفولة، هو المجلد الوحيد اللي بيتفتح. |
 | `shared_folder_name` | `'shares'` | اسم المجلد المشترك. |
 | `folder_categories` | `file` و`image` | الأقسام، شرحها تحت. |
 
@@ -337,7 +337,7 @@ openFilemanager('Images', function (items) {
 
 | المفتاح | الافتراضي | المعنى |
 | --- | --- | --- |
-| `item_columns` | name، url، time، icon، … | البيانات اللي بترجع لكل عنصر. |
+| `item_columns` | name، url، time، size، icon، … | البيانات اللي بترجع لكل عنصر. |
 | `is_reverse_view` | `false` | عكس الترتيب الافتراضي. |
 | `file_type_array` | pdf، docx، … | الأسماء اللي بتظهر لأنواع الملفات. |
 

@@ -137,6 +137,7 @@ class LfmPathTest extends TestCase
         $helper->shouldReceive('getCategoryName')->andReturn('files');
         $helper->shouldReceive('input')->with('working_dir')->andReturn('/shares');
         $helper->shouldReceive('input')->with('sort_type')->andReturn('alphabetic');
+        $helper->shouldReceive('input')->with('sort_dir')->andReturn(null);
         $helper->shouldReceive('getStorage')->andReturn($storage);
         $helper->shouldReceive('getNameFromPath')->andReturn('bar');
         $helper->shouldReceive('getThumbFolderName')->andReturn('thumbs');
@@ -162,6 +163,7 @@ class LfmPathTest extends TestCase
         $helper->shouldReceive('getCategoryName')->andReturn('files');
         $helper->shouldReceive('input')->with('working_dir')->andReturn('/shares');
         $helper->shouldReceive('input')->with('sort_type')->andReturn('alphabetic');
+        $helper->shouldReceive('input')->with('sort_dir')->andReturn(null);
         $helper->shouldReceive('getStorage')->andReturn($storage);
         $helper->shouldReceive('getNameFromPath')->andReturn('bar');
         $helper->shouldReceive('isRunningOnWindows')->andReturn(false);
@@ -173,6 +175,65 @@ class LfmPathTest extends TestCase
         $path = new LfmPath($helper, m::mock(ImageService::class));
 
         $this->assertInstanceOf(LfmItem::class, $path->files()[0]);
+    }
+
+    public function testFilesTakeSizeAndDateFromTheListing()
+    {
+        $entry = function ($path, $bytes, $time, $is_file = true) {
+            return $is_file
+                ? new \League\Flysystem\FileAttributes($path, $bytes, null, $time)
+                : new \League\Flysystem\DirectoryAttributes($path);
+        };
+
+        // No size() or lastModified() call is allowed on the storage.
+        $storage = m::mock(LfmStorage::class);
+        $storage->shouldReceive('listContents')->with(false)->andReturn([
+            $entry('files/shares/small.txt', 10, 300),
+            $entry('files/shares/big.txt', 5000, 100),
+            $entry('files/shares/sub', null, null, false),
+            $entry('files/shares/middle.txt', 200, 200),
+        ]);
+
+        $sort = ['type' => 'size', 'dir' => 'desc'];
+
+        $helper = m::mock(Lfm::class);
+        $helper->shouldReceive('isValidWorkingDir')->andReturn(true);
+        $helper->shouldReceive('isValidItemName')->andReturn(true);
+        $helper->shouldReceive('getCategoryName')->andReturn('files');
+        $helper->shouldReceive('input')->with('working_dir')->andReturn('/shares');
+        $helper->shouldReceive('input')->with('sort_type')->andReturnUsing(function () use (&$sort) {
+            return $sort['type'];
+        });
+        $helper->shouldReceive('input')->with('sort_dir')->andReturnUsing(function () use (&$sort) {
+            return $sort['dir'];
+        });
+        $helper->shouldReceive('getStorage')->andReturn($storage);
+        $helper->shouldReceive('getNameFromPath')->andReturnUsing('basename');
+        $helper->shouldReceive('isRunningOnWindows')->andReturn(false);
+        $helper->shouldReceive('ds')->andReturn('/');
+        $helper->shouldReceive('config')->with('item_columns')->andReturn(['name', 'time', 'size']);
+
+        $path = new LfmPath($helper, m::mock(ImageService::class));
+        $names = function () use ($path) {
+            return array_values(array_map(function ($item) {
+                return $item->name;
+            }, $path->files()));
+        };
+
+        $this->assertSame(['big.txt', 'middle.txt', 'small.txt'], $names());
+
+        $sort = ['type' => 'size', 'dir' => 'asc'];
+        $this->assertSame(['small.txt', 'middle.txt', 'big.txt'], $names());
+
+        $sort = ['type' => 'time', 'dir' => 'desc'];
+        $this->assertSame(['small.txt', 'middle.txt', 'big.txt'], $names());
+
+        $sort = ['type' => 'alphabetic', 'dir' => null];
+        $files = array_values($path->files());
+        $this->assertSame(['big.txt', 'middle.txt', 'small.txt'], $names());
+        $this->assertSame(5000, $files[0]->bytes());
+        $this->assertSame(100, $files[0]->time);
+        $this->assertSame('4.88 kB', $files[0]->size);
     }
 
     public function testPretty()
